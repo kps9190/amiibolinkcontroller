@@ -1,0 +1,106 @@
+import Foundation
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct AmiiboEditorView: View {
+    enum Target {
+        case new(AmiiboGame)
+        case existing(AmiiboTag)
+
+        var tag: AmiiboTag? {
+            guard case let .existing(tag) = self else { return nil }
+            return tag
+        }
+    }
+
+    let target: Target
+    @Environment(AmiiboLibrary.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    @State private var title = ""
+    @State private var subtitle = ""
+    @State private var attachment: AmiiboTagFile.Binary?
+    @State private var choosingFile = false
+    @State private var fileError: String?
+
+    init(target: Target) {
+        self.target = target
+        _title = State(initialValue: target.tag?.title ?? "")
+        _subtitle = State(initialValue: target.tag?.subtitle ?? "")
+    }
+
+    private var isEditing: Bool { target.tag != nil }
+    private var hasExistingFile: Bool {
+        target.tag.flatMap { library.file(for: $0) } != nil
+    }
+    private var canSave: Bool {
+        guard !trimmedTitle.isEmpty else { return false }
+        guard let tag = target.tag else { return attachment != nil }
+        return title != tag.title || subtitle != tag.subtitle || attachment != nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("데이터 정보") {
+                    TextField("이름", text: $title)
+                    TextField("설명 (선택)", text: $subtitle, axis: .vertical)
+                }
+                Section {
+                    Button(attachment == nil && !hasExistingFile ? "BIN 파일 선택" : "BIN 파일 변경", systemImage: "doc") {
+                        choosingFile = true
+                    }
+                    if let attachment {
+                        LabeledContent("선택한 파일", value: attachment.name)
+                    } else if hasExistingFile {
+                        Text("태그 파일 연결됨").foregroundStyle(.secondary)
+                    }
+                    if let fileError {
+                        Text(fileError).foregroundStyle(.red)
+                    }
+                } header: {
+                    Text("태그 데이터")
+                } footer: {
+                    if !isEditing, attachment == nil {
+                        Text("추가하려면 BIN 파일을 선택하세요.")
+                    }
+                }
+            }
+            .navigationTitle(isEditing ? Text("데이터 수정") : Text("데이터 추가"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소", role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action: save) { isEditing ? Text("저장") : Text("추가") }
+                        .disabled(!canSave)
+                }
+            }
+            .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
+                do {
+                    let url = try result.get()
+                    attachment = try AmiiboTagFile.readBinary(from: url)
+                    if !isEditing, trimmedTitle.isEmpty { title = url.deletingPathExtension().lastPathComponent }
+                    fileError = nil
+                } catch {
+                    fileError = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func save() {
+        guard canSave else { return }
+        let saved: Bool
+        switch target {
+        case .new(let game):
+            guard let attachment else { return }
+            saved = library.addTag(to: game, title: trimmedTitle, subtitle: subtitle, data: attachment.data)
+        case .existing(let tag):
+            saved = library.editTag(tag, title: trimmedTitle, subtitle: subtitle, data: attachment?.data)
+        }
+        if saved { dismiss() }
+    }
+}

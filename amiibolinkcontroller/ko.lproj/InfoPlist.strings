@@ -1,0 +1,2 @@
+"CFBundleDisplayName" = "기기 데이터";
+"NSBluetoothAlwaysUsageDescription" = "Bluetooth로 기기에 연결하고 태그 데이터를 전송합니다.";
