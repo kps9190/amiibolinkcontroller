@@ -9,7 +9,7 @@ struct DeviceTransferSplash: View, Animatable {
     private let designSize: CGFloat = 400
     private let phoneButton = CGPoint(x: 170, y: 190)
     private let phoneFramingScale: CGFloat = 1.62
-    private let receiver = CGPoint(x: 495, y: 204)
+    private let receiver = CGPoint(x: 507, y: 204)
     private let signalHeight: CGFloat = 192
 
     var animatableData: Double {
@@ -109,7 +109,7 @@ struct DeviceTransferSplash: View, Animatable {
     }
 
     private func drawSignal(in context: GraphicsContext, elapsed: Double) {
-        let origin = CGPoint(x: 355, y: signalHeight)
+        let origin = CGPoint(x: 361, y: signalHeight)
         for index in 0..<3 {
             let onset = 0.79 + Double(index) * 0.14
             let reveal = eased((elapsed - onset) / 0.16)
