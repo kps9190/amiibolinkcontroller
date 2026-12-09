@@ -14,20 +14,27 @@ struct SettingsView: View {
     @Environment(AmiiboLibrary.self) private var library
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage(StartupScreen.preferenceKey) private var startupScreen = StartupScreen.defaultValue
-    @State private var choosingDevice = false
-    @State private var importingCatalog = false
+    @State private var sheet: SettingsSheet?
     @State private var exporting = false
     @State private var exportDocument: LibraryExportDocument?
     @State private var alert: SettingsAlert?
 
+    private enum SettingsSheet: Hashable, Identifiable {
+        case connect, updateCatalog, guide
+
+        var id: Self { self }
+    }
+
     private enum SettingsAlert {
         case reset
-        case notice(String)
+        case notice(title: LocalizedStringKey, message: String)
+        case failure(String)
 
         var title: LocalizedStringKey {
             switch self {
             case .reset: "기기를 초기화할까요?"
-            case .notice: "안내"
+            case .notice(let title, _): title
+            case .failure: "오류"
             }
         }
     }
@@ -36,99 +43,68 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if horizontalSizeClass == .regular {
-                    GeometryReader { geometry in
-                        let columnSpacing: CGFloat = 28
-
-                        HStack(spacing: columnSpacing) {
-                            VStack(spacing: 0) {
-                                ScrollView {
-                                    devicePanel
-                                        .padding(20)
-                                }
-                                if connected {
-                                    disconnectButton
-                                        .padding(.horizontal, 20)
-                                        .padding(.vertical, 12)
-                                }
-                            }
-                            .frame(width: max(0, (geometry.size.width - columnSpacing) / 2))
-
-                            List { featureSections }
-                                .scrollContentBackground(.hidden)
-                        }
-                    }
-                    .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
-                } else {
-                    List {
-                        Section {
-                            devicePanel
-                            if connected { disconnectButton }
-                        }
-                        featureSections
-                    }
-                }
+            settingsLayout.navigationTitle("설정")
+        }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .connect: AmiLoopDevicePicker(service: amiLoop)
+            case .updateCatalog: CatalogUpdateView()
+            case .guide: GettingStartedView()
             }
-            .navigationTitle("설정")
         }
-        .sheet(isPresented: $choosingDevice) { AmiLoopDevicePicker(service: amiLoop) }
-        .sheet(isPresented: $importingCatalog) { CatalogUpdateView() }
         .fileExporter(isPresented: $exporting, document: exportDocument,
-                      contentType: .folder, defaultFilename: "Device Data") { result in
-            exportDocument = nil
-            if case .failure(let error) = result { alert = .notice(error.localizedDescription) }
-        }
+                      contentType: .folder, defaultFilename: "Device Data", onCompletion: finishExport)
         .alert(alert?.title ?? "", isPresented: Binding(
             get: { alert != nil },
             set: { if !$0 { alert = nil } }
         ), presenting: alert) { presentation in
-            switch presentation {
-            case .reset:
-                Button("취소", role: .cancel) {}
-                Button("기기 초기화", role: .destructive) { perform { try await amiLoop.reset() } }
-            case .notice:
-                Button("확인", role: .cancel) {}
-            }
+            alertActions(for: presentation)
         } message: { presentation in
-            switch presentation {
-            case .reset:
-                if amiLoop.profile == .amiLoop {
-                    Text("기기의 현재 데이터를 빈 태그로 교체한 뒤 설정을 초기화합니다.")
-                } else if amiLoop.profile == .amiiboLink {
-                    Text("이 작업은 기기를 공장 출하 상태로 초기화합니다.")
-                }
-            case .notice(let message):
-                Text(message)
-            }
+            alertMessage(for: presentation)
         }
     }
 
     @ViewBuilder
-    private var devicePanel: some View {
-        if connected {
-            HStack(spacing: 12) {
-                Image(.amiloop)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 128)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("기기 모델: \(amiLoop.profile?.rawValue ?? "—")")
-                    Text("펌웨어 버전: \(amiLoop.firmware ?? "—")")
-                    Text("데이터 버전: \(library.catalogVersion.map(String.init) ?? "—")")
-                    Text("현재 모드: \(modeValue)")
-                    Text("현재 데이터: \(amiLoop.lastWrittenName ?? "—")")
-                }
-                .font(.subheadline)
-            }
-            .padding(.vertical, 12)
+    private var settingsLayout: some View {
+        if horizontalSizeClass == .regular {
+            wideSettings
         } else {
-            Button("기기 연결") { choosingDevice = true }
-                .buttonStyle(.glassProminent)
-                .controlSize(.large)
-                .disabled(amiLoop.state != .idle)
-                .frame(maxWidth: .infinity, minHeight: 146)
+            List {
+                Section {
+                    devicePanel
+                    if connected { disconnectButton }
+                }
+                featureSections
+            }
+        }
+    }
+
+    private var wideSettings: some View {
+        GeometryReader { geometry in
+            let columnSpacing: CGFloat = 28
+            HStack(spacing: columnSpacing) {
+                VStack(spacing: 0) {
+                    ScrollView {
+                        devicePanel.padding(20)
+                    }
+                    if connected {
+                        disconnectButton
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                    }
+                }
+                .frame(width: max(0, (geometry.size.width - columnSpacing) / 2))
+
+                List { featureSections }
+                    .scrollContentBackground(.hidden)
+            }
+        }
+        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+    }
+
+    private var devicePanel: some View {
+        SettingsDevicePanel(service: amiLoop, catalogVersion: library.catalogVersion) {
+            sheet = .connect
         }
     }
 
@@ -147,7 +123,7 @@ struct SettingsView: View {
     private var featureSections: some View {
         Section {
             Picker("시작 화면", selection: $startupScreen) {
-                Text("게임").tag(StartupScreen.games)
+                Text("목록").tag(StartupScreen.games)
                 Text("즐겨찾기").tag(StartupScreen.favourites)
             }
             .pickerStyle(.menu)
@@ -155,37 +131,24 @@ struct SettingsView: View {
         }
 
         Section {
+            // Keep the button hidden until firmware updates are available.
+            /*
             Button("펌웨어 업데이트") {
-                alert = .notice(connected
-                    ? String(localized: "펌웨어 업데이트 방식이 아직 연결되지 않았습니다.")
+                alert = .notice(title: "펌웨어 업데이트", message: connected
+                    ? String(localized: "펌웨어 업데이트는 아직 지원하지 않습니다.")
                     : String(localized: "펌웨어를 업데이트하려면 먼저 기기를 연결해 주세요."))
             }
+            */
             Button("데이터 업데이트") {
-                importingCatalog = true
+                sheet = .updateCatalog
             }
-            if connected {
-                Menu {
-                    ForEach(AmiLoopMode.allCases) { mode in
-                        let title = amiLoop.profile?.modeTitle(mode) ?? mode.title
-                        Button {
-                            perform { try await amiLoop.setMode(mode) }
-                        } label: {
-                            if amiLoop.mode == mode {
-                                Label(title, systemImage: "checkmark")
-                            } else {
-                                Text(title)
-                            }
-                        }
-                    }
-                } label: {
-                    LabeledContent("현재 모드", value: modeValue)
-                }
-                .disabled(amiLoop.busy)
-            }
+            if connected { modeMenu }
             Button("데이터 내보내기", action: exportLibrary)
             Button("기기 초기화", role: .destructive) {
                 if connected { alert = .reset }
-                else { alert = .notice(String(localized: "기기를 먼저 연결해 주세요.")) }
+                else {
+                    alert = .notice(title: "기기 초기화", message: String(localized: "기기를 먼저 연결해 주세요."))
+                }
             }
             .disabled(amiLoop.busy)
         }
@@ -193,29 +156,80 @@ struct SettingsView: View {
         if connected, let progress = amiLoop.progress {
             ProgressView("태그 전송 중", value: progress)
         }
+
+        Section {
+            Button("사용 방법") { sheet = .guide }
+            NavigationLink("법적 정보") { LegalInformationView() }
+        }
     }
 
-    private var modeValue: String {
-        amiLoop.modeTitle ?? "—"
+    private var modeMenu: some View {
+        Menu {
+            ForEach(AmiLoopMode.allCases) { mode in
+                let title = amiLoop.profile?.modeTitle(mode) ?? mode.title
+                Button {
+                    perform { try await amiLoop.setMode(mode) }
+                } label: {
+                    if amiLoop.mode == mode {
+                        Label(title, systemImage: "checkmark")
+                    } else {
+                        Text(title)
+                    }
+                }
+            }
+        } label: {
+            LabeledContent("현재 모드", value: amiLoop.modeTitle ?? "—")
+        }
+        .disabled(amiLoop.busy)
+    }
+
+    @ViewBuilder
+    private func alertActions(for presentation: SettingsAlert) -> some View {
+        switch presentation {
+        case .reset:
+            Button("취소", role: .cancel) {}
+            Button("기기 초기화", role: .destructive) {
+                perform { try await amiLoop.reset() }
+            }
+        case .notice, .failure:
+            Button("확인", role: .cancel) {}
+        }
+    }
+
+    @ViewBuilder
+    private func alertMessage(for presentation: SettingsAlert) -> some View {
+        switch presentation {
+        case .reset:
+            Text("기기의 현재 데이터를 빈 태그로 교체한 뒤 설정을 초기화합니다.")
+        case .notice(_, let message), .failure(let message):
+            Text(message)
+        }
     }
 
     private func exportLibrary() {
         do {
             guard let snapshot = try library.makeExport() else {
-                alert = .notice(String(localized: "내보낼 데이터가 없습니다."))
+                alert = .notice(title: "데이터 내보내기", message: String(localized: "내보낼 데이터가 없습니다."))
                 return
             }
             exportDocument = LibraryExportDocument(snapshot: snapshot)
             exporting = true
         } catch {
-            alert = .notice(error.localizedDescription)
+            alert = .failure(error.localizedDescription)
+        }
+    }
+
+    private func finishExport(_ result: Result<URL, Error>) {
+        exportDocument = nil
+        if case .failure(let error) = result {
+            alert = .failure(error.localizedDescription)
         }
     }
 
     private func perform(_ action: @escaping @MainActor () async throws -> Void) {
         Task {
             do { try await action() }
-            catch { alert = .notice(error.localizedDescription) }
+            catch { alert = .failure(error.localizedDescription) }
         }
     }
 }

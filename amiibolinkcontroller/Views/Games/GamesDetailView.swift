@@ -20,9 +20,7 @@ struct GamesDetailView: View {
                                        description: Text("+ 버튼으로 데이터를 추가할 수 있습니다."))
             }
         }
-        .navigationTitle(game.displayName)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarVisibility(.visible, for: .navigationBar)
+        .libraryNavigationTitle(Text(game.displayName))
         .toolbar {
             if !favouritesOnly {
                 ToolbarItem(placement: .primaryAction) {

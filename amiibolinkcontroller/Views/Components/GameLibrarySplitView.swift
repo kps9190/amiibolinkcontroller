@@ -4,7 +4,7 @@ struct GameLibrarySplitView<Sidebar: View, Detail: View>: View {
     let title: LocalizedStringKey
     @Binding var selection: AmiiboGame.ID?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @ViewBuilder var sidebar: () -> Sidebar
+    @ViewBuilder var sidebar: (Binding<AmiiboGame.ID?>?) -> Sidebar
     @ViewBuilder var detail: (AmiiboGame.ID?) -> Detail
 
     var body: some View {
@@ -12,8 +12,8 @@ struct GameLibrarySplitView<Sidebar: View, Detail: View>: View {
             GeometryReader { geometry in
                 let columnWidth = max(240, geometry.size.width / 2)
                 NavigationSplitView {
-                    sidebar()
-                        .libraryNavigationTitle(title)
+                    sidebar($selection)
+                        .libraryNavigationTitle(Text(title))
                         .navigationSplitViewColumnWidth(min: 240, ideal: columnWidth, max: columnWidth)
                 } detail: {
                     detail(selection)
@@ -22,8 +22,8 @@ struct GameLibrarySplitView<Sidebar: View, Detail: View>: View {
             }
         } else {
             NavigationStack(path: path) {
-                sidebar()
-                    .libraryNavigationTitle(title)
+                sidebar(nil)
+                    .libraryNavigationTitle(Text(title))
                     .navigationDestination(for: AmiiboGame.ID.self) { id in
                         detail(id)
                     }
@@ -40,9 +40,11 @@ struct GameLibrarySplitView<Sidebar: View, Detail: View>: View {
 }
 
 extension View {
-    func libraryNavigationTitle(_ title: LocalizedStringKey) -> some View {
+    func libraryNavigationTitle(_ title: Text) -> some View {
         navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarVisibility(.visible, for: .navigationBar)
+            .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
     }
 }

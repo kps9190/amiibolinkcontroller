@@ -1,73 +1,15 @@
 import Foundation
 import Observation
 
-struct AmiiboGame: Identifiable, Codable, Hashable {
-    let id: String
-    let title: String
-    var subtitle = ""
-    var summary: String?
-    var alternateTitle: String?
-
-    var displayName: String {
-        subtitle.isEmpty ? title : "\(title): \(subtitle)"
-    }
-}
-
-struct AmiiboTag: Identifiable, Codable {
-    let id: String
-    let gameID: String
-    let title: String
-    var subtitle = ""
-    var sharedID: String?
-    var alternateTitle: String?
-
-    var dataID: String { sharedID ?? id }
-
-    func matchesSearch(_ term: String) -> Bool {
-        title.localizedStandardContains(term)
-        || alternateTitle?.localizedStandardContains(term) == true
-        || subtitle.localizedStandardContains(term)
-    }
-}
-
 @MainActor
 @Observable
 final class AmiiboLibrary {
-    private struct EditedTag: Codable {
-        let tag: AmiiboTag
-        let game: AmiiboGame
-    }
-
-    private struct Contents: Codable {
-        var games: [AmiiboGame] = []
-        var tags: [AmiiboTag] = []
-        var favourites: Set<String> = []
-        var files: [String: Data] = [:]
-        var deletedGameIDs: Set<String>?
-        var deletedTagIDs: Set<String>?
-        var editedTags: [String: EditedTag]?
-
-        mutating func removeTags(_ removed: [AmiiboTag], keeping remaining: [AmiiboTag]) {
-            let ids = Set(removed.map(\.id))
-            tags.removeAll { ids.contains($0.id) }
-            for tag in removed {
-                editedTags?.removeValue(forKey: tag.id)
-                let wasFavourite = favourites.remove(tag.id) != nil
-                if let alternate = remaining.first(where: { $0.dataID == tag.dataID }) {
-                    if wasFavourite { favourites.insert(alternate.id) }
-                } else {
-                    files.removeValue(forKey: tag.dataID)
-                }
-            }
-        }
-    }
-
     private let url: URL
     private let korean: Bool
     private var catalogStore: AmiiboCatalogStore?
     private var catalog = AmiiboCatalog.empty
     private(set) var catalogVersion: Int?
-    private var contents = Contents()
+    private var contents = LibraryContents()
     private var loadError: Error?
     var errorMessage: String?
 
@@ -90,7 +32,7 @@ final class AmiiboLibrary {
             errorMessage = error.localizedDescription
         }
         do {
-            contents = try JSONDecoder().decode(Contents.self, from: Data(contentsOf: self.url))
+            contents = try JSONDecoder().decode(LibraryContents.self, from: Data(contentsOf: self.url))
             contents.favourites.subtract(catalog.games.map(\.id))
             contents.favourites.subtract(contents.games.map(\.id))
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
@@ -141,22 +83,7 @@ final class AmiiboLibrary {
         let included = tags.filter { customIDs.contains($0.id) || contents.files[$0.dataID] != nil }
         guard !included.isEmpty else { return nil }
 
-        let gameIDs = Set(included.map(\.gameID))
-        let exportedGames = games.filter { gameIDs.contains($0.id) }.map {
-            LibraryExportSnapshot.Game(id: $0.id, name: $0.displayName, description: $0.summary)
-        }
-        var paths: [String: String] = [:]
-        var binaries: [String: Data] = [:]
-        let entries = included.map { tag in
-            if paths[tag.dataID] == nil, let file = contents.files[tag.dataID] {
-                let filename = "tag-\(binaries.count + 1).bin"
-                binaries[filename] = file
-                paths[tag.dataID] = "bins/\(filename)"
-            }
-            return LibraryExportSnapshot.Entry(id: tag.id, gameId: tag.gameID, dataId: tag.dataID,
-                                              name: tag.title, description: tag.subtitle, binPath: paths[tag.dataID])
-        }
-        return try LibraryExportSnapshot(games: exportedGames, entries: entries, binaries: binaries)
+        return try LibraryExportSnapshot(games: games, tags: included, files: contents.files)
     }
 
     func toggleFavourite(_ tag: AmiiboTag) {
@@ -188,6 +115,11 @@ final class AmiiboLibrary {
                 next.deletedGameIDs = (next.deletedGameIDs ?? []).union([game.id])
             }
             next.games.removeAll { $0.id == game.id }
+            // Removing an edit must not bring back the entry in its original folder.
+            let editedIDs = removed.map(\.id).filter { next.editedTags?[$0] != nil }
+            if !editedIDs.isEmpty {
+                next.deletedTagIDs = (next.deletedTagIDs ?? []).union(editedIDs)
+            }
             next.removeTags(removed, keeping: remaining)
         }
     }
@@ -218,11 +150,13 @@ final class AmiiboLibrary {
     }
 
     @discardableResult
-    func editTag(_ tag: AmiiboTag, title: String, subtitle: String, data: Data?) -> Bool {
+    func editTag(_ tag: AmiiboTag, title: String, subtitle: String, data: Data?,
+                 destinationID: AmiiboGame.ID? = nil) -> Bool {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty, data?.isEmpty != true,
-              let current = tags.first(where: { $0.id == tag.id }), let game = game(for: current) else { return false }
-        let revised = AmiiboTag(id: current.id, gameID: current.gameID, title: title,
+              let current = tags.first(where: { $0.id == tag.id }),
+              let game = games.first(where: { $0.id == (destinationID ?? current.gameID) }) else { return false }
+        let revised = AmiiboTag(id: current.id, gameID: game.id, title: title,
                                 subtitle: subtitle, sharedID: current.sharedID,
                                 alternateTitle: title == current.title ? current.alternateTitle : nil)
         let binary = data ?? file(for: current)
@@ -231,14 +165,14 @@ final class AmiiboLibrary {
                 next.tags[index] = revised
             } else {
                 if next.editedTags == nil { next.editedTags = [:] }
-                next.editedTags?[current.id] = EditedTag(tag: revised, game: game)
+                next.editedTags?[current.id] = LibraryContents.EditedTag(tag: revised, game: game)
             }
             if let binary { next.files[current.dataID] = binary }
         }
     }
 
     @discardableResult
-    private func update(_ change: (inout Contents) -> Void) -> Bool {
+    private func update(_ change: (inout LibraryContents) -> Void) -> Bool {
         guard loadError == nil else {
             errorMessage = String(localized: "저장한 목록을 열 수 없어 변경사항을 저장하지 못했습니다.")
             return false

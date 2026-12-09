@@ -4,7 +4,7 @@ enum AmiiboSearchScope {
     case favourites, library
 
     var prompt: LocalizedStringKey {
-        self == .favourites ? "즐겨찾기 데이터 검색" : "게임 또는 데이터 검색"
+        self == .favourites ? "즐겨찾기 검색" : "폴더 또는 데이터 검색"
     }
 }
 
@@ -31,7 +31,7 @@ struct AmiiboSearchView: View {
                 } else {
                     List {
                         if !games.isEmpty {
-                            Section("게임") {
+                            Section("폴더") {
                                 ForEach(games) { game in AmiiboGameRow(game: game) }
                             }
                         }

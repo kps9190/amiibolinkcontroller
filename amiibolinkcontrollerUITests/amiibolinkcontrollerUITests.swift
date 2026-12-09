@@ -42,6 +42,38 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
+    func testGuideCanBeOpenedFromLaunchAndSettings() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+
+        let help = app.buttons["사용 방법"]
+        XCTAssertTrue(help.waitForExistence(timeout: 8))
+        help.tap()
+
+        let guide = app.navigationBars["사용 방법"]
+        XCTAssertTrue(guide.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["데이터 쓰기"].exists)
+        XCTAssertTrue(app.staticTexts["즐겨찾기 추가"].exists)
+        guide.buttons["닫기"].tap()
+
+        let enterApp = app.buttons["연결하지 않고 앱으로"]
+        XCTAssertTrue(enterApp.waitForExistence(timeout: 5))
+        enterApp.tap()
+        XCTAssertTrue(app.buttons["목록"].waitForExistence(timeout: 5))
+
+        app.buttons["설정"].firstMatch.tap()
+        let settings = app.navigationBars["설정"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+        if !help.isHittable { app.swipeUp() }
+        XCTAssertTrue(help.waitForExistence(timeout: 5))
+        help.tap()
+        XCTAssertTrue(guide.waitForExistence(timeout: 5))
+        guide.buttons["닫기"].tap()
+        XCTAssertTrue(settings.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testEnglishUsesNeutralDeviceAndDataLabels() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -63,6 +95,52 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
+    func testLegalInformationShowsBundledLicenseNotices() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+
+        func openLicense(_ name: String, copyright: String) {
+            app.launch()
+            let skip = app.buttons["연결하지 않고 앱으로"]
+            XCTAssertTrue(skip.waitForExistence(timeout: 8))
+            skip.tap()
+            app.buttons["설정"].firstMatch.tap()
+
+            let legal = app.buttons["법적 정보"]
+            if !legal.isHittable { app.collectionViews.firstMatch.swipeUp() }
+            XCTAssertTrue(legal.waitForExistence(timeout: 5))
+            legal.tap()
+
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            row.tap()
+            let notice = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", copyright)).firstMatch
+            XCTAssertTrue(notice.waitForExistence(timeout: 5))
+            app.terminate()
+        }
+
+        openLicense("ZIPFoundation", copyright: "Thomas Zoechling")
+        openLicense("AmiiboLink & AmiLoop WebBluetooth", copyright: "Daniel Radtke")
+    }
+
+    @MainActor
+    func testSettingsAlertNamesTheAction() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+        let skip = app.buttons["연결하지 않고 앱으로"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 8))
+        skip.tap()
+        app.buttons["설정"].firstMatch.tap()
+        XCTAssertFalse(app.buttons["펌웨어 업데이트"].exists)
+        app.buttons["기기 초기화"].tap()
+
+        let alert = app.alerts["기기 초기화"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts["기기를 먼저 연결해 주세요."].exists)
+    }
+
+    @MainActor
     func testDataUpdateOffersServerAndZipFile() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
@@ -79,8 +157,12 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         let download = app.buttons["서버에서 받기"]
         XCTAssertFalse(download.isEnabled)
         server.tap()
-        server.typeText("example.com")
+        server.typeText("http://example.com")
         XCTAssertTrue(download.isEnabled)
+        download.tap()
+        let error = app.alerts["오류"]
+        XCTAssertTrue(error.waitForExistence(timeout: 5))
+        XCTAssertTrue(error.staticTexts["올바른 서버 주소를 입력하세요."].exists)
     }
 
     @MainActor
@@ -91,7 +173,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         let enterApp = app.buttons["연결하지 않고 앱으로"]
         XCTAssertTrue(enterApp.waitForExistence(timeout: 8))
         enterApp.tap()
-        app.buttons["게임"].firstMatch.tap()
+        app.buttons["목록"].firstMatch.tap()
         let game = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "젤다의 전설 브레스 오브 더 와일드")).firstMatch
         XCTAssertTrue(game.waitForExistence(timeout: 5))
         game.tap()
@@ -106,6 +188,14 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertEqual(app.textFields["이름"].value as? String, "링크 - 시간의 오카리나")
         XCTAssertTrue(app.buttons["BIN 파일 변경"].exists)
         XCTAssertFalse(editor.buttons["저장"].isEnabled)
+        app.staticTexts["폴더"].tap()
+        let destination = app.buttons["젤다의 전설 티어스 오브 더 킹덤"]
+        XCTAssertTrue(destination.waitForExistence(timeout: 5))
+        destination.tap()
+        if !editor.waitForExistence(timeout: 2) {
+            app.navigationBars["폴더"].buttons["데이터 수정"].tap()
+        }
+        XCTAssertTrue(editor.buttons["저장"].isEnabled)
         editor.buttons["취소"].tap()
         XCTAssertTrue(row.exists)
     }
@@ -119,7 +209,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         let enterApp = app.buttons["연결하지 않고 앱으로"]
         XCTAssertTrue(enterApp.waitForExistence(timeout: 8))
         enterApp.tap()
-        app.buttons["게임"].firstMatch.tap()
+        app.buttons["목록"].firstMatch.tap()
 
         let game = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "젤다의 전설 브레스 오브 더 와일드")).firstMatch
         XCTAssertTrue(game.waitForExistence(timeout: 5))
@@ -145,7 +235,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         let enterApp = app.buttons["연결하지 않고 앱으로"]
         if enterApp.waitForExistence(timeout: 5) { enterApp.tap() }
 
-        let gamesTab = app.buttons["게임"].firstMatch
+        let gamesTab = app.buttons["목록"].firstMatch
         XCTAssertTrue(gamesTab.waitForExistence(timeout: 8))
         gamesTab.tap()
 
@@ -158,6 +248,14 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         if app.frame.width >= 750 {
             XCTAssertTrue(game.isHittable)
             XCTAssertGreaterThan(amiibo.frame.minX, game.frame.minX)
+        } else {
+            let detailBar = app.navigationBars["젤다의 전설 브레스 오브 더 와일드"]
+            XCTAssertTrue(detailBar.waitForExistence(timeout: 5))
+            detailBar.buttons.firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["목록"].waitForExistence(timeout: 5))
+            XCTAssertTrue(game.isHittable)
+            game.tap()
+            XCTAssertTrue(amiibo.waitForExistence(timeout: 5))
         }
 
         amiibo.swipeLeft()
@@ -176,13 +274,14 @@ final class amiibolinkcontrollerUITests: XCTestCase {
             XCTAssertTrue(app.buttons["즐겨찾기 해제"].exists)
         }
         app.buttons["즐겨찾기"].firstMatch.tap()
-        let groupByGame = app.buttons["게임별"]
+        let groupByGame = app.buttons["폴더별"]
         if groupByGame.exists { groupByGame.tap() }
 
         let favouriteGame = app.buttons["젤다의 전설 브레스 오브 더 와일드"]
         XCTAssertTrue(favouriteGame.waitForExistence(timeout: 5))
         favouriteGame.tap()
         XCTAssertTrue(amiibo.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["태그 파일 연결됨"].exists)
         if app.frame.width >= 750 {
             XCTAssertTrue(favouriteGame.isHittable)
             XCTAssertGreaterThan(amiibo.frame.minX, favouriteGame.frame.minX)
@@ -217,14 +316,14 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         enterApp()
         XCTAssertTrue(app.navigationBars["즐겨찾기"].waitForExistence(timeout: 5))
 
-        chooseStartupScreen("게임")
+        chooseStartupScreen("목록")
         app.terminate()
         enterApp()
-        XCTAssertTrue(app.navigationBars["게임"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["목록"].waitForExistence(timeout: 5))
     }
 
     @MainActor
-    func testLibraryTitlesAppearBesideTheirToolbarActions() {
+    func testFolderToolbarOpensCreateFolderDialog() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
         app.launch()
@@ -232,25 +331,16 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertTrue(skip.waitForExistence(timeout: 8))
         skip.tap()
 
-        app.buttons["게임"].firstMatch.tap()
-        let gamesBar = app.navigationBars["게임"]
-        let gamesTitle = gamesBar.staticTexts["게임"]
-        let addGame = gamesBar.buttons["게임 추가"]
-        XCTAssertTrue(gamesTitle.waitForExistence(timeout: 5), gamesBar.debugDescription)
-        XCTAssertTrue(addGame.exists)
-        XCTAssertLessThan(abs(gamesTitle.frame.midY - addGame.frame.midY), 15)
-
-        app.buttons["즐겨찾기"].firstMatch.tap()
-        let favouritesBar = app.navigationBars["즐겨찾기"]
-        let favouritesTitle = favouritesBar.staticTexts["즐겨찾기"]
-        let grouping = favouritesBar.buttons.matching(NSPredicate(format: "label IN %@", ["전체 목록", "게임별"])).firstMatch
-        XCTAssertTrue(favouritesTitle.waitForExistence(timeout: 5), favouritesBar.debugDescription)
-        XCTAssertTrue(grouping.exists)
-        XCTAssertLessThan(abs(favouritesTitle.frame.midY - grouping.frame.midY), 15)
-        grouping.tap()
-        XCTAssertTrue(favouritesTitle.waitForExistence(timeout: 5), favouritesBar.debugDescription)
-        XCTAssertTrue(grouping.exists)
-        XCTAssertLessThan(abs(favouritesTitle.frame.midY - grouping.frame.midY), 15)
+        app.buttons["목록"].firstMatch.tap()
+        let addGame = app.buttons["폴더 생성"].firstMatch
+        XCTAssertTrue(app.navigationBars["목록"].waitForExistence(timeout: 5))
+        XCTAssertTrue(addGame.waitForExistence(timeout: 5))
+        addGame.tap()
+        let dialog = app.alerts["폴더 생성"]
+        XCTAssertTrue(dialog.waitForExistence(timeout: 5))
+        XCTAssertTrue(dialog.textFields["이름"].exists)
+        XCTAssertTrue(dialog.buttons["생성"].exists)
+        dialog.buttons["취소"].tap()
     }
 
     @MainActor
@@ -264,8 +354,8 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         app.buttons["즐겨찾기"].firstMatch.tap()
 
         let list = app.buttons["전체 목록"]
-        let grouped = app.buttons["게임별"]
-        let viewMode = app.buttons.matching(NSPredicate(format: "label IN %@", ["전체 목록", "게임별"])).firstMatch
+        let grouped = app.buttons["폴더별"]
+        let viewMode = app.buttons.matching(NSPredicate(format: "label IN %@", ["전체 목록", "폴더별"])).firstMatch
         XCTAssertTrue(viewMode.waitForExistence(timeout: 8))
         let initialShowsListAction = list.exists
         viewMode.tap()
@@ -306,12 +396,18 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertFalse(searchButton.exists)
         XCTAssertEqual(searchFields.count, 0)
 
-        app.buttons["게임"].tap()
+        app.buttons["목록"].tap()
+        XCTAssertTrue(app.navigationBars["목록"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        app.buttons["즐겨찾기"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["즐겨찾기"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.navigationBars["목록"].exists)
+        app.buttons["목록"].tap()
         XCTAssertTrue(searchButton.waitForExistence(timeout: 5))
         searchButton.tap()
         let searchField = searchFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
-        XCTAssertEqual(searchField.placeholderValue, "게임 또는 데이터 검색")
+        XCTAssertEqual(searchField.placeholderValue, "폴더 또는 데이터 검색")
         XCTAssertEqual(searchFields.count, 1)
         searchField.tap()
         searchField.typeText("Mii")

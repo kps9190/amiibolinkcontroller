@@ -18,22 +18,63 @@ struct AmiiboTagRow: View {
 
     private enum RowAlert {
         case deletion
-        case notice(String)
+        case written
+        case failure(String)
 
         var title: LocalizedStringKey {
             switch self {
             case .deletion: "데이터를 삭제할까요?"
-            case .notice: "기기"
+            case .written: "쓰기 완료"
+            case .failure: "오류"
             }
         }
     }
 
     var body: some View {
+        rowContent
+            .swipeActions(edge: .leading, allowsFullSwipe: false) { favouriteAction }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) { editActions }
+            .contextMenu {
+                Button("태그 파일 선택", systemImage: "doc.badge.plus") { importFile(andWrite: false) }
+            }
+            .sheet(isPresented: $choosingDevice, onDismiss: {
+                if amiLoop.state == .ready { beginWrite() }
+            }) {
+                AmiLoopDevicePicker(service: amiLoop)
+            }
+            .sheet(isPresented: $editing) {
+                AmiiboEditorView(target: .existing(tag))
+            }
+            .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data], onCompletion: attachFile)
+            .alert(alert?.title ?? "", isPresented: Binding(
+                get: { alert != nil },
+                set: { if !$0 { alert = nil } }
+            ), presenting: alert) { presentation in
+                switch presentation {
+                case .deletion:
+                    Button("취소", role: .cancel) {}
+                    Button("삭제", role: .destructive) { library.deleteTag(tag) }
+                case .written, .failure:
+                    Button("확인", role: .cancel) {}
+                }
+            } message: { presentation in
+                switch presentation {
+                case .deletion:
+                    Text("\(tag.title) 항목을 이 폴더에서 삭제합니다. 다른 폴더에서 같은 데이터를 사용 중이면 태그 파일은 보존합니다.")
+                case .written:
+                    Text(tag.title)
+                case .failure(let message):
+                    Text(message)
+                }
+            }
+    }
+
+    private var rowContent: some View {
         let layout = textSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
             : AnyLayout(HStackLayout(spacing: 12))
 
-        layout {
+        return layout {
             VStack(alignment: .leading, spacing: 4) {
                 Text(tag.title).font(.body.weight(.medium))
                 if !tag.subtitle.isEmpty {
@@ -42,12 +83,8 @@ struct AmiiboTagRow: View {
                 if showsGame, let game = library.game(for: tag) {
                     Text(game.displayName).font(.caption).foregroundStyle(.secondary)
                 }
-                if showsGame || favouritesOnly {
-                    if library.file(for: tag) == nil {
-                        Text("태그 파일 미등록").font(.caption).foregroundStyle(.secondary)
-                    } else {
-                        Text("태그 파일 연결됨").font(.caption).foregroundStyle(.secondary)
-                    }
+                if showsGame, !favouritesOnly, library.file(for: tag) == nil {
+                    Text("태그 파일 미등록").font(.caption).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -62,79 +99,41 @@ struct AmiiboTagRow: View {
             }
         }
         .padding(.vertical, 6)
-        .swipeActions(edge: .leading, allowsFullSwipe: false) {
-            Button {
-                library.toggleFavourite(tag)
-            } label: {
-                Image(systemName: library.isFavourite(tag) ? "star.fill" : "star")
-                    .accessibilityLabel(library.isFavourite(tag) ? Text("즐겨찾기 해제") : Text("즐겨찾기 추가"))
+    }
+
+    private var favouriteAction: some View {
+        let isFavourite = library.isFavourite(tag)
+        return Button {
+            library.toggleFavourite(tag)
+        } label: {
+            Image(systemName: isFavourite ? "star.fill" : "star")
+                .accessibilityLabel(isFavourite ? Text("즐겨찾기 해제") : Text("즐겨찾기 추가"))
+        }
+        .tint(.orange)
+    }
+
+    @ViewBuilder
+    private var editActions: some View {
+        Button(role: favouritesOnly ? .destructive : nil) {
+            if favouritesOnly {
+                library.removeFavourite(tag)
+            } else {
+                alert = .deletion
             }
-            .tint(.orange)
+        } label: {
+            Image(systemName: "trash")
+                .accessibilityLabel(favouritesOnly ? Text("즐겨찾기에서 삭제") : Text("삭제"))
         }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button(role: favouritesOnly ? .destructive : nil) {
-                if favouritesOnly {
-                    library.removeFavourite(tag)
-                } else {
-                    alert = .deletion
-                }
-            } label: {
-                Image(systemName: "trash")
-                    .accessibilityLabel(favouritesOnly ? Text("즐겨찾기에서 삭제") : Text("삭제"))
-            }
-            .tint(.red)
-            .disabled(writing)
-            Button {
-                editing = true
-            } label: {
-                Image(systemName: "pencil")
-                    .accessibilityLabel("수정")
-            }
-            .tint(.blue)
-            .disabled(writing)
+        .tint(.red)
+        .disabled(writing)
+        Button {
+            editing = true
+        } label: {
+            Image(systemName: "pencil")
+                .accessibilityLabel("수정")
         }
-        .contextMenu {
-            Button("태그 파일 선택", systemImage: "doc.badge.plus") { importFile(andWrite: false) }
-        }
-        .sheet(isPresented: $choosingDevice, onDismiss: {
-            if amiLoop.state == .ready { beginWrite() }
-        }) {
-            AmiLoopDevicePicker(service: amiLoop)
-        }
-        .sheet(isPresented: $editing) {
-            AmiiboEditorView(target: .existing(tag))
-        }
-        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
-            do {
-                let data = try AmiiboTagFile.read(from: result.get())
-                guard !data.isEmpty else {
-                    alert = .notice(String(localized: "선택한 태그 파일이 비어 있습니다."))
-                    return
-                }
-                if library.attach(data, to: tag), writeAfterImport { send(data) }
-            } catch {
-                alert = .notice(error.localizedDescription)
-            }
-        }
-        .alert(alert?.title ?? "", isPresented: Binding(
-            get: { alert != nil },
-            set: { if !$0 { alert = nil } }
-        ), presenting: alert) { presentation in
-            switch presentation {
-            case .deletion:
-                Button("취소", role: .cancel) {}
-                Button("삭제", role: .destructive) { library.deleteTag(tag) }
-            case .notice:
-                Button("확인", role: .cancel) {}
-            }
-        } message: { presentation in
-            switch presentation {
-            case .deletion:
-                Text("\(tag.title) 항목을 이 게임에서 삭제합니다. 다른 게임에서 같은 데이터를 사용 중이면 태그 파일은 보존합니다.")
-            case .notice(let message):
-                Text(message)
-            }
-        }
+        .tint(.blue)
+        .disabled(writing)
     }
 
     private func beginWrite() {
@@ -154,15 +153,28 @@ struct AmiiboTagRow: View {
         choosingFile = true
     }
 
+    private func attachFile(_ result: Result<URL, Error>) {
+        do {
+            let data = try AmiiboTagFile.read(from: result.get())
+            guard !data.isEmpty else {
+                alert = .failure(String(localized: "선택한 태그 파일이 비어 있습니다."))
+                return
+            }
+            if library.attach(data, to: tag), writeAfterImport { send(data) }
+        } catch {
+            alert = .failure(error.localizedDescription)
+        }
+    }
+
     private func send(_ data: Data) {
         writing = true
         Task {
             defer { writing = false }
             do {
                 try await amiLoop.upload(data, name: tag.title)
-                alert = .notice(String(localized: "\(tag.title) 쓰기 완료"))
+                alert = .written
             } catch {
-                alert = .notice(error.localizedDescription)
+                alert = .failure(error.localizedDescription)
             }
         }
     }

@@ -16,28 +16,28 @@ struct GamesView: View {
     @State private var subtitle = ""
 
     var body: some View {
-        GameLibrarySplitView(title: "게임", selection: $selectedGameID) {
-            List(library.games, selection: $selectedGameID) { game in
+        GameLibrarySplitView(title: "목록", selection: $selectedGameID) { listSelection in
+            List(library.games, selection: listSelection) { game in
                 AmiiboGameRow(game: game) { gameToDelete = game }
             }
             .listStyle(.plain)
             .toolbar {
-                Button("게임 추가", systemImage: "plus") {
+                Button("폴더 생성", systemImage: "plus") {
                     title = ""
                     subtitle = ""
                     addingGame = true
                 }
             }
-            .alert("게임 폴더 추가", isPresented: $addingGame) {
-                TextField("게임 이름", text: $title)
+            .alert("폴더 생성", isPresented: $addingGame) {
+                TextField("이름", text: $title)
                 TextField("추가 정보", text: $subtitle)
                 Button("취소", role: .cancel) {}
-                Button("추가") {
+                Button("생성") {
                     library.addGame(title: title.trimmingCharacters(in: .whitespacesAndNewlines), subtitle: subtitle)
                 }
                 .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .alert("게임 폴더를 삭제할까요?", isPresented: Binding(
+            .alert("폴더를 삭제할까요?", isPresented: Binding(
                 get: { gameToDelete != nil },
                 set: { if !$0 { gameToDelete = nil } }
             ), presenting: gameToDelete) { game in
@@ -56,37 +56,8 @@ struct GamesView: View {
                 GamesDetailView(game: game)
                     .id(game.id)
             } else {
-                ContentUnavailableView("게임 선택", systemImage: "gamecontroller",
-                                       description: Text("게임을 선택하면 데이터 정보가 여기에 표시됩니다."))
-            }
-        }
-    }
-}
-
-struct AmiiboGameRow: View {
-    let game: AmiiboGame
-    var onDelete: (() -> Void)? = nil
-
-    var body: some View {
-        NavigationLink(value: game.id) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(game.summary == nil ? game.title : game.displayName)
-                    .font(.body.weight(.medium))
-                if let detail = game.summary ?? (game.subtitle.isEmpty ? nil : game.subtitle) {
-                    Text(detail)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                }
-            }
-            .padding(.vertical, 6)
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            if let onDelete {
-                Button(role: .destructive, action: onDelete) {
-                    Image(systemName: "trash")
-                        .accessibilityLabel("삭제")
-                }
+                ContentUnavailableView("폴더 선택", systemImage: "folder",
+                                       description: Text("폴더를 선택하면 데이터들이 표시됩니다."))
             }
         }
     }

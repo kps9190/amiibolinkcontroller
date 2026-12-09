@@ -18,6 +18,7 @@ struct AmiiboEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
     @State private var subtitle = ""
+    @State private var folderID: AmiiboGame.ID
     @State private var attachment: AmiiboTagFile.Binary?
     @State private var choosingFile = false
     @State private var fileError: String?
@@ -26,6 +27,7 @@ struct AmiiboEditorView: View {
         self.target = target
         _title = State(initialValue: target.tag?.title ?? "")
         _subtitle = State(initialValue: target.tag?.subtitle ?? "")
+        _folderID = State(initialValue: target.tag?.gameID ?? "")
     }
 
     private var isEditing: Bool { target.tag != nil }
@@ -35,7 +37,7 @@ struct AmiiboEditorView: View {
     private var canSave: Bool {
         guard !trimmedTitle.isEmpty else { return false }
         guard let tag = target.tag else { return attachment != nil }
-        return title != tag.title || subtitle != tag.subtitle || attachment != nil
+        return folderID != tag.gameID || title != tag.title || subtitle != tag.subtitle || attachment != nil
     }
 
     var body: some View {
@@ -44,6 +46,14 @@ struct AmiiboEditorView: View {
                 Section("데이터 정보") {
                     TextField("이름", text: $title)
                     TextField("설명 (선택)", text: $subtitle, axis: .vertical)
+                    if isEditing {
+                        Picker("Folder", selection: $folderID) {
+                            ForEach(library.games) { folder in
+                                Text(folder.displayName).tag(folder.id)
+                            }
+                        }
+                        .pickerStyle(.navigationLink)
+                    }
                 }
                 Section {
                     Button(attachment == nil && !hasExistingFile ? "BIN 파일 선택" : "BIN 파일 변경", systemImage: "doc") {
@@ -99,7 +109,8 @@ struct AmiiboEditorView: View {
             guard let attachment else { return }
             saved = library.addTag(to: game, title: trimmedTitle, subtitle: subtitle, data: attachment.data)
         case .existing(let tag):
-            saved = library.editTag(tag, title: trimmedTitle, subtitle: subtitle, data: attachment?.data)
+            saved = library.editTag(tag, title: trimmedTitle, subtitle: subtitle, data: attachment?.data,
+                                    destinationID: folderID)
         }
         if saved { dismiss() }
     }

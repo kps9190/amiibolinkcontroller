@@ -7,7 +7,26 @@ struct CatalogUpdateView: View {
     @State private var serverAddress = ""
     @State private var choosingFile = false
     @State private var task: Task<Void, Never>?
-    @State private var message: String?
+    @State private var updateResult: UpdateResult?
+
+    private enum UpdateResult {
+        case success
+        case failure(String)
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .success: "데이터 업데이트"
+            case .failure: "오류"
+            }
+        }
+
+        var message: String {
+            switch self {
+            case .success: String(localized: "데이터 목록을 업데이트했습니다.")
+            case .failure(let message): message
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -51,13 +70,13 @@ struct CatalogUpdateView: View {
                     return try await Task.detached { try CatalogPackage.readFile(url) }.value
                 }
             }
-            .alert("안내", isPresented: Binding(
-                get: { message != nil },
-                set: { if !$0 { message = nil } }
-            )) {
+            .alert(updateResult?.title ?? "", isPresented: Binding(
+                get: { updateResult != nil },
+                set: { if !$0 { updateResult = nil } }
+            ), presenting: updateResult) { _ in
                 Button("확인", role: .cancel) {}
-            } message: {
-                Text(message ?? "")
+            } message: { result in
+                Text(result.message)
             }
             .onDisappear { task?.cancel() }
         }
@@ -71,9 +90,9 @@ struct CatalogUpdateView: View {
                 let package = try await load()
                 try Task.checkCancellation()
                 try library.importCatalog(package)
-                message = String(localized: "데이터 목록을 업데이트했습니다.")
+                updateResult = .success
             } catch {
-                if !Task.isCancelled { message = error.localizedDescription }
+                if !Task.isCancelled { updateResult = .failure(error.localizedDescription) }
             }
         }
     }

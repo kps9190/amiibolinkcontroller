@@ -10,6 +10,17 @@ final class AmiLoopService: NSObject {
     struct ConnectionIssue: Identifiable {
         let id = UUID()
         let message: String
+        let recommendsDeviceReset: Bool
+
+        init(error: Error) {
+            message = error.localizedDescription
+            switch error as? Failure {
+            case .connectionTimedOut, .firmwareTimedOut, .timedOut:
+                recommendsDeviceReset = true
+            default:
+                recommendsDeviceReset = (error as? CBError)?.code == .connectionTimeout
+            }
+        }
     }
 
     enum Failure: LocalizedError {
@@ -23,7 +34,7 @@ final class AmiLoopService: NSObject {
             case .poweredOff: String(localized: "Bluetooth를 켜 주세요.")
             case .scanTimedOut: String(localized: "주변에서 연결할 기기를 찾지 못했습니다.")
             case .connectionTimedOut: String(localized: "Bluetooth 연결을 준비하는 데 시간이 초과되었습니다.")
-            case .firmwareTimedOut: String(localized: "Bluetooth에 연결했지만 펌웨어 버전 응답이 없었습니다.")
+            case .firmwareTimedOut: String(localized: "Bluetooth에 연결했지만 펌웨어 버전을 불러오지 못 했습니다.")
             case .timedOut: String(localized: "기기 응답 시간이 초과되었습니다.")
             case .disconnected: String(localized: "기기 연결이 끊겼습니다.")
             case .invalidProfile: String(localized: "기기의 Bluetooth 서비스 또는 응답을 읽을 수 없습니다.")
@@ -78,6 +89,8 @@ final class AmiLoopService: NSObject {
     @ObservationIgnored private var disconnectError: Error?
     private let history = DeviceHistory()
 
+    // MARK: - Connection
+
     func scan() {
         guard state == .idle else { return }
         connectionIssue = nil
@@ -111,6 +124,8 @@ final class AmiLoopService: NSObject {
             end()
         }
     }
+
+    // MARK: - Device commands
 
     func setMode(_ mode: AmiLoopMode) async throws {
         try await operate { profile in
@@ -175,6 +190,8 @@ final class AmiLoopService: NSObject {
         try await action(profile)
     }
 
+    // MARK: - Request and response
+
     private func send(_ frame: Data, expectsReply: Bool = true, timeoutError: Failure = .timedOut) async throws -> Data {
         try Task.checkCancellation()
         guard let device, let writer else { throw Failure.disconnected }
@@ -204,6 +221,8 @@ final class AmiLoopService: NSObject {
         pending = nil
         continuation?.resume(with: result)
     }
+
+    // MARK: - Connection cleanup and discovery
 
     private func clearSession(_ error: Error?) {
         setupTimer?.cancel()
@@ -235,7 +254,7 @@ final class AmiLoopService: NSObject {
         discovered.removeAll()
         devices.removeAll()
         state = .idle
-        if let error { connectionIssue = ConnectionIssue(message: error.localizedDescription) }
+        if let error { connectionIssue = ConnectionIssue(error: error) }
     }
 
     private func startScan(_ central: CBCentralManager) {

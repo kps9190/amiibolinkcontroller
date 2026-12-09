@@ -8,4 +8,4 @@ Build a distributable archive from the manifest and a ZIP containing the origina
 python3 Catalog/build.py Catalog/catalog.json /path/to/source.zip /path/to/catalog.zip
 ```
 
-The app accepts the archive from Files or over HTTPS. Enter a direct ZIP URL or host it as `catalog.zip` under the supplied server address. The built-in copy is at `amiibolinkcontroller/Data/catalog.zip`.
+The app accepts the archive from Files or over HTTPS. Enter a direct ZIP URL or host it as `catalog.zip` under the supplied server address. The built-in copy is at `amiibolinkcontroller/Data/Catalog/catalog.zip`.

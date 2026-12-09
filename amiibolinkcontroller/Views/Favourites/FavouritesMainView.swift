@@ -31,7 +31,7 @@ struct FavouritesMainView: View {
             .overlay {
                 if tags.isEmpty { emptyFavourites }
             }
-            .libraryNavigationTitle("즐겨찾기")
+            .libraryNavigationTitle(Text("즐겨찾기"))
             .toolbar { viewModeControl }
         }
     }
@@ -40,8 +40,8 @@ struct FavouritesMainView: View {
         let gameIDs = Set(library.favouriteTags.map(\.gameID))
         let games = library.games.filter { gameIDs.contains($0.id) }
 
-        return GameLibrarySplitView(title: "즐겨찾기", selection: $selectedGameID) {
-            List(games, selection: $selectedGameID) { game in
+        return GameLibrarySplitView(title: "즐겨찾기", selection: $selectedGameID) { listSelection in
+            List(games, selection: listSelection) { game in
                 NavigationLink(game.displayName, value: game.id)
             }
             .listStyle(.plain)
@@ -54,8 +54,8 @@ struct FavouritesMainView: View {
                 GamesDetailView(game: game, favouritesOnly: true)
                     .id(game.id)
             } else {
-                ContentUnavailableView("게임 선택", systemImage: "gamecontroller",
-                                       description: Text("게임을 선택하면 즐겨찾기한 데이터가 여기에 표시됩니다."))
+                ContentUnavailableView("폴더 선택", systemImage: "folder",
+                                       description: Text("폴더를 선택하면 즐겨찾기한 데이터가 표시됩니다."))
             }
         }
         .onChange(of: gameIDs) { _, available in
@@ -72,11 +72,11 @@ struct FavouritesMainView: View {
 
     private var viewModeControl: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) {
-            Button(groupByGame ? "전체 목록" : "게임별",
+            Button(groupByGame ? "전체 목록" : "폴더별",
                    systemImage: groupByGame ? "rectangle.grid.1x2" : "list.bullet") {
                 groupByGame.toggle()
             }
-            .accessibilityValue(groupByGame ? Text("게임별로 묶기") : Text("전체 목록"))
+            .accessibilityValue(groupByGame ? Text("폴더별로 묶기") : Text("전체 목록"))
         }
     }
 }

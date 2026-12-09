@@ -3,6 +3,15 @@ import Testing
 @testable import amiibolinkcontroller
 
 struct AmiiboDeviceProtocolTests {
+    @MainActor
+    @Test func resetHintOnlyAppearsForConnectionAndResponseTimeouts() {
+        #expect(AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.connectionTimedOut).recommendsDeviceReset)
+        #expect(AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.firmwareTimedOut).recommendsDeviceReset)
+        #expect(AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.timedOut).recommendsDeviceReset)
+        #expect(!AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.scanTimedOut).recommendsDeviceReset)
+        #expect(!AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.poweredOff).recommendsDeviceReset)
+    }
+
     @Test func advertisementSelectsOnlyKnownProfiles() {
         #expect(AmiiboDeviceProfile(advertisedName: "AmiLoop") == .amiLoop)
         #expect(AmiiboDeviceProfile(advertisedName: "amiibolink") == .amiiboLink)

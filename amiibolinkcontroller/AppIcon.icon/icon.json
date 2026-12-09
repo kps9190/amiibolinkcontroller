@@ -1,0 +1,140 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.17647,0.34902,0.47059,1.00000",
+          "extended-srgb:0.03922,0.09804,0.18824,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.18,
+            "y": 0.86
+          },
+          "stop": {
+            "x": 0.82,
+            "y": 0.08
+          }
+        }
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.09804,0.22353,0.30588,1.00000",
+          "extended-srgb:0.02353,0.05490,0.11373,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.18,
+            "y": 0.86
+          },
+          "stop": {
+            "x": 0.82,
+            "y": 0.08
+          }
+        }
+      }
+    }
+  ],
+  "features": [
+    "refractivity",
+    "specular-location"
+  ],
+  "groups": [
+    {
+      "name": "Button and status light",
+      "lighting": "individual",
+      "blur-material": 0.3,
+      "translucency": {
+        "enabled": true,
+        "value": 0.43
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.16
+      },
+      "specular": "inside",
+      "layers": [
+        {
+          "name": "05 Status light",
+          "image-name": "05-light.svg",
+          "glass": true,
+          "blend-mode": "normal",
+          "fill": "automatic"
+        },
+        {
+          "name": "04 Blue glass button",
+          "image-name": "04-button.svg",
+          "glass": true,
+          "blend-mode": "normal",
+          "fill": "automatic"
+        }
+      ]
+    },
+    {
+      "name": "Inset hardware",
+      "lighting": "individual",
+      "blur-material": 0.3,
+      "translucency": {
+        "enabled": true,
+        "value": 0.2
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.12
+      },
+      "specular": "inside",
+      "layers": [
+        {
+          "name": "03 Recessed button well",
+          "image-name": "03-button-well.svg",
+          "glass": true,
+          "blend-mode": "normal",
+          "fill": "automatic"
+        },
+        {
+          "name": "02 Loop liner",
+          "image-name": "02-loop.svg",
+          "glass": true,
+          "blend-mode": "normal",
+          "fill": "automatic"
+        }
+      ]
+    },
+    {
+      "name": "Device housing",
+      "lighting": "individual",
+      "blur-material": 0.3,
+      "refractivity": {
+        "enabled": true,
+        "strength": 0.49,
+        "depth": 0.52
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.53
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.36
+      },
+      "specular": "outside",
+      "layers": [
+        {
+          "name": "01 Housing",
+          "image-name": "01-shell.svg",
+          "glass": true,
+          "blend-mode": "normal",
+          "fill": "automatic"
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}
