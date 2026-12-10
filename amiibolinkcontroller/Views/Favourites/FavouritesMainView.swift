@@ -42,7 +42,12 @@ struct FavouritesMainView: View {
 
         return GameLibrarySplitView(title: "즐겨찾기", selection: $selectedGameID) { listSelection in
             List(games, selection: listSelection) { game in
-                NavigationLink(game.displayName, value: game.id)
+                NavigationLink(value: game.id) {
+                    HStack(spacing: 12) {
+                        CatalogThumbnail(data: library.image(for: game), isCover: true)
+                        Text(game.displayName)
+                    }
+                }
             }
             .listStyle(.plain)
             .overlay {

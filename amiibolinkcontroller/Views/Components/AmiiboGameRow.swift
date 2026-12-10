@@ -3,17 +3,21 @@ import SwiftUI
 struct AmiiboGameRow: View {
     let game: AmiiboGame
     var onDelete: (() -> Void)? = nil
+    @Environment(AmiiboLibrary.self) private var library
 
     var body: some View {
         NavigationLink(value: game.id) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(game.summary == nil ? game.title : game.displayName)
-                    .font(.body.weight(.medium))
-                if let detail = game.summary ?? (game.subtitle.isEmpty ? nil : game.subtitle) {
-                    Text(detail)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+            HStack(spacing: 12) {
+                CatalogThumbnail(data: library.image(for: game), isCover: true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(game.summary == nil ? game.title : game.displayName)
+                        .font(.body.weight(.medium))
+                    if let detail = game.summary ?? (game.subtitle.isEmpty ? nil : game.subtitle) {
+                        Text(detail)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
                 }
             }
             .padding(.vertical, 6)

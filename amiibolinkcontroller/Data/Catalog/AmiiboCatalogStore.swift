@@ -5,6 +5,8 @@ struct AmiiboCatalog {
     let games: [AmiiboGame]
     let tags: [AmiiboTag]
     var binaries: [String: Data] = [:]
+    var gameImages: [String: Data] = [:]
+    var itemImages: [String: Data] = [:]
 
     static let empty = Self(games: [], tags: [])
 }
@@ -32,7 +34,8 @@ final class AmiiboCatalogStore {
     }
 
     init(inMemory: Bool = false, url: URL? = nil) throws {
-        let schema = Schema([CatalogGameRecord.self, CatalogEntryRecord.self, CatalogBinaryRecord.self, CatalogRelease.self])
+        let schema = Schema([CatalogGameRecord.self, CatalogEntryRecord.self, CatalogBinaryRecord.self,
+                             CatalogImageRecord.self, CatalogRelease.self])
         let configuration: ModelConfiguration
         if let url {
             configuration = ModelConfiguration("AmiiboCatalog", schema: schema, url: url, cloudKitDatabase: .none)
@@ -53,10 +56,12 @@ final class AmiiboCatalogStore {
     }
 
     func install(_ package: CatalogPackage) throws {
-        try install(package.manifest, binaries: package.binaries)
+        try install(package.manifest, binaries: package.binaries,
+                    gameImages: package.gameImages, itemImages: package.itemImages)
     }
 
-    func install(_ data: Data, binaries: [String: Data] = [:]) throws {
+    func install(_ data: Data, binaries: [String: Data] = [:],
+                 gameImages: [String: Data] = [:], itemImages: [String: Data] = [:]) throws {
         guard let manifest = try? JSONDecoder().decode(CatalogManifest.self, from: data),
               manifest.schemaVersion == 1, manifest.catalogVersion > 0, !manifest.games.isEmpty else {
             throw Failure.invalid
@@ -71,6 +76,7 @@ final class AmiiboCatalogStore {
               entryIDs.count == manifest.entries.count, !entryIDs.contains(""),
               itemIDs.count == manifest.items.count, !itemIDs.contains(""),
               dataIDs.count == manifest.items.count, !dataIDs.contains(""),
+              gameImages.keys.allSatisfy(games.contains), itemImages.keys.allSatisfy(itemIDs.contains),
               binaries.keys.allSatisfy(itemIDs.contains),
               manifest.entries.allSatisfy({ games.contains($0.gameId) && itemIDs.contains($0.itemId) }) else {
             throw Failure.invalid
@@ -81,9 +87,13 @@ final class AmiiboCatalogStore {
             try context.fetch(FetchDescriptor<CatalogEntryRecord>()).forEach { context.delete($0) }
             try context.fetch(FetchDescriptor<CatalogGameRecord>()).forEach { context.delete($0) }
             try context.fetch(FetchDescriptor<CatalogBinaryRecord>()).forEach { context.delete($0) }
+            try context.fetch(FetchDescriptor<CatalogImageRecord>()).forEach { context.delete($0) }
             try context.fetch(FetchDescriptor<CatalogRelease>()).forEach { context.delete($0) }
             for (position, game) in manifest.games.enumerated() {
                 context.insert(CatalogGameRecord(game, position: position))
+                if let image = gameImages[game.id] {
+                    context.insert(CatalogImageRecord(identifier: game.id, isGame: true, data: image))
+                }
             }
             for (position, entry) in manifest.entries.enumerated() {
                 guard let item = items[entry.itemId] else { throw Failure.invalid }
@@ -92,6 +102,9 @@ final class AmiiboCatalogStore {
             for item in manifest.items {
                 if let binary = binaries[item.id] {
                     context.insert(CatalogBinaryRecord(identifier: item.dataId ?? item.id, data: binary))
+                }
+                if let image = itemImages[item.id] {
+                    context.insert(CatalogImageRecord(identifier: item.dataId ?? item.id, isGame: false, data: image))
                 }
             }
             context.insert(CatalogRelease(version: manifest.catalogVersion))
@@ -106,8 +119,16 @@ final class AmiiboCatalogStore {
         let gameRows = try context.fetch(FetchDescriptor<CatalogGameRecord>(sortBy: [SortDescriptor(\.position)]))
         let tagRows = try context.fetch(FetchDescriptor<CatalogEntryRecord>(sortBy: [SortDescriptor(\.position)]))
         let files = try context.fetch(FetchDescriptor<CatalogBinaryRecord>())
+        let images = try context.fetch(FetchDescriptor<CatalogImageRecord>())
+        var gameImages: [String: Data] = [:]
+        var itemImages: [String: Data] = [:]
+        for image in images {
+            if image.isGame { gameImages[image.identifier] = image.data }
+            else { itemImages[image.identifier] = image.data }
+        }
         return AmiiboCatalog(games: gameRows.map { $0.value(korean: korean) },
                              tags: tagRows.map { $0.value(korean: korean) },
-                             binaries: Dictionary(uniqueKeysWithValues: files.map { ($0.identifier, $0.data) }))
+                             binaries: Dictionary(uniqueKeysWithValues: files.map { ($0.identifier, $0.data) }),
+                             gameImages: gameImages, itemImages: itemImages)
     }
 }

@@ -96,7 +96,7 @@ struct SettingsView: View {
     }
 
     private var devicePanel: some View {
-        SettingsDevicePanel(service: amiLoop, catalogVersion: library.catalogVersion) {
+        SettingsDevicePanel(service: amiLoop, hasCatalog: library.catalogVersion != nil) {
             sheet = .connect
         }
     }

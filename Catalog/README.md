@@ -9,3 +9,11 @@ python3 Catalog/build.py Catalog/catalog.json /path/to/source.zip /path/to/catal
 ```
 
 The app accepts the archive from Files or over HTTPS. Enter a direct ZIP URL or host it as `catalog.zip` under the supplied server address. The built-in copy is at `amiibolinkcontroller/Data/Catalog/catalog.zip`.
+
+Photos are optional. Place JPEG, PNG, or WebP images under `games/<game-id>.<ext>` and `items/<item-id>.<ext>` inside an image directory. Use the manifest's `id` for the filename. Each image must be a single frame, at most 1024 × 1024 pixels, and no larger than 256 KiB. The archive and its catalog contents each have a 16 MiB limit.
+
+```sh
+python3 Catalog/build.py Catalog/catalog.json /path/to/source.zip /path/to/catalog.zip --images /path/to/images
+```
+
+The builder adds the photos under `images/games/` and `images/items/`. Increment `catalogVersion` for a separately distributed photo update so it can be installed over the bundled catalog.

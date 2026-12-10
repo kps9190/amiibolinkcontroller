@@ -67,6 +67,19 @@ final class CatalogBinaryRecord {
 }
 
 @Model
+final class CatalogImageRecord {
+    var identifier: String
+    var isGame: Bool
+    @Attribute(.externalStorage) var data: Data
+
+    init(identifier: String, isGame: Bool, data: Data) {
+        self.identifier = identifier
+        self.isGame = isGame
+        self.data = data
+    }
+}
+
+@Model
 final class CatalogRelease {
     var version: Int
 

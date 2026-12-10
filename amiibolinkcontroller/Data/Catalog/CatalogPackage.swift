@@ -1,4 +1,6 @@
 import Foundation
+import ImageIO
+import Synchronization
 import ZIPFoundation
 
 nonisolated struct CatalogPackage: Sendable {
@@ -22,6 +24,8 @@ nonisolated struct CatalogPackage: Sendable {
 
     let manifest: Data
     let binaries: [String: Data]
+    let gameImages: [String: Data]
+    let itemImages: [String: Data]
 
     init(data: Data) throws {
         guard data.count <= Self.maximumSize else { throw Failure.tooLarge }
@@ -29,7 +33,7 @@ nonisolated struct CatalogPackage: Sendable {
             throw Failure.invalidPackage
         }
         let entries = archive.filter {
-            $0.type == .file && !$0.path.hasPrefix("__MACOSX/")
+            $0.type == .file && !$0.path.hasPrefix("__MACOSX/") && !$0.path.hasSuffix("/.DS_Store")
         }
         let manifests = entries.filter {
             let parts = $0.path.split(separator: "/", omittingEmptySubsequences: false)
@@ -55,6 +59,27 @@ nonisolated struct CatalogPackage: Sendable {
         }
         guard !files.isEmpty else { throw Failure.invalidPackage }
         binaries = files
+
+        let imagePrefix = prefix + "images/"
+        var games: [String: Data] = [:]
+        var items: [String: Data] = [:]
+        for entry in entries where entry.path.hasPrefix(imagePrefix) {
+            let path = entry.path.dropFirst(imagePrefix.count).split(separator: "/", omittingEmptySubsequences: false)
+            guard path.count == 2, path[0] == "games" || path[0] == "items" else { throw Failure.invalidPackage }
+            let filename = String(path[1]) as NSString
+            let id = filename.deletingPathExtension
+            let ext = filename.pathExtension.lowercased()
+            guard !id.isEmpty, id != ".", id != "..", ["jpg", "jpeg", "png", "webp"].contains(ext),
+                  (path[0] == "games" ? games[id] : items[id]) == nil else { throw Failure.invalidPackage }
+            let image = try Self.read(entry, from: archive, limit: 256 * 1024)
+            totalSize += image.count
+            guard totalSize <= Self.maximumSize else { throw Failure.tooLarge }
+            guard Self.isSupportedImage(image) else { throw Failure.invalidPackage }
+            if path[0] == "games" { games[id] = image }
+            else { items[id] = image }
+        }
+        gameImages = games
+        itemImages = items
     }
 
     static func readFile(_ url: URL) throws -> Self {
@@ -90,16 +115,19 @@ nonisolated struct CatalogPackage: Sendable {
     static func download(from address: String, session: URLSession = .shared) async throws -> Self {
         let url = try downloadURL(from: address)
         let request = URLRequest(url: url, timeoutInterval: 30)
-        let (bytes, response) = try await session.bytes(for: request)
+        let limit = DownloadLimit()
+        let (file, response): (URL, URLResponse)
+        do {
+            (file, response) = try await session.download(for: request, delegate: limit)
+        } catch {
+            if limit.wasExceeded { throw Failure.tooLarge }
+            throw error
+        }
+        defer { try? FileManager.default.removeItem(at: file) }
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
               http.url?.scheme?.lowercased() == "https" else { throw Failure.downloadFailed }
         guard http.expectedContentLength <= Int64(maximumSize) else { throw Failure.tooLarge }
-        var data = Data()
-        for try await byte in bytes {
-            guard data.count < maximumSize else { throw Failure.tooLarge }
-            data.append(byte)
-        }
-        return try Self(data: data)
+        return try readFile(file)
     }
 
     private static func read(_ entry: Entry, from archive: Archive, limit: Int) throws -> Data {
@@ -112,4 +140,33 @@ nonisolated struct CatalogPackage: Sendable {
         guard data.count == entry.uncompressedSize, checksum == entry.checksum else { throw Failure.invalidPackage }
         return data
     }
+
+    private static func isSupportedImage(_ data: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let type = CGImageSourceGetType(source) as String?,
+              ["public.jpeg", "public.png", "org.webmproject.webp"].contains(type),
+              CGImageSourceGetCount(source) == 1,
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int else { return false }
+        return (1...1024).contains(width) && (1...1024).contains(height)
+    }
+}
+
+private nonisolated final class DownloadLimit: NSObject, URLSessionDownloadDelegate {
+    private let exceeded = Mutex(false)
+
+    var wasExceeded: Bool { exceeded.withLock { $0 } }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
+                    totalBytesExpectedToWrite: Int64) {
+        let maximumSize = Int64(CatalogPackage.maximumSize)
+        guard totalBytesWritten > maximumSize || totalBytesExpectedToWrite > maximumSize else { return }
+        exceeded.withLock { $0 = true }
+        downloadTask.cancel()
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didFinishDownloadingTo location: URL) {}
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 5,
+  "catalogVersion": 8,
   "games": [
     {
       "id": "zelda-botw",
@@ -580,21 +580,105 @@
         "en": "Other Data",
         "ko": "기타 데이터"
       }
+    },
+    {
+      "id": "donkey-kong-bananza",
+      "title": {
+        "en": "Donkey Kong Bananza",
+        "ko": "동키콩 바난자"
+      }
+    },
+    {
+      "id": "mario-sports-superstars",
+      "title": {
+        "en": "Mario Sports Superstars",
+        "ko": "마리오 스포츠 슈퍼스타즈"
+      }
+    },
+    {
+      "id": "metroid-prime-4",
+      "title": {
+        "en": "Metroid Prime 4: Beyond",
+        "ko": "메트로이드 프라임 4 비욘드"
+      }
+    },
+    {
+      "id": "monster-hunter-stories-3",
+      "title": {
+        "en": "Monster Hunter Stories 3: Twisted Reflection",
+        "ko": "몬스터헌터 스토리즈 3 운명의 쌍룡"
+      }
+    },
+    {
+      "id": "my-mario",
+      "title": {
+        "en": "My Mario",
+        "ko": "마이 마리오"
+      }
+    },
+    {
+      "id": "power-up-bands",
+      "title": {
+        "en": "Power-Up Bands",
+        "ko": "파워업 밴드"
+      }
+    },
+    {
+      "id": "pragmata",
+      "title": {
+        "en": "PRAGMATA",
+        "ko": "프래그마타"
+      }
+    },
+    {
+      "id": "resident-evil-requiem",
+      "title": {
+        "en": "Resident Evil Requiem",
+        "ko": "바이오하자드 레퀴엠"
+      }
+    },
+    {
+      "id": "splatoon-raiders",
+      "title": {
+        "en": "Splatoon Raiders",
+        "ko": "스플래툰 레이더스"
+      }
+    },
+    {
+      "id": "street-fighter-6",
+      "title": {
+        "en": "Street Fighter 6",
+        "ko": "스트리트 파이터 6"
+      }
+    },
+    {
+      "id": "super-mario-galaxy",
+      "title": {
+        "en": "Super Mario Galaxy + Super Mario Galaxy 2",
+        "ko": "슈퍼 마리오 갤럭시 + 슈퍼 마리오 갤럭시 2"
+      }
+    },
+    {
+      "id": "super-mario-bros-wonder",
+      "title": {
+        "en": "Super Mario Bros. Wonder",
+        "ko": "슈퍼 마리오브라더스 원더"
+      }
     }
   ],
   "items": [
     {
       "id": "0000000000000002",
       "title": {
-        "en": "Mario",
-        "ko": "마리오"
+        "en": "Mario - Super Smash Bros.",
+        "ko": "마리오 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "0000000000340102",
       "title": {
-        "en": "Mario",
-        "ko": "마리오"
+        "en": "Mario - Super Mario",
+        "ko": "마리오 - 슈퍼 마리오"
       }
     },
     {
@@ -642,29 +726,29 @@
     {
       "id": "00010000000c0002",
       "title": {
-        "en": "Luigi",
-        "ko": "루이지"
+        "en": "Luigi - Super Smash Bros.",
+        "ko": "루이지 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "0001000000350102",
       "title": {
-        "en": "Luigi",
-        "ko": "루이지"
+        "en": "Luigi - Super Mario",
+        "ko": "루이지 - 슈퍼 마리오"
       }
     },
     {
       "id": "0002000000010002",
       "title": {
-        "en": "Peach",
-        "ko": "피치"
+        "en": "Peach - Super Smash Bros.",
+        "ko": "피치 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "0002000000360102",
       "title": {
-        "en": "Peach",
-        "ko": "피치"
+        "en": "Peach - Super Mario",
+        "ko": "피치 - 슈퍼 마리오"
       }
     },
     {
@@ -691,8 +775,8 @@
     {
       "id": "0003000000020002",
       "title": {
-        "en": "Yoshi",
-        "ko": "요시"
+        "en": "Yoshi - Super Smash Bros.",
+        "ko": "요시 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -740,15 +824,15 @@
     {
       "id": "0005000000140002",
       "title": {
-        "en": "Bowser",
-        "ko": "쿠파"
+        "en": "Bowser - Super Smash Bros.",
+        "ko": "쿠파 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "0005000000390102",
       "title": {
-        "en": "Bowser",
-        "ko": "쿠파"
+        "en": "Bowser - Super Mario",
+        "ko": "쿠파 - 슈퍼 마리오"
       }
     },
     {
@@ -775,43 +859,43 @@
     {
       "id": "00070000001a0002",
       "title": {
-        "en": "Wario",
-        "ko": "와리오"
+        "en": "Wario - Super Smash Bros.",
+        "ko": "와리오 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "0007000002630102",
       "title": {
-        "en": "Wario",
-        "ko": "와리오"
+        "en": "Wario - Super Mario",
+        "ko": "와리오 - 슈퍼 마리오"
       }
     },
     {
       "id": "0008000000030002",
       "title": {
-        "en": "Donkey Kong",
-        "ko": "동키콩"
+        "en": "Donkey Kong - Super Smash Bros.",
+        "ko": "동키콩 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "0008000002640102",
       "title": {
-        "en": "Donkey Kong",
-        "ko": "동키콩"
+        "en": "Donkey Kong - Super Mario",
+        "ko": "동키콩 - 슈퍼 마리오"
       }
     },
     {
       "id": "00090000000d0002",
       "title": {
-        "en": "Diddy Kong",
-        "ko": "디디콩"
+        "en": "Diddy Kong - Super Smash Bros.",
+        "ko": "디디콩 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "0009000002650102",
       "title": {
-        "en": "Diddy Kong",
-        "ko": "디디콩"
+        "en": "Diddy Kong - Super Mario",
+        "ko": "디디콩 - 슈퍼 마리오"
       }
     },
     {
@@ -831,15 +915,15 @@
     {
       "id": "0013000002660102",
       "title": {
-        "en": "Daisy",
-        "ko": "데이지"
+        "en": "Daisy - Super Mario",
+        "ko": "데이지 - 슈퍼 마리오"
       }
     },
     {
       "id": "00130000037a0002",
       "title": {
-        "en": "Daisy",
-        "ko": "데이지"
+        "en": "Daisy - Super Smash Bros.",
+        "ko": "데이지 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -978,18 +1062,20 @@
       }
     },
     {
-      "id": "0100000004190902",
+      "id": "0101000004190902",
       "title": {
         "en": "Zelda – Tears of the Kingdom",
         "ko": "젤다 - 티어스 오브 더 킹덤"
-      }
+      },
+      "dataId": "0100000004190902"
     },
     {
-      "id": "01000000041a0902",
+      "id": "01020100041a0902",
       "title": {
         "en": "Ganondorf – Tears of the Kingdom",
         "ko": "가논돌프 - 티어스 오브 더 킹덤"
-      }
+      },
+      "dataId": "01000000041a0902"
     },
     {
       "id": "0100010000160002",
@@ -1008,8 +1094,8 @@
     {
       "id": "01010000000e0002",
       "title": {
-        "en": "Zelda",
-        "ko": "젤다"
+        "en": "Zelda - Super Smash Bros.",
+        "ko": "젤다 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -1022,8 +1108,8 @@
     {
       "id": "0101000003560902",
       "title": {
-        "en": "Zelda",
-        "ko": "젤다"
+        "en": "Zelda - Breath of the Wild",
+        "ko": "젤다 - 브레스 오브 더 와일드"
       }
     },
     {
@@ -1117,8 +1203,8 @@
     {
       "id": "01810000037d0002",
       "title": {
-        "en": "Isabelle",
-        "ko": "여울"
+        "en": "Isabelle - Super Smash Bros.",
+        "ko": "여울 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -1131,8 +1217,8 @@
     {
       "id": "01810100023f0502",
       "title": {
-        "en": "Isabelle – Winter Outfit",
-        "ko": "여울 - 겨울복"
+        "en": "Isabelle – Winter Outfit - Animal Crossing Figure",
+        "ko": "여울 - 겨울복 - 동물의 숲 피규어"
       }
     },
     {
@@ -1173,8 +1259,8 @@
     {
       "id": "0182000002400502",
       "title": {
-        "en": "K. K. Slider",
-        "ko": "K.K."
+        "en": "K. K. Slider - Animal Crossing Figure",
+        "ko": "K.K. - 동물의 숲 피규어"
       }
     },
     {
@@ -1201,8 +1287,8 @@
     {
       "id": "0183000002420502",
       "title": {
-        "en": "Tom Nook",
-        "ko": "너굴"
+        "en": "Tom Nook - Animal Crossing Figure",
+        "ko": "너굴 - 동물의 숲 피규어"
       }
     },
     {
@@ -1236,8 +1322,8 @@
     {
       "id": "01840000024d0502",
       "title": {
-        "en": "Timmy & Tommy",
-        "ko": "콩돌이 & 밤돌이"
+        "en": "Timmy & Tommy - Animal Crossing Figure",
+        "ko": "콩돌이 & 밤돌이 - 동물의 숲 피규어"
       }
     },
     {
@@ -1299,8 +1385,8 @@
     {
       "id": "0188000002410502",
       "title": {
-        "en": "Mabel",
-        "ko": "고순이"
+        "en": "Mabel - Animal Crossing Figure",
+        "ko": "고순이 - 동물의 숲 피규어"
       }
     },
     {
@@ -1334,8 +1420,8 @@
     {
       "id": "018a000002450502",
       "title": {
-        "en": "Reese",
-        "ko": "리사"
+        "en": "Reese - Animal Crossing Figure",
+        "ko": "리사 - 동물의 숲 피규어"
       }
     },
     {
@@ -1348,8 +1434,8 @@
     {
       "id": "018b000002460502",
       "title": {
-        "en": "Cyrus",
-        "ko": "리포"
+        "en": "Cyrus - Animal Crossing Figure",
+        "ko": "리포 - 동물의 숲 피규어"
       }
     },
     {
@@ -1362,8 +1448,8 @@
     {
       "id": "018c000002430502",
       "title": {
-        "en": "Digby",
-        "ko": "켄트"
+        "en": "Digby - Animal Crossing Figure",
+        "ko": "켄트 - 동물의 숲 피규어"
       }
     },
     {
@@ -1383,8 +1469,8 @@
     {
       "id": "018d0000024c0502",
       "title": {
-        "en": "Rover",
-        "ko": "낯선고양이"
+        "en": "Rover - Animal Crossing Figure",
+        "ko": "낯선고양이 - 동물의 숲 피규어"
       }
     },
     {
@@ -1397,8 +1483,8 @@
     {
       "id": "018e000002490502",
       "title": {
-        "en": "Resetti",
-        "ko": "도루묵씨"
+        "en": "Resetti - Animal Crossing Figure",
+        "ko": "도루묵씨 - 동물의 숲 피규어"
       }
     },
     {
@@ -1446,8 +1532,8 @@
     {
       "id": "0192000002470502",
       "title": {
-        "en": "Blathers",
-        "ko": "부엉"
+        "en": "Blathers - Animal Crossing Figure",
+        "ko": "부엉 - 동물의 숲 피규어"
       }
     },
     {
@@ -1467,8 +1553,8 @@
     {
       "id": "0193000002480502",
       "title": {
-        "en": "Celeste",
-        "ko": "부옥"
+        "en": "Celeste - Animal Crossing Figure",
+        "ko": "부옥 - 동물의 숲 피규어"
       }
     },
     {
@@ -1488,8 +1574,8 @@
     {
       "id": "01940000024a0502",
       "title": {
-        "en": "Kicks",
-        "ko": "패트릭"
+        "en": "Kicks - Animal Crossing Figure",
+        "ko": "패트릭 - 동물의 숲 피규어"
       }
     },
     {
@@ -1516,8 +1602,8 @@
     {
       "id": "01960000024e0502",
       "title": {
-        "en": "Kapp'n",
-        "ko": "갑돌"
+        "en": "Kapp'n - Animal Crossing Figure",
+        "ko": "갑돌 - 동물의 숲 피규어"
       }
     },
     {
@@ -1775,8 +1861,8 @@
     {
       "id": "01c1000002440502",
       "title": {
-        "en": "Lottie",
-        "ko": "솜이"
+        "en": "Lottie - Animal Crossing Figure",
+        "ko": "솜이 - 동물의 숲 피규어"
       }
     },
     {
@@ -4806,8 +4892,8 @@
     {
       "id": "0804000003770402",
       "title": {
-        "en": "Marina",
-        "ko": "이이다"
+        "en": "Marina - Splatoon Series",
+        "ko": "이이다 - 스플래툰 시리즈"
       }
     },
     {
@@ -5177,43 +5263,43 @@
     {
       "id": "1f000000000a0002",
       "title": {
-        "en": "Kirby",
-        "ko": "커비"
+        "en": "Kirby - Super Smash Bros.",
+        "ko": "커비 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "1f00000002540c02",
       "title": {
-        "en": "Kirby",
-        "ko": "커비"
+        "en": "Kirby - Kirby Series",
+        "ko": "커비 - 별의 커비 시리즈"
       }
     },
     {
       "id": "1f01000000270002",
       "title": {
-        "en": "Meta Knight",
-        "ko": "메타 나이트"
+        "en": "Meta Knight - Super Smash Bros.",
+        "ko": "메타 나이트 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "1f01000002550c02",
       "title": {
-        "en": "Meta Knight",
-        "ko": "메타 나이트"
+        "en": "Meta Knight - Kirby Series",
+        "ko": "메타 나이트 - 별의 커비 시리즈"
       }
     },
     {
       "id": "1f02000000280002",
       "title": {
-        "en": "King Dedede",
-        "ko": "디디디 대왕"
+        "en": "King Dedede - Super Smash Bros.",
+        "ko": "디디디 대왕 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "1f02000002560c02",
       "title": {
-        "en": "King Dedede",
-        "ko": "디디디 대왕"
+        "en": "King Dedede - Kirby Series",
+        "ko": "디디디 대왕 - 별의 커비 시리즈"
       }
     },
     {
@@ -5240,8 +5326,8 @@
     {
       "id": "2101000000180002",
       "title": {
-        "en": "Ike",
-        "ko": "아이크"
+        "en": "Ike - Super Smash Bros.",
+        "ko": "아이크 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -5254,8 +5340,8 @@
     {
       "id": "21030000002a0002",
       "title": {
-        "en": "Robin",
-        "ko": "러플레"
+        "en": "Robin - Super Smash Bros.",
+        "ko": "러플레 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -5296,15 +5382,15 @@
     {
       "id": "21080000036f1202",
       "title": {
-        "en": "Chrom",
-        "ko": "크롬"
+        "en": "Chrom - Fire Emblem",
+        "ko": "크롬 - 파이어 엠블렘"
       }
     },
     {
       "id": "2108000003880002",
       "title": {
-        "en": "Chrom",
-        "ko": "크롬"
+        "en": "Chrom - Super Smash Bros.",
+        "ko": "크롬 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -5329,18 +5415,20 @@
       }
     },
     {
-      "id": "2241000000000002",
+      "id": "22410000041e0002",
       "title": {
         "en": "Pyra",
         "ko": "호무라"
-      }
+      },
+      "dataId": "2241000000000002"
     },
     {
-      "id": "2242000000000002",
+      "id": "22420000041f0002",
       "title": {
         "en": "Mythra",
         "ko": "히카리"
-      }
+      },
+      "dataId": "2242000000000002"
     },
     {
       "id": "22800000002c0002",
@@ -5401,8 +5489,8 @@
     {
       "id": "3480000000310002",
       "title": {
-        "en": "Mega Man",
-        "ko": "록맨"
+        "en": "Mega Man - Super Smash Bros.",
+        "ko": "록맨 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -5415,8 +5503,8 @@
     {
       "id": "3480000003791502",
       "title": {
-        "en": "Mega Man",
-        "ko": "록맨"
+        "en": "Mega Man - Mega Man Series",
+        "ko": "록맨 - 록맨 시리즈"
       }
     },
     {
@@ -5429,8 +5517,8 @@
     {
       "id": "34c1000003890002",
       "title": {
-        "en": "Ken",
-        "ko": "켄"
+        "en": "Ken - Super Smash Bros.",
+        "ko": "켄 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -5506,29 +5594,29 @@
     {
       "id": "3509000004101802",
       "title": {
-        "en": "Palico",
-        "ko": "동반자 아이루"
+        "en": "Palico - Rise",
+        "ko": "동반자 아이루 - 라이즈"
       }
     },
     {
       "id": "35090100042b1802",
       "title": {
-        "en": "Palico",
-        "ko": "동반자 아이루"
+        "en": "Palico - Sunbreak",
+        "ko": "동반자 아이루 - 선브레이크"
       }
     },
     {
       "id": "350a000004111802",
       "title": {
-        "en": "Palamute",
-        "ko": "동반자 가루크"
+        "en": "Palamute - Rise",
+        "ko": "동반자 가루크 - 라이즈"
       }
     },
     {
       "id": "350a0100042c1802",
       "title": {
-        "en": "Palamute",
-        "ko": "동반자 가루크"
+        "en": "Palamute - Sunbreak",
+        "ko": "동반자 가루크 - 선브레이크"
       }
     },
     {
@@ -5611,15 +5699,15 @@
     {
       "id": "37800000038a0002",
       "title": {
-        "en": "Snake",
-        "ko": "스네이크"
+        "en": "Snake - Super Smash Bros.",
+        "ko": "스네이크 - 슈퍼 스매시브라더스"
       }
     },
     {
       "id": "37c00000038b0002",
       "title": {
-        "en": "Simon",
-        "ko": "시몬"
+        "en": "Simon - Super Smash Bros.",
+        "ko": "시몬 - 슈퍼 스매시브라더스"
       }
     },
     {
@@ -5772,8 +5860,8 @@
     {
       "id": "0003000000370102",
       "title": {
-        "en": "Yoshi",
-        "ko": "요시"
+        "en": "Yoshi - Super Mario",
+        "ko": "요시 - 슈퍼 마리오"
       }
     },
     {
@@ -5830,6 +5918,1385 @@
       "title": {
         "en": "Chibi-Robo",
         "ko": "치비로보"
+      }
+    },
+    {
+      "id": "00080100042f1a02",
+      "title": {
+        "en": "Donkey Kong and Pauline",
+        "ko": "동키콩 & 폴린"
+      }
+    },
+    {
+      "id": "09cd020102ab0e02",
+      "title": {
+        "en": "Baby Luigi - Baseball",
+        "ko": "베이비루이지 - 야구"
+      }
+    },
+    {
+      "id": "09cc020102a60e02",
+      "title": {
+        "en": "Baby Mario - Baseball",
+        "ko": "베이비마리오 - 야구"
+      }
+    },
+    {
+      "id": "09ce020102b00e02",
+      "title": {
+        "en": "Birdo - Baseball",
+        "ko": "캐서린 - 야구"
+      }
+    },
+    {
+      "id": "09cb020102a10e02",
+      "title": {
+        "en": "Boo - Baseball",
+        "ko": "부끄부끄 - 야구"
+      }
+    },
+    {
+      "id": "09ca0201029c0e02",
+      "title": {
+        "en": "Bowser Jr - Baseball",
+        "ko": "쿠파주니어 - 야구"
+      }
+    },
+    {
+      "id": "09c9020102970e02",
+      "title": {
+        "en": "Bowser - Baseball",
+        "ko": "쿠파 - 야구"
+      }
+    },
+    {
+      "id": "09c3020102790e02",
+      "title": {
+        "en": "Daisy - Baseball",
+        "ko": "데이지 - 야구"
+      }
+    },
+    {
+      "id": "09c8020102920e02",
+      "title": {
+        "en": "Diddy Kong - Baseball",
+        "ko": "디디콩 - 야구"
+      }
+    },
+    {
+      "id": "09c70201028d0e02",
+      "title": {
+        "en": "Donkey Kong - Baseball",
+        "ko": "동키콩 - 야구"
+      }
+    },
+    {
+      "id": "09c10201026f0e02",
+      "title": {
+        "en": "Luigi - Baseball",
+        "ko": "루이지 - 야구"
+      }
+    },
+    {
+      "id": "09c00201026a0e02",
+      "title": {
+        "en": "Mario - Baseball",
+        "ko": "마리오 - 야구"
+      }
+    },
+    {
+      "id": "09d0020102ba0e02",
+      "title": {
+        "en": "Metal Mario - Baseball",
+        "ko": "메탈마리오 - 야구"
+      }
+    },
+    {
+      "id": "09c2020102740e02",
+      "title": {
+        "en": "Peach - Baseball",
+        "ko": "피치 - 야구"
+      }
+    },
+    {
+      "id": "09d1020102bf0e02",
+      "title": {
+        "en": "Pink Gold Peach - Baseball",
+        "ko": "핑크골드피치 - 야구"
+      }
+    },
+    {
+      "id": "09cf020102b50e02",
+      "title": {
+        "en": "Rosalina - Baseball",
+        "ko": "로젤리나 - 야구"
+      }
+    },
+    {
+      "id": "09c6020102880e02",
+      "title": {
+        "en": "Waluigi - Baseball",
+        "ko": "와루이지 - 야구"
+      }
+    },
+    {
+      "id": "09c5020102830e02",
+      "title": {
+        "en": "Wario - Baseball",
+        "ko": "와리오 - 야구"
+      }
+    },
+    {
+      "id": "09c40201027e0e02",
+      "title": {
+        "en": "Yoshi - Baseball",
+        "ko": "요시 - 야구"
+      }
+    },
+    {
+      "id": "09cd040102ad0e02",
+      "title": {
+        "en": "Baby Luigi - Golf",
+        "ko": "베이비루이지 - 골프"
+      }
+    },
+    {
+      "id": "09cc040102a80e02",
+      "title": {
+        "en": "Baby Mario - Golf",
+        "ko": "베이비마리오 - 골프"
+      }
+    },
+    {
+      "id": "09ce040102b20e02",
+      "title": {
+        "en": "Birdo - Golf",
+        "ko": "캐서린 - 골프"
+      }
+    },
+    {
+      "id": "09cb040102a30e02",
+      "title": {
+        "en": "Boo - Golf",
+        "ko": "부끄부끄 - 골프"
+      }
+    },
+    {
+      "id": "09ca0401029e0e02",
+      "title": {
+        "en": "Bowser Jr - Golf",
+        "ko": "쿠파주니어 - 골프"
+      }
+    },
+    {
+      "id": "09c9040102990e02",
+      "title": {
+        "en": "Bowser - Golf",
+        "ko": "쿠파 - 골프"
+      }
+    },
+    {
+      "id": "09c30401027b0e02",
+      "title": {
+        "en": "Daisy - Golf",
+        "ko": "데이지 - 골프"
+      }
+    },
+    {
+      "id": "09c8040102940e02",
+      "title": {
+        "en": "Diddy Kong - Golf",
+        "ko": "디디콩 - 골프"
+      }
+    },
+    {
+      "id": "09c70401028f0e02",
+      "title": {
+        "en": "Donkey Kong - Golf",
+        "ko": "동키콩 - 골프"
+      }
+    },
+    {
+      "id": "09c1040102710e02",
+      "title": {
+        "en": "Luigi - Golf",
+        "ko": "루이지 - 골프"
+      }
+    },
+    {
+      "id": "09c00401026c0e02",
+      "title": {
+        "en": "Mario - Golf",
+        "ko": "마리오 - 골프"
+      }
+    },
+    {
+      "id": "09d0040102bc0e02",
+      "title": {
+        "en": "Metal Mario - Golf",
+        "ko": "메탈마리오 - 골프"
+      }
+    },
+    {
+      "id": "09c2040102760e02",
+      "title": {
+        "en": "Peach - Golf",
+        "ko": "피치 - 골프"
+      }
+    },
+    {
+      "id": "09d1040102c10e02",
+      "title": {
+        "en": "Pink Gold Peach - Golf",
+        "ko": "핑크골드피치 - 골프"
+      }
+    },
+    {
+      "id": "09cf040102b70e02",
+      "title": {
+        "en": "Rosalina - Golf",
+        "ko": "로젤리나 - 골프"
+      }
+    },
+    {
+      "id": "09c60401028a0e02",
+      "title": {
+        "en": "Waluigi - Golf",
+        "ko": "와루이지 - 골프"
+      }
+    },
+    {
+      "id": "09c5040102850e02",
+      "title": {
+        "en": "Wario - Golf",
+        "ko": "와리오 - 골프"
+      }
+    },
+    {
+      "id": "09c4040102800e02",
+      "title": {
+        "en": "Yoshi - Golf",
+        "ko": "요시 - 골프"
+      }
+    },
+    {
+      "id": "09cd050102ae0e02",
+      "title": {
+        "en": "Baby Luigi - Horse Racing",
+        "ko": "베이비루이지 - 승마"
+      }
+    },
+    {
+      "id": "09cc050102a90e02",
+      "title": {
+        "en": "Baby Mario - Horse Racing",
+        "ko": "베이비마리오 - 승마"
+      }
+    },
+    {
+      "id": "09ce050102b30e02",
+      "title": {
+        "en": "Birdo - Horse Racing",
+        "ko": "캐서린 - 승마"
+      }
+    },
+    {
+      "id": "09cb050102a40e02",
+      "title": {
+        "en": "Boo - Horse Racing",
+        "ko": "부끄부끄 - 승마"
+      }
+    },
+    {
+      "id": "09ca0501029f0e02",
+      "title": {
+        "en": "Bowser Jr - Horse Racing",
+        "ko": "쿠파주니어 - 승마"
+      }
+    },
+    {
+      "id": "09c90501029a0e02",
+      "title": {
+        "en": "Bowser - Horse Racing",
+        "ko": "쿠파 - 승마"
+      }
+    },
+    {
+      "id": "09c30501027c0e02",
+      "title": {
+        "en": "Daisy - Horse Racing",
+        "ko": "데이지 - 승마"
+      }
+    },
+    {
+      "id": "09c8050102950e02",
+      "title": {
+        "en": "Diddy Kong - Horse Racing",
+        "ko": "디디콩 - 승마"
+      }
+    },
+    {
+      "id": "09c7050102900e02",
+      "title": {
+        "en": "Donkey Kong - Horse Racing",
+        "ko": "동키콩 - 승마"
+      }
+    },
+    {
+      "id": "09c1050102720e02",
+      "title": {
+        "en": "Luigi - Horse Racing",
+        "ko": "루이지 - 승마"
+      }
+    },
+    {
+      "id": "09c00501026d0e02",
+      "title": {
+        "en": "Mario - Horse Racing",
+        "ko": "마리오 - 승마"
+      }
+    },
+    {
+      "id": "09d0050102bd0e02",
+      "title": {
+        "en": "Metal Mario - Horse Racing",
+        "ko": "메탈마리오 - 승마"
+      }
+    },
+    {
+      "id": "09c2050102770e02",
+      "title": {
+        "en": "Peach - Horse Racing",
+        "ko": "피치 - 승마"
+      }
+    },
+    {
+      "id": "09d1050102c20e02",
+      "title": {
+        "en": "Pink Gold Peach - Horse Racing",
+        "ko": "핑크골드피치 - 승마"
+      }
+    },
+    {
+      "id": "09cf050102b80e02",
+      "title": {
+        "en": "Rosalina - Horse Racing",
+        "ko": "로젤리나 - 승마"
+      }
+    },
+    {
+      "id": "09c60501028b0e02",
+      "title": {
+        "en": "Waluigi - Horse Racing",
+        "ko": "와루이지 - 승마"
+      }
+    },
+    {
+      "id": "09c5050102860e02",
+      "title": {
+        "en": "Wario - Horse Racing",
+        "ko": "와리오 - 승마"
+      }
+    },
+    {
+      "id": "09c4050102810e02",
+      "title": {
+        "en": "Yoshi - Horse Racing",
+        "ko": "요시 - 승마"
+      }
+    },
+    {
+      "id": "09cd010102aa0e02",
+      "title": {
+        "en": "Baby Luigi - Soccer",
+        "ko": "베이비루이지 - 축구"
+      }
+    },
+    {
+      "id": "09cc010102a50e02",
+      "title": {
+        "en": "Baby Mario - Soccer",
+        "ko": "베이비마리오 - 축구"
+      }
+    },
+    {
+      "id": "09ce010102af0e02",
+      "title": {
+        "en": "Birdo - Soccer",
+        "ko": "캐서린 - 축구"
+      }
+    },
+    {
+      "id": "09cb010102a00e02",
+      "title": {
+        "en": "Boo - Soccer",
+        "ko": "부끄부끄 - 축구"
+      }
+    },
+    {
+      "id": "09ca0101029b0e02",
+      "title": {
+        "en": "Bowser Jr - Soccer",
+        "ko": "쿠파주니어 - 축구"
+      }
+    },
+    {
+      "id": "09c9010102960e02",
+      "title": {
+        "en": "Bowser - Soccer",
+        "ko": "쿠파 - 축구"
+      }
+    },
+    {
+      "id": "09c3010102780e02",
+      "title": {
+        "en": "Daisy - Soccer",
+        "ko": "데이지 - 축구"
+      }
+    },
+    {
+      "id": "09c8010102910e02",
+      "title": {
+        "en": "Diddy Kong - Soccer",
+        "ko": "디디콩 - 축구"
+      }
+    },
+    {
+      "id": "09c70101028c0e02",
+      "title": {
+        "en": "Donkey Kong - Soccer",
+        "ko": "동키콩 - 축구"
+      }
+    },
+    {
+      "id": "09c10101026e0e02",
+      "title": {
+        "en": "Luigi - Soccer",
+        "ko": "루이지 - 축구"
+      }
+    },
+    {
+      "id": "09c0010102690e02",
+      "title": {
+        "en": "Mario - Soccer",
+        "ko": "마리오 - 축구"
+      }
+    },
+    {
+      "id": "09d0010102b90e02",
+      "title": {
+        "en": "Metal Mario - Soccer",
+        "ko": "메탈마리오 - 축구"
+      }
+    },
+    {
+      "id": "09c2010102730e02",
+      "title": {
+        "en": "Peach - Soccer",
+        "ko": "피치 - 축구"
+      }
+    },
+    {
+      "id": "09d1010102be0e02",
+      "title": {
+        "en": "Pink Gold Peach - Soccer",
+        "ko": "핑크골드피치 - 축구"
+      }
+    },
+    {
+      "id": "09cf010102b40e02",
+      "title": {
+        "en": "Rosalina - Soccer",
+        "ko": "로젤리나 - 축구"
+      }
+    },
+    {
+      "id": "09c6010102870e02",
+      "title": {
+        "en": "Waluigi - Soccer",
+        "ko": "와루이지 - 축구"
+      }
+    },
+    {
+      "id": "09c5010102820e02",
+      "title": {
+        "en": "Wario - Soccer",
+        "ko": "와리오 - 축구"
+      }
+    },
+    {
+      "id": "09c40101027d0e02",
+      "title": {
+        "en": "Yoshi - Soccer",
+        "ko": "요시 - 축구"
+      }
+    },
+    {
+      "id": "09cd030102ac0e02",
+      "title": {
+        "en": "Baby Luigi - Tennis",
+        "ko": "베이비루이지 - 테니스"
+      }
+    },
+    {
+      "id": "09cc030102a70e02",
+      "title": {
+        "en": "Baby Mario - Tennis",
+        "ko": "베이비마리오 - 테니스"
+      }
+    },
+    {
+      "id": "09ce030102b10e02",
+      "title": {
+        "en": "Birdo - Tennis",
+        "ko": "캐서린 - 테니스"
+      }
+    },
+    {
+      "id": "09cb030102a20e02",
+      "title": {
+        "en": "Boo - Tennis",
+        "ko": "부끄부끄 - 테니스"
+      }
+    },
+    {
+      "id": "09ca0301029d0e02",
+      "title": {
+        "en": "Bowser Jr - Tennis",
+        "ko": "쿠파주니어 - 테니스"
+      }
+    },
+    {
+      "id": "09c9030102980e02",
+      "title": {
+        "en": "Bowser - Tennis",
+        "ko": "쿠파 - 테니스"
+      }
+    },
+    {
+      "id": "09c30301027a0e02",
+      "title": {
+        "en": "Daisy - Tennis",
+        "ko": "데이지 - 테니스"
+      }
+    },
+    {
+      "id": "09c8030102930e02",
+      "title": {
+        "en": "Diddy Kong - Tennis",
+        "ko": "디디콩 - 테니스"
+      }
+    },
+    {
+      "id": "09c70301028e0e02",
+      "title": {
+        "en": "Donkey Kong - Tennis",
+        "ko": "동키콩 - 테니스"
+      }
+    },
+    {
+      "id": "09c1030102700e02",
+      "title": {
+        "en": "Luigi - Tennis",
+        "ko": "루이지 - 테니스"
+      }
+    },
+    {
+      "id": "09c00301026b0e02",
+      "title": {
+        "en": "Mario - Tennis",
+        "ko": "마리오 - 테니스"
+      }
+    },
+    {
+      "id": "09d0030102bb0e02",
+      "title": {
+        "en": "Metal Mario - Tennis",
+        "ko": "메탈마리오 - 테니스"
+      }
+    },
+    {
+      "id": "09c2030102750e02",
+      "title": {
+        "en": "Peach - Tennis",
+        "ko": "피치 - 테니스"
+      }
+    },
+    {
+      "id": "09d1030102c00e02",
+      "title": {
+        "en": "Pink Gold Peach - Tennis",
+        "ko": "핑크골드피치 - 테니스"
+      }
+    },
+    {
+      "id": "09cf030102b60e02",
+      "title": {
+        "en": "Rosalina - Tennis",
+        "ko": "로젤리나 - 테니스"
+      }
+    },
+    {
+      "id": "09c6030102890e02",
+      "title": {
+        "en": "Waluigi - Tennis",
+        "ko": "와루이지 - 테니스"
+      }
+    },
+    {
+      "id": "09c5030102840e02",
+      "title": {
+        "en": "Wario - Tennis",
+        "ko": "와리오 - 테니스"
+      }
+    },
+    {
+      "id": "09c40301027f0e02",
+      "title": {
+        "en": "Yoshi - Tennis",
+        "ko": "요시 - 테니스"
+      }
+    },
+    {
+      "id": "05c00000043a1302",
+      "title": {
+        "en": "Samus & Vi-O-La",
+        "ko": "사무스 & 바이올라"
+      }
+    },
+    {
+      "id": "05c00000043b1302",
+      "title": {
+        "en": "Samus - Metroid Prime 4",
+        "ko": "사무스 - 메트로이드 프라임 4"
+      }
+    },
+    {
+      "id": "05c50000043c1302",
+      "title": {
+        "en": "Sylux",
+        "ko": "실럭스"
+      }
+    },
+    {
+      "id": "350d000004fb0f02",
+      "title": {
+        "en": "Ratha V",
+        "ko": "레우스 V"
+      }
+    },
+    {
+      "id": "350c000004fa0f02",
+      "title": {
+        "en": "Ratha",
+        "ko": "레우스"
+      }
+    },
+    {
+      "id": "350e000004fc0f02",
+      "title": {
+        "en": "Rudy - Rise",
+        "ko": "루디 - 라이즈"
+      }
+    },
+    {
+      "id": "0001000404401c02",
+      "title": {
+        "en": "Tsumiki Luigi",
+        "ko": "루이지 - 쌓기 블록"
+      }
+    },
+    {
+      "id": "00000004043f1c02",
+      "title": {
+        "en": "Tsumiki Mario",
+        "ko": "마리오 - 쌓기 블록"
+      }
+    },
+    {
+      "id": "0002000404411c02",
+      "title": {
+        "en": "Tsumiki Peach",
+        "ko": "피치 - 쌓기 블록"
+      }
+    },
+    {
+      "id": "0003000404421c02",
+      "title": {
+        "en": "Tsumiki Yoshi",
+        "ko": "요시 - 쌓기 블록"
+      }
+    },
+    {
+      "id": "00130003039eff02",
+      "title": {
+        "en": "Daisy - Power-Up Band",
+        "ko": "데이지 - 파워업 밴드"
+      }
+    },
+    {
+      "id": "000900030432ff02",
+      "title": {
+        "en": "Diddy Kong - Power-Up Band",
+        "ko": "디디콩 - 파워업 밴드"
+      }
+    },
+    {
+      "id": "000800030431ff02",
+      "title": {
+        "en": "Donkey Kong - Power-Up Band",
+        "ko": "동키콩 - 파워업 밴드"
+      }
+    },
+    {
+      "id": "000000030430ff02",
+      "title": {
+        "en": "Gold Mario - Power-Up Band",
+        "ko": "골드 마리오 - 파워업 밴드"
+      }
+    },
+    {
+      "id": "00010003039cff02",
+      "title": {
+        "en": "Luigi - Power-Up Band",
+        "ko": "루이지 - 파워업 밴드"
+      }
+    },
+    {
+      "id": "00000003039bff02",
+      "title": {
+        "en": "Mario - Power-Up Band",
+        "ko": "마리오 - 파워업 밴드"
+      }
+    },
+    {
+      "id": "00030003039fff02",
+      "title": {
+        "en": "Yoshi - Power-Up Band",
+        "ko": "요시 - 파워업 밴드"
+      }
+    },
+    {
+      "id": "3580000005062102",
+      "title": {
+        "en": "Diana - PRAGMATA",
+        "ko": "다이애나 - 프래그마타"
+      }
+    },
+    {
+      "id": "3540000005032002",
+      "title": {
+        "en": "Grace Ashcroft",
+        "ko": "그레이스 애쉬크로프트"
+      }
+    },
+    {
+      "id": "3541000005042002",
+      "title": {
+        "en": "Leon S. Kennedy",
+        "ko": "레온 S. 케네디"
+      }
+    },
+    {
+      "id": "0809000004f90402",
+      "title": {
+        "en": "Big Man - Raiders",
+        "ko": "만타로 - 레이더스"
+      }
+    },
+    {
+      "id": "0809000004350402",
+      "title": {
+        "en": "Big Man",
+        "ko": "만타로"
+      }
+    },
+    {
+      "id": "0801000004360402",
+      "title": {
+        "en": "Callie - Alterna",
+        "ko": "아오리 - 얼터너"
+      }
+    },
+    {
+      "id": "0808000004f80402",
+      "title": {
+        "en": "Frye - Raiders",
+        "ko": "우츠호 - 레이더스"
+      }
+    },
+    {
+      "id": "0808000004340402",
+      "title": {
+        "en": "Frye",
+        "ko": "우츠호"
+      }
+    },
+    {
+      "id": "0802000004370402",
+      "title": {
+        "en": "Marie - Alterna",
+        "ko": "호타루 - 얼터너"
+      }
+    },
+    {
+      "id": "0804000004390402",
+      "title": {
+        "en": "Marina - Side Order",
+        "ko": "이이다 - 사이드 오더"
+      }
+    },
+    {
+      "id": "0803000004380402",
+      "title": {
+        "en": "Pearl - Side Order",
+        "ko": "히메 - 사이드 오더"
+      }
+    },
+    {
+      "id": "0807000004f70402",
+      "title": {
+        "en": "Shiver - Raiders",
+        "ko": "후우카 - 레이더스"
+      }
+    },
+    {
+      "id": "0807000004330402",
+      "title": {
+        "en": "Shiver",
+        "ko": "후우카"
+      }
+    },
+    {
+      "id": "34c2000104ab1d02",
+      "title": {
+        "en": "Luke - Card 01",
+        "ko": "루크 - 카드 01"
+      }
+    },
+    {
+      "id": "34c3000104ad1d02",
+      "title": {
+        "en": "Jamie - Card 02",
+        "ko": "제이미 - 카드 02"
+      }
+    },
+    {
+      "id": "34cc000104b71d02",
+      "title": {
+        "en": "Manon - Card 03",
+        "ko": "마농 - 카드 03"
+      }
+    },
+    {
+      "id": "34c4000104af1d02",
+      "title": {
+        "en": "Kimberly - Card 04",
+        "ko": "킴벌리 - 카드 04"
+      }
+    },
+    {
+      "id": "34cd000104b81d02",
+      "title": {
+        "en": "Marisa - Card 05",
+        "ko": "마리사 - 카드 05"
+      }
+    },
+    {
+      "id": "34d0000104bb1d02",
+      "title": {
+        "en": "Lily - Card 06",
+        "ko": "릴리 - 카드 06"
+      }
+    },
+    {
+      "id": "34ce000104b91d02",
+      "title": {
+        "en": "JP - Card 07",
+        "ko": "JP - 카드 07"
+      }
+    },
+    {
+      "id": "34c7000104b21d02",
+      "title": {
+        "en": "Juri - Card 08",
+        "ko": "주리 - 카드 08"
+      }
+    },
+    {
+      "id": "34cb000104b61d02",
+      "title": {
+        "en": "Dee Jay - Card 09",
+        "ko": "디제이 - 카드 09"
+      }
+    },
+    {
+      "id": "34d1000104bc1d02",
+      "title": {
+        "en": "Cammy - Card 10",
+        "ko": "캐미 - 카드 10"
+      }
+    },
+    {
+      "id": "34c0000104a81d02",
+      "title": {
+        "en": "Ryu - Card 11",
+        "ko": "류 - 카드 11"
+      }
+    },
+    {
+      "id": "34ca000104b51d02",
+      "title": {
+        "en": "E.Honda - Card 12",
+        "ko": "혼다 - 카드 12"
+      }
+    },
+    {
+      "id": "34c8000104b31d02",
+      "title": {
+        "en": "Blanka - Card 13",
+        "ko": "블랑카 - 카드 13"
+      }
+    },
+    {
+      "id": "34c6000104b11d02",
+      "title": {
+        "en": "Guile - Card 14",
+        "ko": "가일 - 카드 14"
+      }
+    },
+    {
+      "id": "34c1000104a91d02",
+      "title": {
+        "en": "Ken - Card 15",
+        "ko": "켄 - 카드 15"
+      }
+    },
+    {
+      "id": "34c5000104b01d02",
+      "title": {
+        "en": "Chun-Li - Card 16",
+        "ko": "춘리 - 카드 16"
+      }
+    },
+    {
+      "id": "34cf000104ba1d02",
+      "title": {
+        "en": "Zangief - Card 17",
+        "ko": "장기에프 - 카드 17"
+      }
+    },
+    {
+      "id": "34c9000104b41d02",
+      "title": {
+        "en": "Dhalsim - Card 18",
+        "ko": "달심 - 카드 18"
+      }
+    },
+    {
+      "id": "34d2000104bd1d02",
+      "title": {
+        "en": "Rashid - Card 19",
+        "ko": "라시드 - 카드 19"
+      }
+    },
+    {
+      "id": "34d3000104be1d02",
+      "title": {
+        "en": "A.K.I - Card 20",
+        "ko": "A.K.I. - 카드 20"
+      }
+    },
+    {
+      "id": "34d4000104bf1d02",
+      "title": {
+        "en": "Ed - Card 21",
+        "ko": "에드 - 카드 21"
+      }
+    },
+    {
+      "id": "34d5000104c01d02",
+      "title": {
+        "en": "Akuma - Card 22",
+        "ko": "고우키 - 카드 22"
+      }
+    },
+    {
+      "id": "34d6000104e11d02",
+      "title": {
+        "en": "M.Bison - Card 23",
+        "ko": "베가 - 카드 23"
+      }
+    },
+    {
+      "id": "3c80000104e81d02",
+      "title": {
+        "en": "Terry - Card 24",
+        "ko": "테리 - 카드 24"
+      }
+    },
+    {
+      "id": "3c81000104f21d02",
+      "title": {
+        "en": "Mai - Card 25",
+        "ko": "마이 - 카드 25"
+      }
+    },
+    {
+      "id": "34d8000104e31d02",
+      "title": {
+        "en": "Elena - Card 26",
+        "ko": "엘레나 - 카드 26"
+      }
+    },
+    {
+      "id": "34d9000104e41d02",
+      "title": {
+        "en": "Sagat - Card 27",
+        "ko": "사가트 - 카드 27"
+      }
+    },
+    {
+      "id": "34da000104e51d02",
+      "title": {
+        "en": "C.Viper - Card 28",
+        "ko": "크림슨 바이퍼 - 카드 28"
+      }
+    },
+    {
+      "id": "34db000104e61d02",
+      "title": {
+        "en": "Alex - Card 29",
+        "ko": "알렉스 - 카드 29"
+      }
+    },
+    {
+      "id": "34dc000104e71d02",
+      "title": {
+        "en": "Ingrid - Card 30",
+        "ko": "잉그리드 - 카드 30"
+      }
+    },
+    {
+      "id": "34c2000104cd1d02",
+      "title": {
+        "en": "Luke - Card 31",
+        "ko": "루크 - 카드 31"
+      }
+    },
+    {
+      "id": "34c3000104ce1d02",
+      "title": {
+        "en": "Jamie - Card 32",
+        "ko": "제이미 - 카드 32"
+      }
+    },
+    {
+      "id": "34cc000104d71d02",
+      "title": {
+        "en": "Manon - Card 33",
+        "ko": "마농 - 카드 33"
+      }
+    },
+    {
+      "id": "34c4000104cf1d02",
+      "title": {
+        "en": "Kimberly - Card 34",
+        "ko": "킴벌리 - 카드 34"
+      }
+    },
+    {
+      "id": "34cd000104d81d02",
+      "title": {
+        "en": "Marisa - Card 35",
+        "ko": "마리사 - 카드 35"
+      }
+    },
+    {
+      "id": "34d0000104db1d02",
+      "title": {
+        "en": "Lily - Card 36",
+        "ko": "릴리 - 카드 36"
+      }
+    },
+    {
+      "id": "34ce000104d91d02",
+      "title": {
+        "en": "JP - Card 37",
+        "ko": "JP - 카드 37"
+      }
+    },
+    {
+      "id": "34c7000104d21d02",
+      "title": {
+        "en": "Juri - Card 38",
+        "ko": "주리 - 카드 38"
+      }
+    },
+    {
+      "id": "34cb000104d61d02",
+      "title": {
+        "en": "Dee Jay - Card 39",
+        "ko": "디제이 - 카드 39"
+      }
+    },
+    {
+      "id": "34d1000104dc1d02",
+      "title": {
+        "en": "Cammy - Card 40",
+        "ko": "캐미 - 카드 40"
+      }
+    },
+    {
+      "id": "34c0000104cb1d02",
+      "title": {
+        "en": "Ryu - Card 41",
+        "ko": "류 - 카드 41"
+      }
+    },
+    {
+      "id": "34ca000104d51d02",
+      "title": {
+        "en": "E.Honda - Card 42",
+        "ko": "혼다 - 카드 42"
+      }
+    },
+    {
+      "id": "34c8000104d31d02",
+      "title": {
+        "en": "Blanka - Card 43",
+        "ko": "블랑카 - 카드 43"
+      }
+    },
+    {
+      "id": "34c6000104d11d02",
+      "title": {
+        "en": "Guile - Card 44",
+        "ko": "가일 - 카드 44"
+      }
+    },
+    {
+      "id": "34c1000104cc1d02",
+      "title": {
+        "en": "Ken - Card 45",
+        "ko": "켄 - 카드 45"
+      }
+    },
+    {
+      "id": "34c5000104d01d02",
+      "title": {
+        "en": "Chun-Li - Card 46",
+        "ko": "춘리 - 카드 46"
+      }
+    },
+    {
+      "id": "34cf000104da1d02",
+      "title": {
+        "en": "Zangief - Card 47",
+        "ko": "장기에프 - 카드 47"
+      }
+    },
+    {
+      "id": "34c9000104d41d02",
+      "title": {
+        "en": "Dhalsim - Card 48",
+        "ko": "달심 - 카드 48"
+      }
+    },
+    {
+      "id": "34d2000104dd1d02",
+      "title": {
+        "en": "Rashid - Card 49",
+        "ko": "라시드 - 카드 49"
+      }
+    },
+    {
+      "id": "34d3000104de1d02",
+      "title": {
+        "en": "A.K.I - Card 50",
+        "ko": "A.K.I. - 카드 50"
+      }
+    },
+    {
+      "id": "34d4000104df1d02",
+      "title": {
+        "en": "Ed - Card 51",
+        "ko": "에드 - 카드 51"
+      }
+    },
+    {
+      "id": "34d5000104e01d02",
+      "title": {
+        "en": "Akuma - Card 52",
+        "ko": "고우키 - 카드 52"
+      }
+    },
+    {
+      "id": "34d6000104eb1d02",
+      "title": {
+        "en": "M.Bison - Card 53",
+        "ko": "베가 - 카드 53"
+      }
+    },
+    {
+      "id": "3c80000104f11d02",
+      "title": {
+        "en": "Terry - Card 54",
+        "ko": "테리 - 카드 54"
+      }
+    },
+    {
+      "id": "3c81000104f31d02",
+      "title": {
+        "en": "Mai - Card 55",
+        "ko": "마이 - 카드 55"
+      }
+    },
+    {
+      "id": "34d8000104ec1d02",
+      "title": {
+        "en": "Elena - Card 56",
+        "ko": "엘레나 - 카드 56"
+      }
+    },
+    {
+      "id": "34d9000104ed1d02",
+      "title": {
+        "en": "Sagat - Card 57",
+        "ko": "사가트 - 카드 57"
+      }
+    },
+    {
+      "id": "34da000104ee1d02",
+      "title": {
+        "en": "C.Viper - Card 58",
+        "ko": "크림슨 바이퍼 - 카드 58"
+      }
+    },
+    {
+      "id": "34db000104ef1d02",
+      "title": {
+        "en": "Alex - Card 59",
+        "ko": "알렉스 - 카드 59"
+      }
+    },
+    {
+      "id": "34dc000104f01d02",
+      "title": {
+        "en": "Ingrid - Card 60",
+        "ko": "잉그리드 - 카드 60"
+      }
+    },
+    {
+      "id": "34c3000004ac1d02",
+      "title": {
+        "en": "Jamie",
+        "ko": "제이미"
+      }
+    },
+    {
+      "id": "34c4000004ae1d02",
+      "title": {
+        "en": "Kimberly",
+        "ko": "킴벌리"
+      }
+    },
+    {
+      "id": "34c2000004aa1d02",
+      "title": {
+        "en": "Luke",
+        "ko": "루크"
+      }
+    },
+    {
+      "id": "0000050004e90102",
+      "title": {
+        "en": "Mario and Luma",
+        "ko": "마리오 & 치코"
+      }
+    },
+    {
+      "id": "0004010004ea0102",
+      "title": {
+        "en": "Rosalina and Lumas",
+        "ko": "로젤리나 & 치코들"
+      }
+    },
+    {
+      "id": "000a010004c20102",
+      "title": {
+        "en": "Captain Toad & Talking Flower",
+        "ko": "키노피오대장 & 수다쟁이 꽃"
+      }
+    },
+    {
+      "id": "0000040004c10102",
+      "title": {
+        "en": "Elephant Mario",
+        "ko": "코끼리마리오"
+      }
+    },
+    {
+      "id": "0025010004c30102",
+      "title": {
+        "en": "Poplin & Prince Florian",
+        "ko": "팝린 & 플로리안 왕자"
+      }
+    },
+    {
+      "id": "3f000000042e0002",
+      "title": {
+        "en": "Sora",
+        "ko": "소라"
+      }
+    },
+    {
+      "id": "010d000004a70902",
+      "title": {
+        "en": "Mineru's Construct",
+        "ko": "미넬의 골렘"
+      }
+    },
+    {
+      "id": "0109000004a30902",
+      "title": {
+        "en": "Riju",
+        "ko": "루쥬"
+      }
+    },
+    {
+      "id": "010a000004a40902",
+      "title": {
+        "en": "Sidon",
+        "ko": "시드"
+      }
+    },
+    {
+      "id": "010b000004a50902",
+      "title": {
+        "en": "Tulin",
+        "ko": "튤리"
+      }
+    },
+    {
+      "id": "010c000004a60902",
+      "title": {
+        "en": "Yunobo",
+        "ko": "윤돌"
+      }
+    },
+    {
+      "id": "22440000043e1b02",
+      "title": {
+        "en": "Mio",
+        "ko": "미오"
+      }
+    },
+    {
+      "id": "22430000043d1b02",
+      "title": {
+        "en": "Noah",
+        "ko": "노아"
       }
     }
   ],
@@ -6071,7 +7538,7 @@
     {
       "id": "zelda-totk-01000000041a0902",
       "gameId": "zelda-totk",
-      "itemId": "01000000041a0902",
+      "itemId": "01020100041a0902",
       "summary": {
         "en": "Gerudo King’s paraglider fabric",
         "ko": "겔드 왕의 패러세일 원단"
@@ -6080,7 +7547,7 @@
     {
       "id": "zelda-totk-0100000004190902",
       "gameId": "zelda-totk",
-      "itemId": "0100000004190902",
+      "itemId": "0101000004190902",
       "summary": {
         "en": "Princess Zelda’s paraglider fabric",
         "ko": "젤다 공주의 패러세일 원단"
@@ -9719,12 +11186,12 @@
     {
       "id": "android-game-19-2242000000000002",
       "gameId": "android-game-19",
-      "itemId": "2242000000000002"
+      "itemId": "22420000041f0002"
     },
     {
       "id": "android-game-19-2241000000000002",
       "gameId": "android-game-19",
-      "itemId": "2241000000000002"
+      "itemId": "22410000041e0002"
     },
     {
       "id": "android-game-20-35c30000036e0a02",
@@ -11269,12 +12736,12 @@
     {
       "id": "android-game-47-2241000000000002",
       "gameId": "android-game-47",
-      "itemId": "2241000000000002"
+      "itemId": "22410000041e0002"
     },
     {
       "id": "android-game-47-2242000000000002",
       "gameId": "android-game-47",
-      "itemId": "2242000000000002"
+      "itemId": "22420000041f0002"
     },
     {
       "id": "yoshis-crafted-world-0005ff00023a0702",
@@ -13855,6 +15322,991 @@
       "id": "animal-crossing-nl-01810000024b0502",
       "gameId": "animal-crossing-nl",
       "itemId": "01810000024b0502"
+    },
+    {
+      "id": "donkey-kong-bananza-00080100042f1a02",
+      "gameId": "donkey-kong-bananza",
+      "itemId": "00080100042f1a02"
+    },
+    {
+      "id": "mario-sports-superstars-09cd020102ab0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cd020102ab0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cc020102a60e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cc020102a60e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ce020102b00e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ce020102b00e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cb020102a10e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cb020102a10e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ca0201029c0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ca0201029c0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c9020102970e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c9020102970e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c3020102790e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c3020102790e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c8020102920e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c8020102920e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c70201028d0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c70201028d0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c10201026f0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c10201026f0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c00201026a0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c00201026a0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d0020102ba0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d0020102ba0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c2020102740e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c2020102740e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d1020102bf0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d1020102bf0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cf020102b50e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cf020102b50e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c6020102880e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c6020102880e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c5020102830e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c5020102830e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c40201027e0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c40201027e0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cd040102ad0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cd040102ad0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cc040102a80e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cc040102a80e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ce040102b20e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ce040102b20e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cb040102a30e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cb040102a30e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ca0401029e0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ca0401029e0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c9040102990e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c9040102990e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c30401027b0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c30401027b0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c8040102940e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c8040102940e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c70401028f0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c70401028f0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c1040102710e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c1040102710e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c00401026c0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c00401026c0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d0040102bc0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d0040102bc0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c2040102760e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c2040102760e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d1040102c10e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d1040102c10e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cf040102b70e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cf040102b70e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c60401028a0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c60401028a0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c5040102850e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c5040102850e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c4040102800e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c4040102800e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cd050102ae0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cd050102ae0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cc050102a90e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cc050102a90e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ce050102b30e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ce050102b30e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cb050102a40e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cb050102a40e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ca0501029f0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ca0501029f0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c90501029a0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c90501029a0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c30501027c0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c30501027c0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c8050102950e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c8050102950e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c7050102900e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c7050102900e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c1050102720e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c1050102720e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c00501026d0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c00501026d0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d0050102bd0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d0050102bd0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c2050102770e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c2050102770e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d1050102c20e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d1050102c20e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cf050102b80e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cf050102b80e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c60501028b0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c60501028b0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c5050102860e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c5050102860e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c4050102810e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c4050102810e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cd010102aa0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cd010102aa0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cc010102a50e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cc010102a50e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ce010102af0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ce010102af0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cb010102a00e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cb010102a00e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ca0101029b0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ca0101029b0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c9010102960e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c9010102960e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c3010102780e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c3010102780e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c8010102910e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c8010102910e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c70101028c0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c70101028c0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c10101026e0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c10101026e0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c0010102690e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c0010102690e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d0010102b90e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d0010102b90e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c2010102730e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c2010102730e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d1010102be0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d1010102be0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cf010102b40e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cf010102b40e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c6010102870e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c6010102870e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c5010102820e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c5010102820e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c40101027d0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c40101027d0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cd030102ac0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cd030102ac0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cc030102a70e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cc030102a70e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ce030102b10e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ce030102b10e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cb030102a20e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cb030102a20e02"
+    },
+    {
+      "id": "mario-sports-superstars-09ca0301029d0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09ca0301029d0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c9030102980e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c9030102980e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c30301027a0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c30301027a0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c8030102930e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c8030102930e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c70301028e0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c70301028e0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c1030102700e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c1030102700e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c00301026b0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c00301026b0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d0030102bb0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d0030102bb0e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c2030102750e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c2030102750e02"
+    },
+    {
+      "id": "mario-sports-superstars-09d1030102c00e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09d1030102c00e02"
+    },
+    {
+      "id": "mario-sports-superstars-09cf030102b60e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09cf030102b60e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c6030102890e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c6030102890e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c5030102840e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c5030102840e02"
+    },
+    {
+      "id": "mario-sports-superstars-09c40301027f0e02",
+      "gameId": "mario-sports-superstars",
+      "itemId": "09c40301027f0e02"
+    },
+    {
+      "id": "metroid-prime-4-05c00000043a1302",
+      "gameId": "metroid-prime-4",
+      "itemId": "05c00000043a1302"
+    },
+    {
+      "id": "metroid-prime-4-05c00000043b1302",
+      "gameId": "metroid-prime-4",
+      "itemId": "05c00000043b1302"
+    },
+    {
+      "id": "metroid-prime-4-05c50000043c1302",
+      "gameId": "metroid-prime-4",
+      "itemId": "05c50000043c1302"
+    },
+    {
+      "id": "monster-hunter-stories-3-350d000004fb0f02",
+      "gameId": "monster-hunter-stories-3",
+      "itemId": "350d000004fb0f02"
+    },
+    {
+      "id": "monster-hunter-stories-3-350c000004fa0f02",
+      "gameId": "monster-hunter-stories-3",
+      "itemId": "350c000004fa0f02"
+    },
+    {
+      "id": "monster-hunter-stories-3-350e000004fc0f02",
+      "gameId": "monster-hunter-stories-3",
+      "itemId": "350e000004fc0f02"
+    },
+    {
+      "id": "my-mario-0001000404401c02",
+      "gameId": "my-mario",
+      "itemId": "0001000404401c02"
+    },
+    {
+      "id": "my-mario-00000004043f1c02",
+      "gameId": "my-mario",
+      "itemId": "00000004043f1c02"
+    },
+    {
+      "id": "my-mario-0002000404411c02",
+      "gameId": "my-mario",
+      "itemId": "0002000404411c02"
+    },
+    {
+      "id": "my-mario-0003000404421c02",
+      "gameId": "my-mario",
+      "itemId": "0003000404421c02"
+    },
+    {
+      "id": "power-up-bands-00130003039eff02",
+      "gameId": "power-up-bands",
+      "itemId": "00130003039eff02"
+    },
+    {
+      "id": "power-up-bands-000900030432ff02",
+      "gameId": "power-up-bands",
+      "itemId": "000900030432ff02"
+    },
+    {
+      "id": "power-up-bands-000800030431ff02",
+      "gameId": "power-up-bands",
+      "itemId": "000800030431ff02"
+    },
+    {
+      "id": "power-up-bands-000000030430ff02",
+      "gameId": "power-up-bands",
+      "itemId": "000000030430ff02"
+    },
+    {
+      "id": "power-up-bands-00010003039cff02",
+      "gameId": "power-up-bands",
+      "itemId": "00010003039cff02"
+    },
+    {
+      "id": "power-up-bands-00000003039bff02",
+      "gameId": "power-up-bands",
+      "itemId": "00000003039bff02"
+    },
+    {
+      "id": "power-up-bands-00030003039fff02",
+      "gameId": "power-up-bands",
+      "itemId": "00030003039fff02"
+    },
+    {
+      "id": "pragmata-3580000005062102",
+      "gameId": "pragmata",
+      "itemId": "3580000005062102"
+    },
+    {
+      "id": "resident-evil-requiem-3540000005032002",
+      "gameId": "resident-evil-requiem",
+      "itemId": "3540000005032002"
+    },
+    {
+      "id": "resident-evil-requiem-3541000005042002",
+      "gameId": "resident-evil-requiem",
+      "itemId": "3541000005042002"
+    },
+    {
+      "id": "splatoon-raiders-0809000004f90402",
+      "gameId": "splatoon-raiders",
+      "itemId": "0809000004f90402"
+    },
+    {
+      "id": "splatoon-3-0809000004350402",
+      "gameId": "splatoon-3",
+      "itemId": "0809000004350402"
+    },
+    {
+      "id": "splatoon-3-0801000004360402",
+      "gameId": "splatoon-3",
+      "itemId": "0801000004360402"
+    },
+    {
+      "id": "splatoon-raiders-0808000004f80402",
+      "gameId": "splatoon-raiders",
+      "itemId": "0808000004f80402"
+    },
+    {
+      "id": "splatoon-3-0808000004340402",
+      "gameId": "splatoon-3",
+      "itemId": "0808000004340402"
+    },
+    {
+      "id": "splatoon-3-0802000004370402",
+      "gameId": "splatoon-3",
+      "itemId": "0802000004370402"
+    },
+    {
+      "id": "splatoon-3-0804000004390402",
+      "gameId": "splatoon-3",
+      "itemId": "0804000004390402"
+    },
+    {
+      "id": "splatoon-3-0803000004380402",
+      "gameId": "splatoon-3",
+      "itemId": "0803000004380402"
+    },
+    {
+      "id": "splatoon-raiders-0807000004f70402",
+      "gameId": "splatoon-raiders",
+      "itemId": "0807000004f70402"
+    },
+    {
+      "id": "splatoon-3-0807000004330402",
+      "gameId": "splatoon-3",
+      "itemId": "0807000004330402"
+    },
+    {
+      "id": "street-fighter-6-34c2000104ab1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c2000104ab1d02"
+    },
+    {
+      "id": "street-fighter-6-34c3000104ad1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c3000104ad1d02"
+    },
+    {
+      "id": "street-fighter-6-34cc000104b71d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34cc000104b71d02"
+    },
+    {
+      "id": "street-fighter-6-34c4000104af1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c4000104af1d02"
+    },
+    {
+      "id": "street-fighter-6-34cd000104b81d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34cd000104b81d02"
+    },
+    {
+      "id": "street-fighter-6-34d0000104bb1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d0000104bb1d02"
+    },
+    {
+      "id": "street-fighter-6-34ce000104b91d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34ce000104b91d02"
+    },
+    {
+      "id": "street-fighter-6-34c7000104b21d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c7000104b21d02"
+    },
+    {
+      "id": "street-fighter-6-34cb000104b61d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34cb000104b61d02"
+    },
+    {
+      "id": "street-fighter-6-34d1000104bc1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d1000104bc1d02"
+    },
+    {
+      "id": "street-fighter-6-34c0000104a81d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c0000104a81d02"
+    },
+    {
+      "id": "street-fighter-6-34ca000104b51d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34ca000104b51d02"
+    },
+    {
+      "id": "street-fighter-6-34c8000104b31d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c8000104b31d02"
+    },
+    {
+      "id": "street-fighter-6-34c6000104b11d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c6000104b11d02"
+    },
+    {
+      "id": "street-fighter-6-34c1000104a91d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c1000104a91d02"
+    },
+    {
+      "id": "street-fighter-6-34c5000104b01d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c5000104b01d02"
+    },
+    {
+      "id": "street-fighter-6-34cf000104ba1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34cf000104ba1d02"
+    },
+    {
+      "id": "street-fighter-6-34c9000104b41d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c9000104b41d02"
+    },
+    {
+      "id": "street-fighter-6-34d2000104bd1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d2000104bd1d02"
+    },
+    {
+      "id": "street-fighter-6-34d3000104be1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d3000104be1d02"
+    },
+    {
+      "id": "street-fighter-6-34d4000104bf1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d4000104bf1d02"
+    },
+    {
+      "id": "street-fighter-6-34d5000104c01d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d5000104c01d02"
+    },
+    {
+      "id": "street-fighter-6-34d6000104e11d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d6000104e11d02"
+    },
+    {
+      "id": "street-fighter-6-3c80000104e81d02",
+      "gameId": "street-fighter-6",
+      "itemId": "3c80000104e81d02"
+    },
+    {
+      "id": "street-fighter-6-3c81000104f21d02",
+      "gameId": "street-fighter-6",
+      "itemId": "3c81000104f21d02"
+    },
+    {
+      "id": "street-fighter-6-34d8000104e31d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d8000104e31d02"
+    },
+    {
+      "id": "street-fighter-6-34d9000104e41d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d9000104e41d02"
+    },
+    {
+      "id": "street-fighter-6-34da000104e51d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34da000104e51d02"
+    },
+    {
+      "id": "street-fighter-6-34db000104e61d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34db000104e61d02"
+    },
+    {
+      "id": "street-fighter-6-34dc000104e71d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34dc000104e71d02"
+    },
+    {
+      "id": "street-fighter-6-34c2000104cd1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c2000104cd1d02"
+    },
+    {
+      "id": "street-fighter-6-34c3000104ce1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c3000104ce1d02"
+    },
+    {
+      "id": "street-fighter-6-34cc000104d71d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34cc000104d71d02"
+    },
+    {
+      "id": "street-fighter-6-34c4000104cf1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c4000104cf1d02"
+    },
+    {
+      "id": "street-fighter-6-34cd000104d81d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34cd000104d81d02"
+    },
+    {
+      "id": "street-fighter-6-34d0000104db1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d0000104db1d02"
+    },
+    {
+      "id": "street-fighter-6-34ce000104d91d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34ce000104d91d02"
+    },
+    {
+      "id": "street-fighter-6-34c7000104d21d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c7000104d21d02"
+    },
+    {
+      "id": "street-fighter-6-34cb000104d61d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34cb000104d61d02"
+    },
+    {
+      "id": "street-fighter-6-34d1000104dc1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d1000104dc1d02"
+    },
+    {
+      "id": "street-fighter-6-34c0000104cb1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c0000104cb1d02"
+    },
+    {
+      "id": "street-fighter-6-34ca000104d51d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34ca000104d51d02"
+    },
+    {
+      "id": "street-fighter-6-34c8000104d31d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c8000104d31d02"
+    },
+    {
+      "id": "street-fighter-6-34c6000104d11d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c6000104d11d02"
+    },
+    {
+      "id": "street-fighter-6-34c1000104cc1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c1000104cc1d02"
+    },
+    {
+      "id": "street-fighter-6-34c5000104d01d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c5000104d01d02"
+    },
+    {
+      "id": "street-fighter-6-34cf000104da1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34cf000104da1d02"
+    },
+    {
+      "id": "street-fighter-6-34c9000104d41d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c9000104d41d02"
+    },
+    {
+      "id": "street-fighter-6-34d2000104dd1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d2000104dd1d02"
+    },
+    {
+      "id": "street-fighter-6-34d3000104de1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d3000104de1d02"
+    },
+    {
+      "id": "street-fighter-6-34d4000104df1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d4000104df1d02"
+    },
+    {
+      "id": "street-fighter-6-34d5000104e01d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d5000104e01d02"
+    },
+    {
+      "id": "street-fighter-6-34d6000104eb1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d6000104eb1d02"
+    },
+    {
+      "id": "street-fighter-6-3c80000104f11d02",
+      "gameId": "street-fighter-6",
+      "itemId": "3c80000104f11d02"
+    },
+    {
+      "id": "street-fighter-6-3c81000104f31d02",
+      "gameId": "street-fighter-6",
+      "itemId": "3c81000104f31d02"
+    },
+    {
+      "id": "street-fighter-6-34d8000104ec1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d8000104ec1d02"
+    },
+    {
+      "id": "street-fighter-6-34d9000104ed1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34d9000104ed1d02"
+    },
+    {
+      "id": "street-fighter-6-34da000104ee1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34da000104ee1d02"
+    },
+    {
+      "id": "street-fighter-6-34db000104ef1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34db000104ef1d02"
+    },
+    {
+      "id": "street-fighter-6-34dc000104f01d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34dc000104f01d02"
+    },
+    {
+      "id": "street-fighter-6-34c3000004ac1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c3000004ac1d02"
+    },
+    {
+      "id": "street-fighter-6-34c4000004ae1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c4000004ae1d02"
+    },
+    {
+      "id": "street-fighter-6-34c2000004aa1d02",
+      "gameId": "street-fighter-6",
+      "itemId": "34c2000004aa1d02"
+    },
+    {
+      "id": "super-mario-galaxy-0000050004e90102",
+      "gameId": "super-mario-galaxy",
+      "itemId": "0000050004e90102"
+    },
+    {
+      "id": "super-mario-galaxy-0004010004ea0102",
+      "gameId": "super-mario-galaxy",
+      "itemId": "0004010004ea0102"
+    },
+    {
+      "id": "super-mario-bros-wonder-000a010004c20102",
+      "gameId": "super-mario-bros-wonder",
+      "itemId": "000a010004c20102"
+    },
+    {
+      "id": "super-mario-bros-wonder-0000040004c10102",
+      "gameId": "super-mario-bros-wonder",
+      "itemId": "0000040004c10102"
+    },
+    {
+      "id": "super-mario-bros-wonder-0025010004c30102",
+      "gameId": "super-mario-bros-wonder",
+      "itemId": "0025010004c30102"
+    },
+    {
+      "id": "android-game-47-3f000000042e0002",
+      "gameId": "android-game-47",
+      "itemId": "3f000000042e0002"
+    },
+    {
+      "id": "zelda-totk-010d000004a70902",
+      "gameId": "zelda-totk",
+      "itemId": "010d000004a70902"
+    },
+    {
+      "id": "zelda-totk-0109000004a30902",
+      "gameId": "zelda-totk",
+      "itemId": "0109000004a30902"
+    },
+    {
+      "id": "zelda-totk-010a000004a40902",
+      "gameId": "zelda-totk",
+      "itemId": "010a000004a40902"
+    },
+    {
+      "id": "zelda-totk-010b000004a50902",
+      "gameId": "zelda-totk",
+      "itemId": "010b000004a50902"
+    },
+    {
+      "id": "zelda-totk-010c000004a60902",
+      "gameId": "zelda-totk",
+      "itemId": "010c000004a60902"
+    },
+    {
+      "id": "android-game-19-22440000043e1b02",
+      "gameId": "android-game-19",
+      "itemId": "22440000043e1b02"
+    },
+    {
+      "id": "android-game-19-22430000043d1b02",
+      "gameId": "android-game-19",
+      "itemId": "22430000043d1b02"
     }
   ]
 }

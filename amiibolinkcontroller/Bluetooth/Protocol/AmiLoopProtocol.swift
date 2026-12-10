@@ -15,6 +15,9 @@ nonisolated enum AmiLoopMode: UInt8, CaseIterable, Identifiable {
 }
 
 nonisolated enum AmiLoopProtocol {
+    private static let tagMemorySize = 532
+    private static let writeTrailer: [UInt8] = [0, 0, 0, 0, 0x80, 0x80, 0, 0]
+
     static let handshake = frame([0x89])
     static let reset = Data([0x12, 0x0D, 0, 0x02, 0x01, 0x8F, 0x8E, 0x03])
 
@@ -23,6 +26,12 @@ nonisolated enum AmiLoopProtocol {
     }
 
     static let modeAcknowledgement = frame([0x00])
+
+    static func isValidWriteResponse(_ data: Data) -> Bool {
+        guard data.count >= 4, data.first == 0x02, data.last == 0x03,
+              data.dropFirst().first == UInt8(exactly: data.count - 4) else { return false }
+        return data.dropFirst().dropLast().reduce(0, ^) == 0
+    }
 
     static func firmware(from data: Data) -> String? {
         guard data.count >= 3 else { return nil }
@@ -34,8 +43,8 @@ nonisolated enum AmiLoopProtocol {
     static func packets(for input: Data) -> [Data] {
         let chunkSize = 128
         var bytes = AmiiboTagPayload.normalized(input)
-        bytes[536] = 0x80
-        bytes[537] = 0x80
+        // AmiLoop expects the tag memory followed by its own write trailer.
+        bytes.replaceSubrange(tagMemorySize..<bytes.count, with: writeTrailer)
         return stride(from: 0, to: bytes.count, by: chunkSize).enumerated().map { index, offset in
             let chunk = bytes[offset..<min(offset + chunkSize, bytes.count)]
             return frame([0x87, chunk.count < chunkSize ? 1 : 0, UInt8(index)] + chunk)

@@ -1,5 +1,7 @@
 import Foundation
+import SwiftData
 import Testing
+import UIKit
 import ZIPFoundation
 @testable import amiibolinkcontroller
 
@@ -33,6 +35,28 @@ private final class CatalogTestBundleMarker: NSObject {}
 
 struct CatalogTests {
     @MainActor
+    @Test func addingPhotoStorageKeepsAnExistingCatalog() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "catalog.store")
+        let legacySchema = Schema([CatalogGameRecord.self, CatalogEntryRecord.self,
+                                   CatalogBinaryRecord.self, CatalogRelease.self])
+        do {
+            let configuration = ModelConfiguration("AmiiboCatalog", schema: legacySchema, url: url,
+                                                   cloudKitDatabase: .none)
+            let legacy = try ModelContainer(for: legacySchema, configurations: [configuration])
+            let context = ModelContext(legacy)
+            context.insert(CatalogRelease(version: 5))
+            try context.save()
+        }
+
+        let store = try AmiiboCatalogStore(url: url)
+        #expect(try store.version == 5)
+        #expect(try store.load(korean: false).gameImages.isEmpty)
+    }
+
+    @MainActor
     @Test func startsWithoutBundledCatalogAndAcceptsAnUpdate() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -60,12 +84,23 @@ struct CatalogTests {
         var binary = Data(repeating: 0, count: 540)
         binary[0x5b] = 1
         try addFile(binary, path: "bins/0000000000000001.bin", to: archive)
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).pngData { renderer in
+            renderer.cgContext.setFillColor(UIColor.red.cgColor)
+            renderer.cgContext.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        }
+        try addFile(image, path: "images/games/test-folder.png", to: archive)
+        try addFile(image, path: "images/items/0000000000000001.png", to: archive)
         let zip = try #require(archive.data)
-        try library.importCatalog(CatalogPackage(data: zip))
+        let package = try CatalogPackage(data: zip)
+        try library.importCatalog(package)
 
         #expect(library.catalogVersion == 1)
         let importedTag = try #require(library.tags.first)
         #expect(library.file(for: importedTag) == binary)
+        #expect(library.image(for: importedTag) == image)
+        let importedFolder = try #require(library.game(for: importedTag))
+        #expect(library.image(for: importedFolder) == image)
+        #expect(library.image(for: localFolder) == nil)
         #expect(library.games.contains { $0.id == localFolder.id })
         #expect(library.errorMessage == nil)
     }
@@ -78,21 +113,29 @@ struct CatalogTests {
         let url = directory.appending(path: "catalog.store")
         let package = try #require(try AmiiboCatalogStore.bundledPackage())
         let seedData = package.manifest
-        let seedVersion = try JSONDecoder().decode(CatalogManifest.self, from: seedData).catalogVersion
+        let seed = try JSONDecoder().decode(CatalogManifest.self, from: seedData)
+        let seedVersion = seed.catalogVersion
+        let otherItems = seed.items.filter { !$0.id.hasSuffix("0502") }
+        #expect(Set(otherItems.map(\.title.en)).count == otherItems.count)
+        #expect(Set(otherItems.compactMap(\.title.ko)).count == otherItems.count)
+        #expect(!seed.items.contains { $0.title.en.contains(" - Animal Crossing Card ") })
+        #expect(!seed.items.contains { $0.title.ko?.contains(" - 동물의 숲 카드 ") == true })
         do {
             let store = try AmiiboCatalogStore(url: url)
             try store.install(package)
             let english = try store.load(korean: false)
             let korean = try store.load(korean: true)
-            #expect(english.games.count == 53)
-            #expect(english.tags.count == 1562)
-            #expect(english.binaries.count == 745)
+            #expect(english.games.count == seed.games.count)
+            #expect(english.tags.count == seed.entries.count)
+            #expect(english.binaries.count == package.binaries.count)
             #expect(english.games.first?.title == "The Legend of Zelda: Breath of the Wild")
             #expect(korean.games.first?.title == "젤다의 전설 브레스 오브 더 와일드")
-            let bowser = try #require(korean.tags.first { $0.title == "쿠파" })
+            let bowser = try #require(korean.tags.first { $0.title == "쿠파 - 슈퍼 스매시브라더스" })
             #expect(bowser.matchesSearch("Bowser"))
             #expect(bowser.matchesSearch("쿠파"))
-            #expect(english.tags.first { $0.id == bowser.id }?.title == "Bowser")
+            #expect(english.tags.first { $0.id == bowser.id }?.title == "Bowser - Super Smash Bros.")
+            let chrom = korean.tags.filter { $0.gameID == "fire-emblem-engage" && $0.title.hasPrefix("크롬 - ") }
+            #expect(Set(chrom.map(\.title)) == ["크롬 - 파이어 엠블렘", "크롬 - 슈퍼 스매시브라더스"])
             #expect(korean.tags.first { $0.id == "ocarina-link" }?.title == "링크 - 시간의 오카리나")
 
             var update = try #require(try JSONSerialization.jsonObject(with: seedData) as? [String: Any])
@@ -186,13 +229,15 @@ struct CatalogTests {
         }
     }
 
+    @MainActor
     @Test func downloadingCatalogValidatesResponseAndLoadsZip() async throws {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [CatalogDownloadStub.self]
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
         let package = try await CatalogPackage.download(from: "example.com/updates", session: session)
-        #expect(package.binaries.count == 745)
+        let manifest = try JSONDecoder().decode(CatalogManifest.self, from: package.manifest)
+        #expect(package.binaries.count == manifest.items.count)
         await #expect(throws: CatalogPackage.Failure.downloadFailed) {
             try await CatalogPackage.download(from: "https://example.com/missing.zip", session: session)
         }

@@ -75,6 +75,7 @@ struct AmiiboTagRow: View {
             : AnyLayout(HStackLayout(spacing: 12))
 
         return layout {
+            CatalogThumbnail(data: library.image(for: tag))
             VStack(alignment: .leading, spacing: 4) {
                 Text(tag.title).font(.body.weight(.medium))
                 if !tag.subtitle.isEmpty {

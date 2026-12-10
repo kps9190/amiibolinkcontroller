@@ -77,6 +77,8 @@ final class AmiiboLibrary {
     func game(for tag: AmiiboTag) -> AmiiboGame? { games.first { $0.id == tag.gameID } }
     func isFavourite(_ tag: AmiiboTag) -> Bool { favouriteTags.contains { $0.dataID == tag.dataID } }
     func file(for tag: AmiiboTag) -> Data? { contents.files[tag.dataID] ?? catalog.binaries[tag.dataID] }
+    func image(for game: AmiiboGame) -> Data? { catalog.gameImages[game.id] }
+    func image(for tag: AmiiboTag) -> Data? { catalog.itemImages[tag.dataID] }
 
     func importCatalog(_ package: CatalogPackage) throws {
         guard let catalogStore else { throw AmiiboCatalogStore.Failure.invalid }

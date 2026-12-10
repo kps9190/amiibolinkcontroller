@@ -21,6 +21,8 @@ struct AmiLoopDevicePicker: View {
                     }
                 case .connecting:
                     progressRow("기기 연결 중")
+                case .retrying:
+                    progressRow("기기 다시 연결 중")
                 case .disconnecting:
                     progressRow("연결 해제 중")
                 case .idle:
@@ -73,7 +75,9 @@ struct AmiLoopDevicePicker: View {
             service.scan()
         }
         .onDisappear {
-            if service.state == .connecting || service.state == .scanning { service.disconnect() }
+            if service.state == .connecting || service.state == .scanning || service.state == .retrying {
+                service.disconnect()
+            }
         }
     }
 

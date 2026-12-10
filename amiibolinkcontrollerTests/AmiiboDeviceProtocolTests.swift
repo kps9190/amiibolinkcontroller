@@ -6,6 +6,7 @@ struct AmiiboDeviceProtocolTests {
     @MainActor
     @Test func resetHintOnlyAppearsForConnectionAndResponseTimeouts() {
         #expect(AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.connectionTimedOut).recommendsDeviceReset)
+        #expect(AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.configurationTimedOut).recommendsDeviceReset)
         #expect(AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.firmwareTimedOut).recommendsDeviceReset)
         #expect(AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.timedOut).recommendsDeviceReset)
         #expect(!AmiLoopService.ConnectionIssue(error: AmiLoopService.Failure.scanTimedOut).recommendsDeviceReset)
@@ -17,6 +18,14 @@ struct AmiiboDeviceProtocolTests {
         #expect(AmiiboDeviceProfile(advertisedName: "amiibolink") == .amiiboLink)
         #expect(AmiiboDeviceProfile(advertisedName: "AMIIBOLINK") == .amiiboLink)
         #expect(AmiiboDeviceProfile(advertisedName: "UART") == nil)
+    }
+
+    @Test func loopWriteResponseRequiresAValidFrame() {
+        #expect(AmiLoopProtocol.isValidWriteResponse(Data([0x02, 0x01, 0x00, 0x01, 0x03])))
+        #expect(AmiLoopProtocol.isValidWriteResponse(Data([0x02, 0x01, 0x87, 0x86, 0x03])))
+        #expect(!AmiLoopProtocol.isValidWriteResponse(Data([0x02, 0x02, 0x00, 0x02, 0x03])))
+        #expect(!AmiLoopProtocol.isValidWriteResponse(Data([0x02, 0x01, 0x00, 0x00, 0x03])))
+        #expect(!AmiLoopProtocol.isValidWriteResponse(Data([0x02, 0x01, 0x00, 0x01])))
     }
 
     @Test func linkPacketsKeepTheTagBytesAndUseTheOriginalSequence() {
@@ -38,13 +47,23 @@ struct AmiiboDeviceProtocolTests {
         #expect(frames.suffix(2) == [Data([0xBC, 0xBC]), Data([0xCC, 0xDD])])
     }
 
-    @Test func loopPacketsStillSetTheLoopSpecificBytes() {
+    @Test func loopPacketsUseTheDeviceTrailerAndPadShortInput() {
         let frames = AmiiboDeviceProfile.amiLoop.packets(for: Data())
         #expect(frames.map(\.count) == [135, 135, 135, 135, 35])
         let finalPayload = frames.last?.dropFirst(5).dropLast(2)
-        #expect(finalPayload?.suffix(4) == Data([0x80, 0x80, 0, 0]))
+        #expect(finalPayload?.suffix(8) == Data([0, 0, 0, 0, 0x80, 0x80, 0, 0]))
         #expect(!AmiiboDeviceProfile.amiLoop.resetExpectsReply)
         #expect(AmiiboDeviceProfile.amiiboLink.resetExpectsReply)
+    }
+
+    @Test(arguments: [532, 540, 572])
+    func loopPacketsPreserveTagMemoryAndReplaceDumpTrailer(size: Int) {
+        let input = Data((0..<size).map { UInt8(truncatingIfNeeded: $0) })
+        let frames = AmiiboDeviceProfile.amiLoop.packets(for: input)
+        let payload = Data(frames.flatMap { $0.dropFirst(5).dropLast(2) })
+        #expect(payload.count == 540)
+        #expect(payload.prefix(532) == input.prefix(532))
+        #expect(payload.suffix(8) == Data([0, 0, 0, 0, 0x80, 0x80, 0, 0]))
     }
 
     @Test func loopBlankTagPacketsContainNoItemID() {
