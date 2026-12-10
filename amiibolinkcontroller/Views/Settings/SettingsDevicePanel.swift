@@ -11,21 +11,17 @@ struct SettingsDevicePanel: View {
 
     var body: some View {
         if service.state == .ready {
-            HStack(spacing: 12) {
-                Image(.amiloop)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 128)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("기기 모델: \(service.profile?.rawValue ?? "—")")
-                    Text("펌웨어 버전: \(service.firmware ?? "—")")
-                    Text("데이터 버전: \(catalogStatus)")
-                    Text("현재 모드: \(service.modeTitle ?? "—")")
-                    Text("현재 데이터: \(service.lastWrittenName ?? "—")")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    deviceImage
+                    deviceDetails.fixedSize(horizontal: true, vertical: false)
                 }
-                .font(.subheadline)
+                VStack(alignment: .leading, spacing: 12) {
+                    deviceImage
+                    deviceDetails
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 12)
         } else {
             Button("기기 연결", action: connect)
@@ -34,5 +30,24 @@ struct SettingsDevicePanel: View {
                 .disabled(service.state != .idle)
                 .frame(maxWidth: .infinity, minHeight: 146)
         }
+    }
+
+    private var deviceImage: some View {
+        Image(.amiloop)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 96)
+            .accessibilityHidden(true)
+    }
+
+    private var deviceDetails: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("기기 모델: \(service.profile?.rawValue ?? "—")")
+            Text("펌웨어 버전: \(service.firmware ?? "—")")
+            Text("데이터 버전: \(catalogStatus)")
+            Text("현재 모드: \(service.modeTitle ?? "—")")
+            Text("현재 데이터: \(service.lastWrittenName ?? "—")")
+        }
+        .font(.subheadline)
     }
 }

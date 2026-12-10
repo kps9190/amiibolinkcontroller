@@ -2,12 +2,15 @@ import CoreBluetooth
 import Foundation
 import Observation
 
+/// CoreBluetooth 콜백, 타이머, 화면에서 보는 연결 상태를 메인 액터에서 함께 관리한다.
+/// BLE 연결 후 서비스·특성 탐색과 알림 구독을 마쳐야 쓰기 요청을 받을 수 있다.
 @MainActor
 @Observable
 final class AmiLoopService: NSObject {
     enum State { case idle, scanning, connecting, retrying, ready, disconnecting }
 
     private struct Request {
+        // GATT 쓰기 확인과 기기 알림은 순서가 바뀔 수 있어 각각 기록한다.
         let continuation: CheckedContinuation<Data, Error>
         let expectsReply: Bool
         var written = false
@@ -70,7 +73,7 @@ final class AmiLoopService: NSObject {
     @ObservationIgnored private var disconnectError: Error?
     private let history = DeviceHistory()
 
-    // MARK: - Connection
+    // MARK: - 기기 검색과 연결
 
     func scan() {
         guard state == .idle else { return }
@@ -90,6 +93,7 @@ final class AmiLoopService: NSObject {
 
     private func connect(_ discovery: Discovery, using manager: CBCentralManager, canRetry: Bool) {
         let id = discovery.peripheral.identifier
+        // iOS 설정에 이미 연결된 기기도 앱에서 명시적으로 연결한 뒤 서비스와 특성을 구독해야 한다.
         let systemPeripheral = manager.retrieveConnectedPeripherals(withServices: [Self.serviceID])
             .first { $0.identifier == id }
         let peripheral = systemPeripheral ?? discovery.peripheral
@@ -122,7 +126,7 @@ final class AmiLoopService: NSObject {
         }
     }
 
-    // MARK: - Request and response
+    // MARK: - 요청과 응답
 
     private func send(_ frame: Data, expectsReply: Bool = true, timeoutError: Failure = .timedOut) async throws -> Data {
         try Task.checkCancellation()
@@ -132,6 +136,7 @@ final class AmiLoopService: NSObject {
             throw Failure.frameTooLarge
         }
         return try await withCheckedThrowingContinuation { continuation in
+            // 프로토콜 응답에 요청 ID가 없으므로 한 번에 프레임 하나만 보내고 응답을 기다린다.
             pending = Request(continuation: continuation, expectsReply: expectsReply)
             replyTimer = Task { [weak self] in
                 try? await Task.sleep(for: Timing.replyTimeout)
@@ -150,11 +155,12 @@ final class AmiLoopService: NSObject {
         replyTimer?.cancel()
         replyTimer = nil
         let continuation = pending?.continuation
+        // 쓰기 확인, 알림, 시간 초과 중 어느 경로에서 끝나더라도 대기를 한 번만 해제한다.
         pending = nil
         continuation?.resume(with: result)
     }
 
-    // MARK: - Connection cleanup and discovery
+    // MARK: - 연결 종료와 재검색
 
     private func startSetupTimer(for duration: Duration, failure: Failure) {
         setupTimer?.cancel()
@@ -177,6 +183,7 @@ final class AmiLoopService: NSObject {
     }
 
     private func rememberConnectedLoopForRetry() {
+        // AmiLoop은 연결이 끊긴 직후 곧바로 다시 시도하면 준비되기 전일 수 있다.
         guard let device, profile == .amiLoop, setupStage != .link else { return }
         recentlyDisconnected = (device.identifier, ContinuousClock.now.advanced(by: Timing.reconnectScanDelay))
     }
@@ -246,6 +253,7 @@ final class AmiLoopService: NSObject {
     }
 
     private func retryLink(waitingForCancellation: Bool) -> Bool {
+        // BLE 링크 연결에 실패한 경우에만 한 번 재시도한다. 서비스 탐색 이후의 실패는 오류로 표시한다.
         guard state == .connecting, setupStage == .link, canRetryLink,
               let device, let manager, manager.state == .poweredOn else { return false }
         canRetryLink = false
@@ -256,6 +264,7 @@ final class AmiLoopService: NSObject {
         print("[TagCabin Bluetooth] Scheduling one retry after rediscovery")
         #endif
         if waitingForCancellation {
+            // 이전 연결 취소 콜백을 받은 뒤에 재검색한다. 취소 콜백이 오지 않는 경우에도 대기는 끝내야 한다.
             setupTimer = Task { [weak self] in
                 try? await Task.sleep(for: Timing.cancellationTimeout)
                 guard !Task.isCancelled, let self, state == .retrying else { return }
@@ -311,7 +320,7 @@ final class AmiLoopService: NSObject {
     }
 }
 
-// MARK: - Device commands
+// MARK: - 기기 명령
 
 extension AmiLoopService {
     func setMode(_ mode: AmiLoopMode) async throws {
@@ -334,6 +343,8 @@ extension AmiLoopService {
     func reset() async throws {
         try await operate { profile, deviceID in
             if profile == .amiLoop {
+                // 초기화 명령만 보내면 기기 버튼을 눌렀을 때 이전 태그가 복원될 수 있다.
+                // 먼저 빈 태그를 정상 쓰기 절차로 전송한다.
                 try await writeTag(AmiiboTagPayload.blankTag(), name: String(localized: "빈 태그"),
                                    profile: profile, deviceID: deviceID)
             }
@@ -357,6 +368,7 @@ extension AmiLoopService {
             }
             progress = Double(index + 1) / Double(packets.count)
         }
+        // 화면의 전송 이름은 패킷 전체가 성공한 시점의 기록이다.
         history.setLastWrittenName(name, for: deviceID, profile: profile)
         if state == .ready, device?.identifier == deviceID { lastWrittenName = name }
     }
@@ -375,7 +387,7 @@ extension AmiLoopService {
     }
 }
 
-// MARK: - Central manager events
+// MARK: - 중앙 관리자 콜백
 
 extension AmiLoopService: @preconcurrency CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
@@ -409,6 +421,7 @@ extension AmiLoopService: @preconcurrency CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
+        // 취소하거나 재검색한 연결의 늦은 콜백이 현재 세션을 바꾸지 못하도록 한다.
         guard device === peripheral, state == .connecting, setupStage == .link else { return }
         advanceSetup(to: .services)
         startSetupTimer(for: Timing.configurationTimeout, failure: .configurationTimedOut)
@@ -437,7 +450,7 @@ extension AmiLoopService: @preconcurrency CBCentralManagerDelegate {
     }
 }
 
-// MARK: - Peripheral events
+// MARK: - 주변 기기 콜백
 
 extension AmiLoopService: @preconcurrency CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
@@ -473,6 +486,7 @@ extension AmiLoopService: @preconcurrency CBPeripheralDelegate {
             end(error ?? Failure.invalidProfile)
             return
         }
+        // AmiiboLink는 별도 펌웨어 조회 없이 준비 완료된다. AmiLoop은 알림을 받기 시작한 뒤 조회한다.
         if profile == .amiiboLink {
             finishSetup(firmware: nil)
             return
@@ -502,6 +516,7 @@ extension AmiLoopService: @preconcurrency CBPeripheralDelegate {
         self.firmware = firmware
         if let deviceID = device?.identifier, let profile {
             if recentlyDisconnected?.id == deviceID { recentlyDisconnected = nil }
+            // 모드와 데이터 이름은 기기에서 읽어 온 값 대신 이 앱이 기기별로 기록한 값이다.
             mode = history[deviceID, profile]
             lastWrittenName = history.lastWrittenName(for: deviceID, profile: profile)
         }

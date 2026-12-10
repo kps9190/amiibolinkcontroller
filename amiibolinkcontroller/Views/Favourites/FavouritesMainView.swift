@@ -41,8 +41,8 @@ struct FavouritesMainView: View {
         let games = library.games.filter { gameIDs.contains($0.id) }
 
         return GameLibrarySplitView(title: "즐겨찾기", selection: $selectedGameID) { listSelection in
-            List(games, selection: listSelection) { game in
-                NavigationLink(value: game.id) {
+            List(games) { game in
+                GameFolderLink(id: game.id, selection: listSelection) {
                     HStack(spacing: 12) {
                         CatalogThumbnail(data: library.image(for: game), isCover: true)
                         Text(game.displayName)

@@ -2,11 +2,12 @@ import SwiftUI
 
 struct AmiiboGameRow: View {
     let game: AmiiboGame
+    var selection: Binding<AmiiboGame.ID?>? = nil
     var onDelete: (() -> Void)? = nil
     @Environment(AmiiboLibrary.self) private var library
 
     var body: some View {
-        NavigationLink(value: game.id) {
+        GameFolderLink(id: game.id, selection: selection) {
             HStack(spacing: 12) {
                 CatalogThumbnail(data: library.image(for: game), isCover: true)
                 VStack(alignment: .leading, spacing: 4) {

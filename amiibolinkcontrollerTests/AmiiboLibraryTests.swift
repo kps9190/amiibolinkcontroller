@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import ZIPFoundation
 @testable import amiibolinkcontroller
 
 struct AmiiboLibraryTests {
@@ -37,9 +38,15 @@ struct AmiiboLibraryTests {
         #expect(library.addTag(to: game, title: "테스트 데이터", subtitle: "설명", data: imported.data))
 
         let snapshot = try #require(try AmiiboLibrary(url: url).makeExport())
-        let destination = directory.appending(path: "Device Data", directoryHint: .isDirectory)
-        try LibraryExportDocument(snapshot: snapshot).makeFolder().write(to: destination, options: .atomic, originalContentsURL: nil)
-        let json = try Data(contentsOf: destination.appending(path: "data.json"))
+        let zip = try LibraryExportDocument(snapshot: snapshot).makeZIP()
+        let archive = try Archive(data: zip, accessMode: .read)
+        func read(_ path: String) throws -> Data {
+            let entry = try #require(archive[path])
+            var bytes = Data()
+            _ = try archive.extract(entry) { bytes.append($0) }
+            return bytes
+        }
+        let json = try read("data.json")
         let manifest = try JSONDecoder().decode(LibraryExportSnapshot.Manifest.self, from: json)
 
         #expect(manifest.schemaVersion == 1)
@@ -49,11 +56,11 @@ struct AmiiboLibraryTests {
         #expect(shared.count == 4)
         let path = try #require(shared.first?.binPath)
         #expect(shared.last?.binPath == path)
-        #expect(try Data(contentsOf: destination.appending(path: path)) == original)
+        #expect(try read(path) == original)
         let custom = try #require(manifest.entries.first(where: { $0.name == "테스트 데이터" }))
         #expect(custom.description == "설명")
         let customPath = try #require(custom.binPath)
-        #expect(try Data(contentsOf: destination.appending(path: customPath)) == original)
+        #expect(try read(customPath) == original)
     }
 
     @MainActor
@@ -63,7 +70,7 @@ struct AmiiboLibraryTests {
         let url = directory.appending(path: "library.json")
         let library = AmiiboLibrary(url: url)
 
-        library.addGame(title: "Test game", subtitle: "Test folder")
+        library.addGame(title: "Test game", subtitle: "Test folder", photo: Data([1, 2, 3]))
         let game = try #require(library.games.first(where: { $0.title == "Test game" }))
         let data = Data([0x04, 0x12])
         let file = directory.appending(path: "amiibo.BIN")
@@ -71,13 +78,21 @@ struct AmiiboLibraryTests {
         try data.write(to: file)
         let attachment = try AmiiboTagFile.readBinary(from: file)
         #expect(attachment.name == "amiibo.BIN")
-        #expect(library.addTag(to: game, title: "Test amiibo", subtitle: "Test note", data: attachment.data))
+        #expect(library.addTag(to: game, title: "Test amiibo", subtitle: "Test note", data: attachment.data, photo: Data([4, 5, 6])))
         let tag = try #require(library.tags.first(where: { $0.gameID == game.id }))
         library.toggleFavourite(tag)
 
         let reopened = AmiiboLibrary(url: url)
         #expect(reopened.favouriteTags.map(\.id) == [tag.id])
         #expect(reopened.file(for: tag) == data)
+        #expect(reopened.image(for: game) == Data([1, 2, 3]))
+        #expect(reopened.image(for: tag) == Data([4, 5, 6]))
+        let snapshot = try #require(try reopened.makeExport())
+        let exported = try JSONDecoder().decode(LibraryExportSnapshot.Manifest.self, from: snapshot.manifest)
+        let folderPhoto = try #require(exported.games.first?.photoPath)
+        let tagPhoto = try #require(exported.entries.first?.photoPath)
+        #expect(snapshot.photos[folderPhoto] == Data([1, 2, 3]))
+        #expect(snapshot.photos[tagPhoto] == Data([4, 5, 6]))
         reopened.toggleFavourite(tag)
         #expect(AmiiboLibrary(url: url).favouriteTags.isEmpty)
     }

@@ -25,6 +25,7 @@ struct AppEntryView: View {
     }
 
     private var connection: some View {
+        // 스플래시의 마지막 기기 위치를 연결 화면의 기기 위치에 맞춰 화면이 바뀔 때 튀지 않게 한다.
         ConnectionView(service: amiLoop, enterApp: openMainScreen, showsDevice: !showingSplash)
             .opacity(showingSplash ? arrival : 1)
             .allowsHitTesting(!showingSplash)

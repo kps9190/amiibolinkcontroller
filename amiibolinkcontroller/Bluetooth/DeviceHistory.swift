@@ -1,5 +1,7 @@
 import Foundation
 
+/// 장치별로 앱에서 마지막으로 성공한 모드 변경과 전송 이름을 저장한다.
+/// 프로필과 CoreBluetooth 식별자를 함께 키에 넣어 서로 다른 기기의 이력이 섞이지 않게 한다.
 struct DeviceHistory {
     var defaults = UserDefaults.standard
 

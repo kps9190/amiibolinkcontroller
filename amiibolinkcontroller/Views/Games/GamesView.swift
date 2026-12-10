@@ -12,30 +12,17 @@ struct GamesView: View {
     @State private var selectedGameID: AmiiboGame.ID?
     @State private var addingGame = false
     @State private var gameToDelete: AmiiboGame?
-    @State private var title = ""
-    @State private var subtitle = ""
 
     var body: some View {
         GameLibrarySplitView(title: "목록", selection: $selectedGameID) { listSelection in
-            List(library.games, selection: listSelection) { game in
-                AmiiboGameRow(game: game) { gameToDelete = game }
+            List(library.games) { game in
+                AmiiboGameRow(game: game, selection: listSelection) { gameToDelete = game }
             }
             .listStyle(.plain)
             .toolbar {
                 Button("폴더 생성", systemImage: "plus") {
-                    title = ""
-                    subtitle = ""
                     addingGame = true
                 }
-            }
-            .alert("폴더 생성", isPresented: $addingGame) {
-                TextField("이름", text: $title)
-                TextField("추가 정보", text: $subtitle)
-                Button("취소", role: .cancel) {}
-                Button("생성") {
-                    library.addGame(title: title.trimmingCharacters(in: .whitespacesAndNewlines), subtitle: subtitle)
-                }
-                .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .alert("폴더를 삭제할까요?", isPresented: Binding(
                 get: { gameToDelete != nil },
@@ -60,6 +47,7 @@ struct GamesView: View {
                                        description: Text("폴더를 선택하면 데이터들이 표시됩니다."))
             }
         }
+        .sheet(isPresented: $addingGame) { FolderEditorView() }
     }
 }
 

@@ -61,6 +61,10 @@
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "644S38NA5Q",
         "ENABLE_PREVIEWS": "YES",
+        "EXCLUDED_SOURCE_FILE_NAMES[config=Release]": [
+          "$(inherited)",
+          "catalog.zip",
+        ],
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "AppInfo.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "TagCabin",

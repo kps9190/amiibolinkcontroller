@@ -1,5 +1,7 @@
 import Foundation
 
+/// 두 기기는 같은 BLE 서비스 UUID를 사용하므로 광고 이름으로 명령 체계를 구분한다.
+/// 연결 화면의 공통 흐름은 유지하고, 명령과 패킷 생성만 기기별 프로토콜에 맡긴다.
 nonisolated enum AmiiboDeviceProfile: String, CaseIterable {
     case amiLoop = "AmiLoop"
     case amiiboLink = "AmiiboLink"

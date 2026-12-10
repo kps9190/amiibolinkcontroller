@@ -1,9 +1,10 @@
 import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
+import ZIPFoundation
 
 nonisolated struct LibraryExportDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.folder]
+    static let readableContentTypes: [UTType] = [.zip]
     let snapshot: LibraryExportSnapshot
 
     init(snapshot: LibraryExportSnapshot) {
@@ -15,16 +16,28 @@ nonisolated struct LibraryExportDocument: FileDocument {
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        makeFolder()
+        FileWrapper(regularFileWithContents: try makeZIP())
     }
 
-    func makeFolder() -> FileWrapper {
-        var files = ["data.json": FileWrapper(regularFileWithContents: snapshot.manifest)]
-        if !snapshot.binaries.isEmpty {
-            files["bins"] = FileWrapper(directoryWithFileWrappers: snapshot.binaries.mapValues {
-                FileWrapper(regularFileWithContents: $0)
-            })
+    func makeZIP() throws -> Data {
+        // 파일 앱에는 완성된 ZIP 한 개를 전달한다. data.json의 경로는 모두 ZIP의 루트 기준이다.
+        let archive = try Archive(accessMode: .create)
+        try add(snapshot.manifest, at: "data.json", to: archive)
+        for (filename, data) in snapshot.binaries.sorted(by: { $0.key < $1.key }) {
+            try add(data, at: "bins/\(filename)", to: archive)
         }
-        return FileWrapper(directoryWithFileWrappers: files)
+        for (path, data) in snapshot.photos.sorted(by: { $0.key < $1.key }) {
+            try add(data, at: path, to: archive)
+        }
+        guard let data = archive.data else { throw CocoaError(.fileWriteUnknown) }
+        return data
+    }
+
+    private func add(_ data: Data, at path: String, to archive: Archive) throws {
+        try archive.addEntry(with: path, type: .file, uncompressedSize: Int64(data.count),
+                             compressionMethod: .deflate) { offset, size in
+            let start = Int(offset)
+            return data.subdata(in: start..<(start + size))
+        }
     }
 }

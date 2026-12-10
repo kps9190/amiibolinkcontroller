@@ -29,7 +29,7 @@ struct DeviceTransferSplash: View, Animatable {
                 var scene = context
                 scene.translateBy(x: origin.x, y: origin.y)
                 scene.scaleBy(x: scale, y: scale)
-                // Pan right by moving the scene left under the fixed viewport.
+                // 화면을 고정하고 장면을 왼쪽으로 움직이면 시점이 오른쪽의 수신 기기로 이동한다.
                 scene.translateBy(x: -panOffset, y: 0)
                 scene.opacity = 1 - arrival
 
@@ -90,7 +90,7 @@ struct DeviceTransferSplash: View, Animatable {
                            y: phoneButton.y - 17 * remaining - 13 * retreat)
         finger.opacity *= 0.79 * min(1, approach * 3) * (1 - retreat)
 
-        // The lowest point of the pad is the sprite's anchor on the glass.
+        // 손가락 끝의 가장 낮은 점을 기준으로 잡아 화면을 누를 때 접촉 위치가 움직이지 않게 한다.
         let contact = eased((elapsed - 0.70) / 0.055) * (1 - retreat)
         finger.scaleBy(x: 1 + 0.025 * contact, y: 1 - 0.045 * contact)
         let frame = CGRect(x: -60.8, y: -34.4, width: 75, height: 37.5)

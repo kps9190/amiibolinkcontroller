@@ -10,16 +10,8 @@ import XCTest
 final class amiibolinkcontrollerUITests: XCTestCase {
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
+        // 화면 전환이 실패하면 그다음 화면의 요소를 조작하기 전에 테스트를 멈춘다.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
     @MainActor
@@ -89,8 +81,14 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertTrue(connect.waitForExistence(timeout: 5))
         XCTAssertTrue(update.exists)
         XCTAssertFalse(app.staticTexts["Bluetooth is unavailable."].exists)
-        if app.frame.width >= 750 {
+        if app.frame.width >= 600 {
             XCTAssertLessThan(connect.frame.midX, update.frame.midX)
+            let titleBar = app.navigationBars["Settings"]
+            XCTAssertGreaterThanOrEqual(connect.frame.minY, titleBar.frame.maxY)
+            let originalPosition = connect.frame.midY
+            let leftColumn = app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.65))
+            leftColumn.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.28)))
+            XCTAssertEqual(connect.frame.midY, originalPosition, accuracy: 1)
         }
     }
 
@@ -224,6 +222,43 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
+    func testLandscapeLaunchShowsSkipWithoutScrolling() {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+        XCUIDevice.shared.orientation = .landscapeLeft
+
+        let landscape = NSPredicate { _, _ in app.frame.width > app.frame.height }
+        wait(for: [XCTNSPredicateExpectation(predicate: landscape, object: nil)], timeout: 8)
+
+        let skip = app.buttons["연결하지 않고 앱으로"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 8))
+        XCTAssertTrue(skip.isHittable)
+        XCTAssertTrue(app.buttons["연결"].isHittable)
+    }
+
+    @MainActor
+    func testDraggingTabSelectsDestination() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+        let skip = app.buttons["연결하지 않고 앱으로"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 12))
+        skip.tap()
+
+        let games = app.buttons["목록"].firstMatch
+        let favourites = app.buttons["즐겨찾기"].firstMatch
+        XCTAssertTrue(games.waitForExistence(timeout: 8))
+        try XCTSkipUnless(abs(games.frame.midY - favourites.frame.midY) < 10, "The tabs are in a sidebar.")
+        games.tap()
+        games.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.25, thenDragTo: favourites.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
+                   withVelocity: .slow, thenHoldForDuration: 0.75)
+        XCTAssertTrue(app.navigationBars["즐겨찾기"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testAddingDataRequiresBinFileEvenWithName() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
@@ -248,10 +283,12 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         let save = app.navigationBars["데이터 추가"].buttons["추가"]
         XCTAssertTrue(save.exists)
         XCTAssertFalse(save.isEnabled)
+        XCTAssertTrue(app.buttons["사진 선택"].exists)
     }
 
     @MainActor
     func testSelectingGameOpensAmiiboDetails() {
+        XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
         app.launch()
@@ -268,13 +305,18 @@ final class amiibolinkcontrollerUITests: XCTestCase {
 
         let amiibo = app.staticTexts["링크 - 스카이워드 소드"]
         XCTAssertTrue(amiibo.waitForExistence(timeout: 5))
-        if app.frame.width >= 750 {
+        if app.frame.width >= 600 {
             XCTAssertTrue(game.isHittable)
             XCTAssertGreaterThan(amiibo.frame.minX, game.frame.minX)
         } else {
             let detailBar = app.navigationBars["젤다의 전설 브레스 오브 더 와일드"]
             XCTAssertTrue(detailBar.waitForExistence(timeout: 5))
-            detailBar.buttons.firstMatch.tap()
+            let back = app.buttons["BackButton"]
+            if back.isHittable {
+                back.tap()
+            } else {
+                detailBar.buttons.firstMatch.tap()
+            }
             XCTAssertTrue(app.navigationBars["목록"].waitForExistence(timeout: 5))
             XCTAssertTrue(game.isHittable)
             game.tap()
@@ -305,7 +347,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         favouriteGame.tap()
         XCTAssertTrue(amiibo.waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["태그 파일 연결됨"].exists)
-        if app.frame.width >= 750 {
+        if app.frame.width >= 600 {
             XCTAssertTrue(favouriteGame.isHittable)
             XCTAssertGreaterThan(amiibo.frame.minX, favouriteGame.frame.minX)
         }
@@ -359,11 +401,12 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["목록"].waitForExistence(timeout: 5))
         XCTAssertTrue(addGame.waitForExistence(timeout: 5))
         addGame.tap()
-        let dialog = app.alerts["폴더 생성"]
-        XCTAssertTrue(dialog.waitForExistence(timeout: 5))
-        XCTAssertTrue(dialog.textFields["이름"].exists)
-        XCTAssertTrue(dialog.buttons["생성"].exists)
-        dialog.buttons["취소"].tap()
+        let editor = app.navigationBars["폴더 생성"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["이름"].exists)
+        XCTAssertTrue(app.buttons["사진 선택"].exists)
+        XCTAssertTrue(editor.buttons["생성"].exists)
+        editor.buttons["취소"].tap()
     }
 
     @MainActor

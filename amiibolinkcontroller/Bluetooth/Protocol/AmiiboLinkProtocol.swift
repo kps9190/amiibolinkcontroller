@@ -7,6 +7,7 @@ nonisolated enum AmiiboLinkProtocol {
     ])
 
     static func mode(_ mode: AmiLoopMode) -> Data {
+        // 모드별 본문은 기기가 기대하는 고정값이다. AmiLoop의 모드 번호를 그대로 보낼 수 없다.
         let payload: [UInt8]
         switch mode {
         case .manual:
@@ -22,6 +23,7 @@ nonisolated enum AmiiboLinkProtocol {
     static func packets(for input: Data) -> [Data] {
         let chunkSize = 20
         let bytes = AmiiboTagPayload.normalized(input)
+        // 시작 명령 세 개 뒤에 20바이트씩 전송한다. 조각 번호는 1부터 시작하며 마지막에 종료 명령 두 개를 보낸다.
         var packets = [
             Data([0xA0, 0xB0]),
             Data([0xAC, 0xAC, 0x00, 0x04, 0x00, 0x00, 0x02, 0x1C]),

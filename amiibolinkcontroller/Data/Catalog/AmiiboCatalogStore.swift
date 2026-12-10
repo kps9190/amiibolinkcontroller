@@ -46,6 +46,7 @@ final class AmiiboCatalogStore {
         let container = try ModelContainer(for: schema, configurations: [configuration])
         self.container = container
         context = ModelContext(container)
+        // 검증된 카탈로그 전체와 버전 번호를 한 번에 반영할 때만 저장한다.
         context.autosaveEnabled = false
     }
 
@@ -84,6 +85,7 @@ final class AmiiboCatalogStore {
         let items = Dictionary(uniqueKeysWithValues: manifest.items.map { ($0.id, $0) })
 
         do {
+            // 새 카탈로그가 유효한지 확인한 뒤 기존 항목을 교체한다. 저장에 실패하면 이전 버전으로 되돌린다.
             try context.fetch(FetchDescriptor<CatalogEntryRecord>()).forEach { context.delete($0) }
             try context.fetch(FetchDescriptor<CatalogGameRecord>()).forEach { context.delete($0) }
             try context.fetch(FetchDescriptor<CatalogBinaryRecord>()).forEach { context.delete($0) }
@@ -116,6 +118,7 @@ final class AmiiboCatalogStore {
     }
 
     func load(korean: Bool) throws -> AmiiboCatalog {
+        // 데이터베이스의 삽입 순서에 의존하지 않고 배포 파일에 정의된 폴더와 항목 순서를 복원한다.
         let gameRows = try context.fetch(FetchDescriptor<CatalogGameRecord>(sortBy: [SortDescriptor(\.position)]))
         let tagRows = try context.fetch(FetchDescriptor<CatalogEntryRecord>(sortBy: [SortDescriptor(\.position)]))
         let files = try context.fetch(FetchDescriptor<CatalogBinaryRecord>())

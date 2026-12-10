@@ -2,7 +2,7 @@ import ImageIO
 import SwiftUI
 import UIKit
 
-/// Rotates one model and changes its finish while the dark side is facing forward.
+/// 기기를 세운 채 회전시키고, 검은 옆면이 카메라를 향할 때 색상을 바꾼다.
 struct DeviceTurntable: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -40,7 +40,7 @@ struct DeviceTurntable: View {
                 let next = finishes[(turn + 1) % finishes.count]
                 let rect = CGRect(origin: .zero, size: size)
 
-                // Blend only across the two frames bracketing the edge-on view.
+                // 옆면이 보이는 두 프레임 사이에서만 색상을 섞어 정면에서 바뀌는 것처럼 보이지 않게 한다.
                 let finishMix = min(1, max(0, (framePosition - Self.sideProfileFrame + 1) / 2))
                 Self.draw(in: context, rect: rect, frame: frame, finish: finishMix == 1 ? next : current)
                 if finishMix > 0, finishMix < 1 {
@@ -82,7 +82,7 @@ struct DeviceTurntable: View {
 }
 
 private enum TurntableFrames {
-    // The renders use an 896 px square camera frame. Store only its occupied central region.
+    // 896픽셀 정사각형 렌더에서 기기가 차지하는 중앙 영역만 저장한다. 그릴 때는 원래 위치와 비율을 복원한다.
     static let crop = CGRect(x: 208.0 / 896, y: 72.0 / 896, width: 480.0 / 896, height: 752.0 / 896)
 
     private static let cache: NSCache<NSString, UIImage> = {

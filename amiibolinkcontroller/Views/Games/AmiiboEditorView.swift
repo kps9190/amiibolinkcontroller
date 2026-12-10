@@ -22,6 +22,8 @@ struct AmiiboEditorView: View {
     @State private var attachment: AmiiboTagFile.Binary?
     @State private var choosingFile = false
     @State private var fileError: String?
+    @State private var photo: Data?
+    @State private var loadingPhoto = false
 
     init(target: Target) {
         self.target = target
@@ -35,9 +37,10 @@ struct AmiiboEditorView: View {
         target.tag.flatMap { library.file(for: $0) } != nil
     }
     private var canSave: Bool {
-        guard !trimmedTitle.isEmpty else { return false }
+        guard !trimmedTitle.isEmpty, !loadingPhoto else { return false }
+        // 새 데이터는 BIN이 필수다. 편집은 기존 BIN을 유지하면서 이름이나 폴더만 바꿀 수 있다.
         guard let tag = target.tag else { return attachment != nil }
-        return folderID != tag.gameID || title != tag.title || subtitle != tag.subtitle || attachment != nil
+        return folderID != tag.gameID || title != tag.title || subtitle != tag.subtitle || attachment != nil || photo != nil
     }
 
     var body: some View {
@@ -74,6 +77,8 @@ struct AmiiboEditorView: View {
                         Text("추가하려면 BIN 파일을 선택하세요.")
                     }
                 }
+                LibraryPhotoPicker(photo: $photo, isLoading: $loadingPhoto,
+                                   existingPhoto: target.tag.flatMap { library.image(for: $0) })
             }
             .navigationTitle(isEditing ? Text("데이터 수정") : Text("데이터 추가"))
             .navigationBarTitleDisplayMode(.inline)
@@ -86,20 +91,23 @@ struct AmiiboEditorView: View {
                         .disabled(!canSave)
                 }
             }
-            .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
-                do {
-                    let url = try result.get()
-                    attachment = try AmiiboTagFile.readBinary(from: url)
-                    if !isEditing, trimmedTitle.isEmpty { title = url.deletingPathExtension().lastPathComponent }
-                    fileError = nil
-                } catch {
-                    fileError = error.localizedDescription
-                }
-            }
+            .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data], onCompletion: importBIN)
         }
     }
 
     private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func importBIN(_ result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            attachment = try AmiiboTagFile.readBinary(from: url)
+            // 새 항목의 이름이 비었을 때만 파일 이름을 제안으로 채운다.
+            if !isEditing, trimmedTitle.isEmpty { title = url.deletingPathExtension().lastPathComponent }
+            fileError = nil
+        } catch {
+            fileError = error.localizedDescription
+        }
+    }
 
     private func save() {
         guard canSave else { return }
@@ -107,10 +115,10 @@ struct AmiiboEditorView: View {
         switch target {
         case .new(let game):
             guard let attachment else { return }
-            saved = library.addTag(to: game, title: trimmedTitle, subtitle: subtitle, data: attachment.data)
+            saved = library.addTag(to: game, title: trimmedTitle, subtitle: subtitle, data: attachment.data, photo: photo)
         case .existing(let tag):
             saved = library.editTag(tag, title: trimmedTitle, subtitle: subtitle, data: attachment?.data,
-                                    destinationID: folderID)
+                                    destinationID: folderID, photo: photo)
         }
         if saved { dismiss() }
     }

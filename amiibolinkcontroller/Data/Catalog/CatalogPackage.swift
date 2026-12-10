@@ -27,6 +27,7 @@ nonisolated struct CatalogPackage: Sendable {
     let gameImages: [String: Data]
     let itemImages: [String: Data]
 
+    /// 서버와 파일 앱에서 받은 ZIP을 같은 규칙으로 검사한다. 검사를 마친 데이터만 저장소에 전달한다.
     init(data: Data) throws {
         guard data.count <= Self.maximumSize else { throw Failure.tooLarge }
         guard let archive = try? Archive(data: data, accessMode: .read, pathEncoding: nil) else {
@@ -36,6 +37,7 @@ nonisolated struct CatalogPackage: Sendable {
             $0.type == .file && !$0.path.hasPrefix("__MACOSX/") && !$0.path.hasSuffix("/.DS_Store")
         }
         let manifests = entries.filter {
+            // catalog.json은 ZIP 루트 또는 하나의 상위 폴더 아래에 있어야 한다.
             let parts = $0.path.split(separator: "/", omittingEmptySubsequences: false)
             return (1...2).contains(parts.count) && parts.last == "catalog.json"
         }
@@ -51,6 +53,7 @@ nonisolated struct CatalogPackage: Sendable {
             guard id.utf8.count == 16, id.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
                   files[id] == nil, [532, 540, 572].contains(entry.uncompressedSize) else { throw Failure.invalidPackage }
             let binary = try Self.read(entry, from: archive, limit: 572)
+            // BIN 파일명에 적힌 ID와 실제 내용의 ID를 비교해 잘못 연결된 데이터를 거른다.
             let actualID = binary[0x54..<0x5c].map { String(format: "%02x", Int($0)) }.joined()
             guard id == actualID else { throw Failure.invalidPackage }
             totalSize += binary.count
@@ -131,6 +134,7 @@ nonisolated struct CatalogPackage: Sendable {
     }
 
     private static func read(_ entry: Entry, from archive: Archive, limit: Int) throws -> Data {
+        // ZIP 헤더의 길이와 실제로 풀린 길이를 둘 다 검사하고 내용의 체크섬도 검증한다.
         guard entry.uncompressedSize > 0, entry.uncompressedSize <= limit else { throw Failure.invalidPackage }
         var data = Data()
         let checksum = try archive.extract(entry) { chunk in
@@ -154,6 +158,7 @@ nonisolated struct CatalogPackage: Sendable {
 }
 
 private nonisolated final class DownloadLimit: NSObject, URLSessionDownloadDelegate {
+    // Content-Length가 없더라도 다운로드 도중 실제로 받은 크기가 한도를 넘으면 취소한다.
     private let exceeded = Mutex(false)
 
     var wasExceeded: Bool { exceeded.withLock { $0 } }

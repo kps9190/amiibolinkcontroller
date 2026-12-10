@@ -5,7 +5,6 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @Environment(AmiLoopService.self) private var amiLoop
     @Environment(AmiiboLibrary.self) private var library
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage(StartupScreen.preferenceKey) private var startupScreen = StartupScreen.defaultValue
     @State private var sheet: SettingsSheet?
     @State private var exporting = false
@@ -30,6 +29,15 @@ struct SettingsView: View {
             case .failure: "오류"
             }
         }
+
+        var message: Text {
+            switch self {
+            case .reset:
+                Text("기기의 현재 데이터를 빈 태그로 교체한 뒤 설정을 초기화합니다.")
+            case .notice(_, let message), .failure(let message):
+                Text(message)
+            }
+        }
     }
 
     private var connected: Bool { amiLoop.state == .ready }
@@ -46,53 +54,63 @@ struct SettingsView: View {
             }
         }
         .fileExporter(isPresented: $exporting, document: exportDocument,
-                      contentType: .folder, defaultFilename: "Device Data", onCompletion: finishExport)
+                      contentType: .zip, defaultFilename: "TagCabin Export", onCompletion: finishExport)
         .alert(alert?.title ?? "", isPresented: Binding(
             get: { alert != nil },
             set: { if !$0 { alert = nil } }
         ), presenting: alert) { presentation in
             alertActions(for: presentation)
         } message: { presentation in
-            alertMessage(for: presentation)
+            presentation.message
         }
     }
 
-    @ViewBuilder
     private var settingsLayout: some View {
-        if horizontalSizeClass == .regular {
-            wideSettings
-        } else {
-            List {
-                Section {
-                    devicePanel
-                    if connected { disconnectButton }
+        GeometryReader { geometry in
+            if LibraryColumnLayout.usesTwoColumns(width: geometry.size.width) {
+                wideSettings(width: geometry.size.width)
+            } else {
+                List {
+                    Section {
+                        devicePanel
+                        if connected { disconnectButton }
+                    }
+                    featureSections
                 }
-                featureSections
             }
         }
     }
 
-    private var wideSettings: some View {
-        GeometryReader { geometry in
-            let columnSpacing: CGFloat = 28
-            HStack(spacing: columnSpacing) {
-                VStack(spacing: 0) {
-                    ScrollView {
-                        devicePanel.padding(20)
-                    }
-                    if connected {
-                        disconnectButton
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 12)
-                    }
-                }
-                .frame(width: max(0, (geometry.size.width - columnSpacing) / 2))
+    private func wideSettings(width: CGFloat) -> some View {
+        let columnSpacing: CGFloat = 28
+        return HStack(spacing: columnSpacing) {
+            deviceColumn.frame(width: (width - columnSpacing) / 2)
 
-                List { featureSections }
-                    .scrollContentBackground(.hidden)
-            }
+            List { featureSections }
+                .scrollContentBackground(.hidden)
         }
         .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+    }
+
+    private var deviceColumn: some View {
+        VStack(spacing: 0) {
+            if connected {
+                // 연결 정보가 큰 글자 크기에서 길어져도 해제 버튼은 패널 하단에 남긴다.
+                ScrollView {
+                    devicePanel.padding(20)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .clipped()
+
+                disconnectButton
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+            } else {
+                // 미연결 상태의 버튼은 고정해 스크롤 중 제목 영역을 침범하지 않게 한다.
+                devicePanel.padding(20)
+                Spacer(minLength: 0)
+            }
+        }
     }
 
     private var devicePanel: some View {
@@ -140,7 +158,7 @@ struct SettingsView: View {
 
     private var deviceActionsSection: some View {
         Section {
-            // Keep the button hidden until firmware updates are available.
+            // 펌웨어 업데이트가 준비되면 이 버튼을 다시 표시한다.
             /*
             Button("펌웨어 업데이트") {
                 alert = .notice(title: "펌웨어 업데이트", message: connected
@@ -196,16 +214,6 @@ struct SettingsView: View {
             }
         case .notice, .failure:
             Button("확인", role: .cancel) {}
-        }
-    }
-
-    @ViewBuilder
-    private func alertMessage(for presentation: SettingsAlert) -> some View {
-        switch presentation {
-        case .reset:
-            Text("기기의 현재 데이터를 빈 태그로 교체한 뒤 설정을 초기화합니다.")
-        case .notice(_, let message), .failure(let message):
-            Text(message)
         }
     }
 

@@ -14,61 +14,32 @@ struct ConnectionView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ScrollView {
-                VStack(spacing: 22) {
-                    Spacer(minLength: 24)
-                    Color.clear
-                        .aspectRatio(1, contentMode: .fit)
-                        .frame(maxWidth: 293, maxHeight: 293)
-                        .overlay {
-                            if showsDevice {
-                                DeviceTurntable()
-                                    .transition(.identity)
-                            }
-                        }
-                        .anchorPreference(key: ConnectionDeviceFrame.self, value: .bounds) { $0 }
+            let size = geometry.size
+            // 닫힌 Duo처럼 높이가 부족한 가로 화면에서는 기기와 버튼을 좌우로 배치한다.
+            let isShortLandscape = size.width > size.height && size.height < 520
 
-                    if service.state == .ready {
-                        Text("기기와 연결되었습니다")
-                            .font(.title3.bold())
-                        VStack(spacing: 0) {
-                            LabeledContent("기기 정보", value: service.profile?.rawValue ?? "—")
-                                .padding(.vertical, 12)
-                            Divider()
-                            LabeledContent("펌웨어 버전", value: service.firmware ?? "—")
-                                .padding(.vertical, 12)
-                            Divider()
-                            LabeledContent("현재 모드", value: service.modeTitle ?? "—")
-                                .padding(.vertical, 12)
-                            Divider()
-                            LabeledContent("현재 데이터", value: service.lastWrittenName ?? "—")
-                                .padding(.vertical, 12)
-                        }
-                        .frame(maxWidth: 340)
-                        Spacer(minLength: 20)
-                        Button("계속", action: enterApp)
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.large)
-                    } else {
-                        Text("연결된 기기가 없습니다")
-                            .font(.title3.bold())
-                        Button("연결") { sheet = .connect }
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.large)
-                        Button("사용 방법", systemImage: "questionmark.circle") { sheet = .guide }
-                            .font(.subheadline)
-                        Spacer(minLength: 20)
-                        Button("연결하지 않고 앱으로", action: enterApp)
-                            .buttonStyle(.glass)
+            ScrollView {
+                if isShortLandscape {
+                    HStack(spacing: 24) {
+                        deviceArtwork(size: min(240, size.width * 0.34, max(0, size.height - 32)))
+                        controls(spacing: 12, rowPadding: 5)
+                            .frame(maxWidth: 340)
                     }
+                    .frame(maxWidth: .infinity, minHeight: max(0, size.height - 32))
+                    .padding(16)
+                } else {
+                    VStack(spacing: 22) {
+                        Spacer(minLength: 24)
+                        deviceArtwork(size: min(293, max(0, size.width - 40)))
+                        controls(spacing: 22, rowPadding: 12)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: max(0, size.height - 40))
+                    .padding(20)
                 }
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: max(0, geometry.size.height - 40))
-                .padding(.horizontal, 20)
-                .padding(.vertical, 20)
             }
+            .multilineTextAlignment(.center)
             .defaultScrollAnchor(.center, for: .alignment)
+            .scrollBounceBehavior(.basedOnSize)
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
@@ -77,6 +48,54 @@ struct ConnectionView: View {
             }
         }
     }
+    private func deviceArtwork(size: CGFloat) -> some View {
+        Color.clear
+            .frame(width: size, height: size)
+            .overlay {
+                if showsDevice {
+                    DeviceTurntable()
+                        .transition(.identity)
+                }
+            }
+            .anchorPreference(key: ConnectionDeviceFrame.self, value: .bounds) { $0 }
+    }
+
+    private func controls(spacing: CGFloat, rowPadding: CGFloat) -> some View {
+        VStack(spacing: spacing) {
+            if service.state == .ready {
+                Text("기기와 연결되었습니다")
+                    .font(.title3.bold())
+                VStack(spacing: 0) {
+                    LabeledContent("기기 정보", value: service.profile?.rawValue ?? "—")
+                        .padding(.vertical, rowPadding)
+                    Divider()
+                    LabeledContent("펌웨어 버전", value: service.firmware ?? "—")
+                        .padding(.vertical, rowPadding)
+                    Divider()
+                    LabeledContent("현재 모드", value: service.modeTitle ?? "—")
+                        .padding(.vertical, rowPadding)
+                    Divider()
+                    LabeledContent("현재 데이터", value: service.lastWrittenName ?? "—")
+                        .padding(.vertical, rowPadding)
+                }
+                .frame(maxWidth: 340)
+                Button("계속", action: enterApp)
+                    .buttonStyle(.glassProminent)
+                    .controlSize(.large)
+            } else {
+                Text("연결된 기기가 없습니다")
+                    .font(.title3.bold())
+                Button("연결") { sheet = .connect }
+                    .buttonStyle(.glassProminent)
+                    .controlSize(.large)
+                Button("사용 방법", systemImage: "questionmark.circle") { sheet = .guide }
+                    .font(.subheadline)
+                Button("연결하지 않고 앱으로", action: enterApp)
+                    .buttonStyle(.glass)
+            }
+        }
+    }
+
 }
 
 struct ConnectionDeviceFrame: PreferenceKey {

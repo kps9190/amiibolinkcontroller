@@ -18,16 +18,25 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: tabSelection) {
-            Tab("즐겨찾기", systemImage: selectedTab == .favourites ? "star.fill" : "star", value: MainTab.favourites) {
+            Tab(value: MainTab.favourites) {
                 FavouritesMainView()
+                    .background(MainTabIcons())
+            } label: {
+                MainTabItem.favourites.label
             }
 
-            Tab("목록", systemImage: "gamecontroller", value: MainTab.games) {
+            Tab(value: MainTab.games) {
                 GamesView()
+                    .background(MainTabIcons())
+            } label: {
+                MainTabItem.games.label
             }
 
-            Tab("설정", systemImage: "gearshape", value: MainTab.settings) {
+            Tab(value: MainTab.settings) {
                 SettingsView()
+                    .background(MainTabIcons())
+            } label: {
+                MainTabItem.settings.label
             }
 
             Tab(value: MainTab.search, role: .search) {
@@ -48,6 +57,7 @@ struct MainTabView: View {
         }
     }
 
+    /// 검색 탭이 활성화된 뒤에도 진입 직전 탭을 기준으로 검색 범위를 유지한다.
     private var searchScope: AmiiboSearchScope {
         let source = selectedTab == .search ? tabBeforeSearch : selectedTab
         return source == .favourites ? .favourites : .library
