@@ -95,6 +95,29 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
+    func testPrivacyPolicyIsAvailableFromSettings() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+
+        let skip = app.buttons["연결하지 않고 앱으로"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 8))
+        skip.tap()
+        app.buttons["설정"].firstMatch.tap()
+
+        let legal = app.buttons["법적 정보"]
+        if !legal.isHittable { app.collectionViews.firstMatch.swipeUp() }
+        XCTAssertTrue(legal.waitForExistence(timeout: 5))
+        legal.tap()
+        let policy = app.buttons["개인정보 처리방침"]
+        XCTAssertTrue(policy.waitForExistence(timeout: 5))
+        policy.tap()
+
+        XCTAssertTrue(app.navigationBars["개인정보 처리방침"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["수집하는 정보"].exists)
+    }
+
+    @MainActor
     func testLegalInformationShowsBundledLicenseNotices() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
@@ -383,7 +406,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         searchButton.tap()
         let favouritesSearch = searchFields.firstMatch
         XCTAssertTrue(favouritesSearch.waitForExistence(timeout: 5))
-        XCTAssertEqual(favouritesSearch.placeholderValue, "즐겨찾기 데이터 검색")
+        XCTAssertEqual(favouritesSearch.placeholderValue, "즐겨찾기 검색")
         favouritesSearch.tap()
         favouritesSearch.typeText("Mii")
         XCTAssertFalse(app.staticTexts["미토피아"].exists)

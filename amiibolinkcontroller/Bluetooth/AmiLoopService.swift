@@ -7,44 +7,6 @@ import Observation
 final class AmiLoopService: NSObject {
     enum State { case idle, scanning, connecting, ready, disconnecting }
 
-    struct ConnectionIssue: Identifiable {
-        let id = UUID()
-        let message: String
-        let recommendsDeviceReset: Bool
-
-        init(error: Error) {
-            message = error.localizedDescription
-            switch error as? Failure {
-            case .connectionTimedOut, .firmwareTimedOut, .timedOut:
-                recommendsDeviceReset = true
-            default:
-                recommendsDeviceReset = (error as? CBError)?.code == .connectionTimeout
-            }
-        }
-    }
-
-    enum Failure: LocalizedError {
-        case unavailable, unauthorized, poweredOff, timedOut, disconnected, invalidProfile, busy, frameTooLarge
-        case modeRejected, scanTimedOut, connectionTimedOut, firmwareTimedOut
-
-        var errorDescription: String? {
-            switch self {
-            case .unavailable: String(localized: "Bluetooth를 사용할 수 없습니다.")
-            case .unauthorized: String(localized: "설정에서 앱의 Bluetooth 접근을 허용해 주세요.")
-            case .poweredOff: String(localized: "Bluetooth를 켜 주세요.")
-            case .scanTimedOut: String(localized: "주변에서 연결할 기기를 찾지 못했습니다.")
-            case .connectionTimedOut: String(localized: "Bluetooth 연결을 준비하는 데 시간이 초과되었습니다.")
-            case .firmwareTimedOut: String(localized: "Bluetooth에 연결했지만 펌웨어 버전을 불러오지 못 했습니다.")
-            case .timedOut: String(localized: "기기 응답 시간이 초과되었습니다.")
-            case .disconnected: String(localized: "기기 연결이 끊겼습니다.")
-            case .invalidProfile: String(localized: "기기의 Bluetooth 서비스 또는 응답을 읽을 수 없습니다.")
-            case .busy: String(localized: "다른 명령을 처리하고 있습니다.")
-            case .frameTooLarge: String(localized: "이 Bluetooth 연결은 태그 패킷 크기를 지원하지 않습니다.")
-            case .modeRejected: String(localized: "기기가 모드 변경을 확인하지 않았습니다.")
-            }
-        }
-    }
-
     private struct Request {
         let continuation: CheckedContinuation<Data, Error>
         let expectsReply: Bool
@@ -55,6 +17,14 @@ final class AmiLoopService: NSObject {
     private struct Discovery {
         let peripheral: CBPeripheral
         let profile: AmiiboDeviceProfile
+    }
+
+    private enum Timing {
+        static let scanTimeout: Duration = .seconds(15)
+        static let connectionTimeout: Duration = .seconds(15)
+        static let replyTimeout: Duration = .seconds(8)
+        static let reconnectScanDelay: Duration = .seconds(1)
+        static let reconnectHandshakeDelay: Duration = .milliseconds(350)
     }
 
     private static let serviceID = CBUUID(string: AmiiboDeviceProfile.service)
@@ -111,7 +81,7 @@ final class AmiLoopService: NSObject {
         peripheral.delegate = self
         state = .connecting
         setupTimer = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(15))
+            try? await Task.sleep(for: Timing.connectionTimeout)
             if !Task.isCancelled { self?.end(Failure.connectionTimedOut) }
         }
         manager.connect(peripheral)
@@ -123,71 +93,6 @@ final class AmiLoopService: NSObject {
         } else if state == .connecting || state == .ready {
             end()
         }
-    }
-
-    // MARK: - Device commands
-
-    func setMode(_ mode: AmiLoopMode) async throws {
-        try await operate { profile in
-            guard let deviceID = device?.identifier else { throw Failure.disconnected }
-            let response = try await send(profile.modeCommand(mode))
-            if profile == .amiLoop, response != AmiLoopProtocol.modeAcknowledgement {
-                throw Failure.modeRejected
-            }
-            history[deviceID, profile] = mode
-            if state == .ready, device?.identifier == deviceID { self.mode = mode }
-        }
-    }
-
-    func upload(_ data: Data, name: String) async throws {
-        try await transfer(data, tag: name)
-    }
-
-    func clearTag() async throws {
-        try await transfer(AmiiboTagPayload.blankTag(), tag: String(localized: "빈 태그"))
-    }
-
-    func reset() async throws {
-        try await operate { profile in
-            guard let deviceID = device?.identifier else { throw Failure.disconnected }
-            if profile == .amiLoop {
-                try await writeTag(AmiiboTagPayload.blankTag(), name: String(localized: "빈 태그"),
-                                   profile: profile, deviceID: deviceID)
-            }
-            _ = try await send(profile.reset, expectsReply: profile.resetExpectsReply)
-            history[deviceID, profile] = nil
-            history.setLastWrittenName(nil, for: deviceID, profile: profile)
-            if device?.identifier == deviceID {
-                mode = nil
-                lastWrittenName = nil
-            }
-        }
-    }
-
-    private func transfer(_ data: Data, tag: String) async throws {
-        try await operate { profile in
-            guard let deviceID = device?.identifier else { throw Failure.disconnected }
-            try await writeTag(data, name: tag, profile: profile, deviceID: deviceID)
-        }
-    }
-
-    private func writeTag(_ data: Data, name: String, profile: AmiiboDeviceProfile, deviceID: UUID) async throws {
-        let packets = profile.packets(for: data)
-        progress = 0
-        for (index, packet) in packets.enumerated() {
-            _ = try await send(packet)
-            progress = Double(index + 1) / Double(packets.count)
-        }
-        history.setLastWrittenName(name, for: deviceID, profile: profile)
-        if state == .ready, device?.identifier == deviceID { lastWrittenName = name }
-    }
-
-    private func operate(_ action: (AmiiboDeviceProfile) async throws -> Void) async throws {
-        guard state == .ready, let profile else { throw Failure.disconnected }
-        guard !busy else { throw Failure.busy }
-        busy = true
-        defer { busy = false; progress = nil }
-        try await action(profile)
     }
 
     // MARK: - Request and response
@@ -202,7 +107,7 @@ final class AmiLoopService: NSObject {
         return try await withCheckedThrowingContinuation { continuation in
             pending = Request(continuation: continuation, expectsReply: expectsReply)
             replyTimer = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(8))
+                try? await Task.sleep(for: Timing.replyTimeout)
                 if !Task.isCancelled { self?.end(timeoutError) }
             }
             device.writeValue(frame, for: writer, type: .withResponse)
@@ -266,7 +171,7 @@ final class AmiLoopService: NSObject {
             }
             guard !Task.isCancelled, self?.state == .scanning, central.state == .poweredOn else { return }
             central.scanForPeripherals(withServices: nil)
-            try? await Task.sleep(for: .seconds(15))
+            try? await Task.sleep(for: Timing.scanTimeout)
             guard !Task.isCancelled, let self, state == .scanning, devices.isEmpty else { return }
             finishConnection(Failure.scanTimedOut)
         }
@@ -278,6 +183,69 @@ final class AmiLoopService: NSObject {
         if manager?.isScanning == true { manager?.stopScan() }
     }
 }
+
+// MARK: - Device commands
+
+extension AmiLoopService {
+    func setMode(_ mode: AmiLoopMode) async throws {
+        try await operate { profile, deviceID in
+            let response = try await send(profile.modeCommand(mode))
+            if profile == .amiLoop, response != AmiLoopProtocol.modeAcknowledgement {
+                throw Failure.modeRejected
+            }
+            history[deviceID, profile] = mode
+            if state == .ready, device?.identifier == deviceID { self.mode = mode }
+        }
+    }
+
+    func upload(_ data: Data, name: String) async throws {
+        try await operate { profile, deviceID in
+            try await writeTag(data, name: name, profile: profile, deviceID: deviceID)
+        }
+    }
+
+    func reset() async throws {
+        try await operate { profile, deviceID in
+            if profile == .amiLoop {
+                try await writeTag(AmiiboTagPayload.blankTag(), name: String(localized: "빈 태그"),
+                                   profile: profile, deviceID: deviceID)
+            }
+            _ = try await send(profile.reset, expectsReply: profile.resetExpectsReply)
+            history[deviceID, profile] = nil
+            history.setLastWrittenName(nil, for: deviceID, profile: profile)
+            if device?.identifier == deviceID {
+                mode = nil
+                lastWrittenName = nil
+            }
+        }
+    }
+
+    private func writeTag(_ data: Data, name: String, profile: AmiiboDeviceProfile, deviceID: UUID) async throws {
+        let packets = profile.packets(for: data)
+        progress = 0
+        for (index, packet) in packets.enumerated() {
+            _ = try await send(packet)
+            progress = Double(index + 1) / Double(packets.count)
+        }
+        history.setLastWrittenName(name, for: deviceID, profile: profile)
+        if state == .ready, device?.identifier == deviceID { lastWrittenName = name }
+    }
+
+    private func operate(_ action: (AmiiboDeviceProfile, UUID) async throws -> Void) async throws {
+        guard state == .ready, let profile, let deviceID = device?.identifier else {
+            throw Failure.disconnected
+        }
+        guard !busy else { throw Failure.busy }
+        busy = true
+        defer {
+            busy = false
+            progress = nil
+        }
+        try await action(profile, deviceID)
+    }
+}
+
+// MARK: - Central manager events
 
 extension AmiLoopService: @preconcurrency CBCentralManagerDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
@@ -319,11 +287,13 @@ extension AmiLoopService: @preconcurrency CBCentralManagerDelegate {
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
         guard device === peripheral else { return }
         if state == .ready, profile == .amiLoop {
-            recentlyDisconnected = (peripheral.identifier, ContinuousClock.now.advanced(by: .seconds(1)))
+            recentlyDisconnected = (peripheral.identifier, ContinuousClock.now.advanced(by: Timing.reconnectScanDelay))
         }
         finishConnection(state == .disconnecting ? nil : (error ?? Failure.disconnected))
     }
 }
+
+// MARK: - Peripheral events
 
 extension AmiLoopService: @preconcurrency CBPeripheralDelegate {
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
@@ -366,7 +336,7 @@ extension AmiLoopService: @preconcurrency CBPeripheralDelegate {
         let isReconnecting = recentlyDisconnected?.id == peripheral.identifier
         Task {
             do {
-                if isReconnecting { try await Task.sleep(for: .milliseconds(350)) }
+                if isReconnecting { try await Task.sleep(for: Timing.reconnectHandshakeDelay) }
                 guard receiver === characteristic, state == .connecting else { return }
                 let reply = try await send(AmiLoopProtocol.handshake, timeoutError: .firmwareTimedOut)
                 guard receiver === characteristic, state == .connecting else { return }
@@ -392,14 +362,20 @@ extension AmiLoopService: @preconcurrency CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
         guard device === peripheral, writer === characteristic, pending != nil else { return }
-        if let error { end(error); return }
+        if let error {
+            end(error)
+            return
+        }
         pending?.written = true
         completeIfReady()
     }
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard device === peripheral, receiver === characteristic, pending?.expectsReply == true else { return }
-        if let error { end(error); return }
+        if let error {
+            end(error)
+            return
+        }
         if pending?.reply == nil { pending?.reply = characteristic.value }
         completeIfReady()
     }

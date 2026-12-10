@@ -26,10 +26,8 @@ final class AmiiboCatalogStore {
     private let container: ModelContainer
     private let context: ModelContext
 
-    static func bundledPackage() throws -> CatalogPackage {
-        guard let url = Bundle(for: CatalogGameRecord.self).url(forResource: "catalog", withExtension: "zip") else {
-            throw Failure.invalid
-        }
+    static func bundledPackage(in bundle: Bundle = .main) throws -> CatalogPackage? {
+        guard let url = bundle.url(forResource: "catalog", withExtension: "zip") else { return nil }
         return try CatalogPackage.readFile(url)
     }
 

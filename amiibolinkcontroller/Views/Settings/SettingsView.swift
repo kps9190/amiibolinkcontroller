@@ -1,10 +1,3 @@
-//
-//  SettingsView.swift
-//  amiibolinkcontroller
-//
-//  Created by ming on 12/1/26.
-//
-
 import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
@@ -121,6 +114,20 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var featureSections: some View {
+        startupSection
+        deviceActionsSection
+
+        if connected, let progress = amiLoop.progress {
+            ProgressView("태그 전송 중", value: progress)
+        }
+
+        Section {
+            Button("사용 방법") { sheet = .guide }
+            NavigationLink("법적 정보") { LegalInformationView() }
+        }
+    }
+
+    private var startupSection: some View {
         Section {
             Picker("시작 화면", selection: $startupScreen) {
                 Text("목록").tag(StartupScreen.games)
@@ -129,7 +136,9 @@ struct SettingsView: View {
             .pickerStyle(.menu)
             .accessibilityIdentifier("startupScreenPicker")
         }
+    }
 
+    private var deviceActionsSection: some View {
         Section {
             // Keep the button hidden until firmware updates are available.
             /*
@@ -144,22 +153,16 @@ struct SettingsView: View {
             }
             if connected { modeMenu }
             Button("데이터 내보내기", action: exportLibrary)
-            Button("기기 초기화", role: .destructive) {
-                if connected { alert = .reset }
-                else {
-                    alert = .notice(title: "기기 초기화", message: String(localized: "기기를 먼저 연결해 주세요."))
-                }
-            }
-            .disabled(amiLoop.busy)
+            Button("기기 초기화", role: .destructive, action: requestReset)
+                .disabled(amiLoop.busy)
         }
+    }
 
-        if connected, let progress = amiLoop.progress {
-            ProgressView("태그 전송 중", value: progress)
-        }
-
-        Section {
-            Button("사용 방법") { sheet = .guide }
-            NavigationLink("법적 정보") { LegalInformationView() }
+    private func requestReset() {
+        if connected {
+            alert = .reset
+        } else {
+            alert = .notice(title: "기기 초기화", message: String(localized: "기기를 먼저 연결해 주세요."))
         }
     }
 

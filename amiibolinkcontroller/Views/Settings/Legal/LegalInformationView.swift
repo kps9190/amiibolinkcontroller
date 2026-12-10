@@ -3,6 +3,10 @@ import SwiftUI
 struct LegalInformationView: View {
     var body: some View {
         List {
+            NavigationLink("개인정보 처리방침") {
+                PrivacyPolicyView()
+            }
+
             Section("오픈소스 라이선스") {
                 ForEach(OpenSourceCredit.allCases) { credit in
                     NavigationLink {

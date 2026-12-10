@@ -29,14 +29,54 @@ private final class CatalogDownloadStub: URLProtocol, @unchecked Sendable {
     override func stopLoading() {}
 }
 
+private final class CatalogTestBundleMarker: NSObject {}
+
 struct CatalogTests {
+    @MainActor
+    @Test func startsWithoutBundledCatalogAndAcceptsAnUpdate() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let bundle = Bundle(for: CatalogTestBundleMarker.self)
+        let library = AmiiboLibrary(url: directory.appending(path: "library.json"), catalogBundle: bundle)
+
+        #expect(library.errorMessage == nil)
+        #expect(library.catalogVersion == nil)
+        #expect(library.games.isEmpty)
+        #expect(library.tags.isEmpty)
+
+        library.addGame(title: "My folder", subtitle: "")
+        let localFolder = try #require(library.games.first)
+        let manifest = """
+        {
+          "schemaVersion": 1,
+          "catalogVersion": 1,
+          "games": [{"id": "test-folder", "title": {"en": "Test folder"}}],
+          "items": [{"id": "0000000000000001", "title": {"en": "Test data"}}],
+          "entries": [{"id": "test-entry", "gameId": "test-folder", "itemId": "0000000000000001"}]
+        }
+        """
+        let archive = try Archive(accessMode: .create)
+        try addFile(Data(manifest.utf8), path: "catalog.json", to: archive)
+        var binary = Data(repeating: 0, count: 540)
+        binary[0x5b] = 1
+        try addFile(binary, path: "bins/0000000000000001.bin", to: archive)
+        let zip = try #require(archive.data)
+        try library.importCatalog(CatalogPackage(data: zip))
+
+        #expect(library.catalogVersion == 1)
+        let importedTag = try #require(library.tags.first)
+        #expect(library.file(for: importedTag) == binary)
+        #expect(library.games.contains { $0.id == localFolder.id })
+        #expect(library.errorMessage == nil)
+    }
+
     @MainActor
     @Test func catalogUpdatePersistsAndRejectsInvalidAndOlderVersions() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appending(path: "catalog.store")
-        let package = try AmiiboCatalogStore.bundledPackage()
+        let package = try #require(try AmiiboCatalogStore.bundledPackage())
         let seedData = package.manifest
         let seedVersion = try JSONDecoder().decode(CatalogManifest.self, from: seedData).catalogVersion
         do {
@@ -102,7 +142,7 @@ struct CatalogTests {
         #expect(library.editTag(original, title: "My Link", subtitle: "My note", data: editedBinary,
                                 destinationID: destination.id))
 
-        let seed = try AmiiboCatalogStore.bundledPackage()
+        let seed = try #require(try AmiiboCatalogStore.bundledPackage())
         var manifest = try #require(JSONSerialization.jsonObject(with: seed.manifest) as? [String: Any])
         let updateVersion = try #require(library.catalogVersion) + 1
         manifest["catalogVersion"] = updateVersion

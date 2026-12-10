@@ -14,23 +14,36 @@ final class AmiiboLibrary {
     var errorMessage: String?
 
     init(url: URL? = nil, persistentCatalog: Bool = false,
-         language: String = Bundle.main.preferredLocalizations.first ?? "en") {
+         language: String = Bundle.main.preferredLocalizations.first ?? "en",
+         catalogBundle: Bundle = .main) {
         self.url = url ?? URL.applicationSupportDirectory
             .appending(path: Bundle.main.bundleIdentifier ?? "AmiLoop", directoryHint: .isDirectory)
             .appending(path: "amiibo-library.json")
         korean = language.lowercased().hasPrefix("ko")
+
+        prepareCatalog(persistent: persistentCatalog, bundle: catalogBundle)
+        loadLocalContents()
+    }
+
+    private func prepareCatalog(persistent: Bool, bundle: Bundle) {
         do {
-            let store = try AmiiboCatalogStore(inMemory: !persistentCatalog)
+            let store = try AmiiboCatalogStore(inMemory: !persistent)
             catalogStore = store
-            do {
-                try store.install(AmiiboCatalogStore.bundledPackage())
-            } catch AmiiboCatalogStore.Failure.alreadyCurrent {
+            if let package = try AmiiboCatalogStore.bundledPackage(in: bundle) {
+                do {
+                    try store.install(package)
+                } catch AmiiboCatalogStore.Failure.alreadyCurrent {
+                    // An installed update can be newer than the bundled catalog.
+                }
             }
             try loadCatalog(from: store)
         } catch {
             if let catalogStore { try? loadCatalog(from: catalogStore) }
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func loadLocalContents() {
         do {
             contents = try JSONDecoder().decode(LibraryContents.self, from: Data(contentsOf: self.url))
             contents.favourites.subtract(catalog.games.map(\.id))
@@ -107,8 +120,9 @@ final class AmiiboLibrary {
     }
 
     func deleteGame(_ game: AmiiboGame) {
-        let removed = tags.filter { $0.gameID == game.id }
-        let remaining = tags.filter { $0.gameID != game.id }
+        let currentTags = tags
+        let removed = currentTags.filter { $0.gameID == game.id }
+        let remaining = currentTags.filter { $0.gameID != game.id }
         update { next in
             if catalog.games.contains(where: { $0.id == game.id })
                 || next.editedTags?.values.contains(where: { $0.game.id == game.id }) == true {

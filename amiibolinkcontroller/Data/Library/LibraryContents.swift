@@ -16,14 +16,20 @@ struct LibraryContents: Codable {
     var editedTags: [String: EditedTag]?
 
     mutating func removeTags(_ removed: [AmiiboTag], keeping remaining: [AmiiboTag]) {
+        guard !removed.isEmpty else { return }
         let ids = Set(removed.map(\.id))
         tags.removeAll { ids.contains($0.id) }
+
+        var firstRemainingIDByDataID: [String: String] = [:]
+        for tag in remaining where firstRemainingIDByDataID[tag.dataID] == nil {
+            firstRemainingIDByDataID[tag.dataID] = tag.id
+        }
 
         for tag in removed {
             editedTags?.removeValue(forKey: tag.id)
             let wasFavourite = favourites.remove(tag.id) != nil
-            if let alternate = remaining.first(where: { $0.dataID == tag.dataID }) {
-                if wasFavourite { favourites.insert(alternate.id) }
+            if let alternateID = firstRemainingIDByDataID[tag.dataID] {
+                if wasFavourite { favourites.insert(alternateID) }
             } else {
                 files.removeValue(forKey: tag.dataID)
             }
