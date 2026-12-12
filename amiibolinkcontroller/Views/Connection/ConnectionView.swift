@@ -29,11 +29,11 @@ struct ConnectionView: View {
                     .padding(16)
                 } else {
                     VStack(spacing: 22) {
-                        Spacer(minLength: 24)
                         deviceArtwork(size: min(293, max(0, size.width - 40)))
                         controls(spacing: 22, rowPadding: 12)
                     }
-                    .frame(maxWidth: .infinity, minHeight: max(0, size.height - 40))
+                    // 남는 높이는 위아래에 균등하게 둬 기기 이미지와 버튼을 한 묶음으로 가운데에 놓는다.
+                    .frame(maxWidth: .infinity, minHeight: max(0, size.height - 40), alignment: .center)
                     .padding(20)
                 }
             }
@@ -48,6 +48,7 @@ struct ConnectionView: View {
             }
         }
     }
+
     private func deviceArtwork(size: CGFloat) -> some View {
         Color.clear
             .frame(width: size, height: size)
@@ -95,7 +96,6 @@ struct ConnectionView: View {
             }
         }
     }
-
 }
 
 struct ConnectionDeviceFrame: PreferenceKey {
