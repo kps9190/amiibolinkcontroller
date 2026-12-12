@@ -106,6 +106,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         let legal = app.buttons["법적 정보"]
         if !legal.isHittable { app.collectionViews.firstMatch.swipeUp() }
         XCTAssertTrue(legal.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["GitHub"].firstMatch.exists)
         legal.tap()
         let policy = app.buttons["개인정보 처리방침"]
         XCTAssertTrue(policy.waitForExistence(timeout: 5))

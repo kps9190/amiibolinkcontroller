@@ -3,6 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
+    private static let repositoryURL = URL(string: "https://github.com/kps9190/amiibolinkcontroller")
+
     @Environment(AmiLoopService.self) private var amiLoop
     @Environment(AmiiboLibrary.self) private var library
     @AppStorage(StartupScreen.preferenceKey) private var startupScreen = StartupScreen.defaultValue
@@ -142,6 +144,15 @@ struct SettingsView: View {
         Section {
             Button("사용 방법") { sheet = .guide }
             NavigationLink("법적 정보") { LegalInformationView() }
+            if let repositoryURL = Self.repositoryURL {
+                Link(destination: repositoryURL) {
+                    Label {
+                        Text(verbatim: "GitHub")
+                    } icon: {
+                        Image(systemName: "arrow.up.right.square")
+                    }
+                }
+            }
         }
     }
 

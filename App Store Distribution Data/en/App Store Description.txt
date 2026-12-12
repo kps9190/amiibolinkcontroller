@@ -1,0 +1,19 @@
+App Name
+TagCabin
+
+Subtitle
+Tag Library & Device Transfer
+
+Promotional Text
+Organise tags into folders and find favourites fast. TagCabin supports iPhone Duo.
+
+Description
+TagCabin helps you organise tag data and write it to a compatible Bluetooth device. Import your own BIN files, add names and notes, and keep the tags you use most in Favourites.
+
+• Folders and favourites — Organise tags by folder and browse favourites in a single list or grouped by folder.
+• Photos and notes — Add photos to folders and tags. Edit names and descriptions whenever you need to.
+• Write to a device — Connect a compatible Bluetooth device, then tap Write next to the tag you want to send.
+• ZIP updates and export — Enter a server address or choose a ZIP file from Files to update your data. Export items you added or edited as a ZIP containing JSON, BIN files and any photos you added.
+• Supports iPhone Duo
+
+Writing requires a compatible device. You can organise your library without connecting one.
