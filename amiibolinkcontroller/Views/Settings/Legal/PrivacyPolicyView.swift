@@ -2,13 +2,6 @@ import Foundation
 import SwiftUI
 
 struct PrivacyPolicyView: View {
-    private var publishedURL: URL? {
-        guard let address = Bundle.main.object(forInfoDictionaryKey: "PrivacyPolicyURL") as? String,
-              let url = URL(string: address), url.scheme == "https",
-              let host = url.host(), !host.isEmpty else { return nil }
-        return url
-    }
-
     var body: some View {
         List {
             Section("수집하는 정보") {
@@ -21,13 +14,23 @@ struct PrivacyPolicyView: View {
                 Text("서버에서 받기를 선택하면 앱은 사용자가 지정한 HTTPS 서버에서 업데이트 파일을 요청합니다. 해당 서버는 접속 IP 주소 등 일반적인 요청 정보를 받을 수 있으며, 이 정보의 처리는 해당 서버 운영자의 정책을 따릅니다.")
             }
             Section("데이터 삭제 및 문의") {
-                Text("앱 안에서 직접 추가한 항목을 삭제하거나 앱을 삭제하여 앱의 로컬 데이터를 제거할 수 있습니다. 파일 앱으로 내보낸 복사본은 파일 앱에서 삭제할 수 있습니다. Bluetooth 권한은 iOS 설정에서 변경할 수 있습니다. 문의는 App Store의 앱 지원 링크를 이용해 주세요.")
+                Text("앱 안에서 직접 추가한 항목을 삭제하거나 앱을 삭제하여 앱의 로컬 데이터를 제거할 수 있습니다. 파일 앱으로 내보낸 복사본은 파일 앱에서 삭제할 수 있습니다. Bluetooth 권한은 iOS 설정에서 변경할 수 있습니다.")
+                if let supportURL = webURL(for: "SupportURL") {
+                    Link("앱 지원", destination: supportURL)
+                }
             }
-            if let publishedURL {
+            if let publishedURL = webURL(for: "PrivacyPolicyURL") {
                 Link("웹에서 개인정보 처리방침 보기", destination: publishedURL)
             }
         }
         .navigationTitle("개인정보 처리방침")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func webURL(for key: String) -> URL? {
+        guard let address = Bundle.main.object(forInfoDictionaryKey: key) as? String,
+              let url = URL(string: address), url.scheme == "https",
+              let host = url.host(), !host.isEmpty else { return nil }
+        return url
     }
 }

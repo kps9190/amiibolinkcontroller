@@ -33,6 +33,22 @@
         }
       }
     },
+    "앱 지원" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Support"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 지원"
+          }
+        }
+      }
+    },
     "수집하는 정보" : {
       "localizations" : {
         "en" : {
@@ -145,18 +161,18 @@
         }
       }
     },
-    "앱 안에서 직접 추가한 항목을 삭제하거나 앱을 삭제하여 앱의 로컬 데이터를 제거할 수 있습니다. 파일 앱으로 내보낸 복사본은 파일 앱에서 삭제할 수 있습니다. Bluetooth 권한은 iOS 설정에서 변경할 수 있습니다. 문의는 App Store의 앱 지원 링크를 이용해 주세요." : {
+    "앱 안에서 직접 추가한 항목을 삭제하거나 앱을 삭제하여 앱의 로컬 데이터를 제거할 수 있습니다. 파일 앱으로 내보낸 복사본은 파일 앱에서 삭제할 수 있습니다. Bluetooth 권한은 iOS 설정에서 변경할 수 있습니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can remove local app data by deleting items you added in the app or by deleting the app. You can delete copies you exported to Files from the Files app. You can change Bluetooth access in iOS Settings. For questions, use the App Support link on the App Store."
+            "value" : "You can remove local app data by deleting items you added in the app or by deleting the app. You can delete copies you exported to Files from the Files app. You can change Bluetooth access in iOS Settings."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앱 안에서 직접 추가한 항목을 삭제하거나 앱을 삭제하여 앱의 로컬 데이터를 제거할 수 있습니다. 파일 앱으로 내보낸 복사본은 파일 앱에서 삭제할 수 있습니다. Bluetooth 권한은 iOS 설정에서 변경할 수 있습니다. 문의는 App Store의 앱 지원 링크를 이용해 주세요."
+            "value" : "앱 안에서 직접 추가한 항목을 삭제하거나 앱을 삭제하여 앱의 로컬 데이터를 제거할 수 있습니다. 파일 앱으로 내보낸 복사본은 파일 앱에서 삭제할 수 있습니다. Bluetooth 권한은 iOS 설정에서 변경할 수 있습니다."
           }
         }
       }
