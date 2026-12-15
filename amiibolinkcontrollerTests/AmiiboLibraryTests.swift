@@ -9,7 +9,7 @@ struct AmiiboLibraryTests {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appending(path: "library.json")
-        let library = AmiiboLibrary(url: url)
+        let library = try CatalogFixture.library(url: url)
         let game = try #require(library.games.first)
         let tagCount = library.tags.count
 
@@ -24,7 +24,7 @@ struct AmiiboLibraryTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appending(path: "library.json")
-        let library = AmiiboLibrary(url: url)
+        let library = try CatalogFixture.library(url: url)
         #expect(try library.makeExport() == nil)
 
         let game = try #require(library.games.first(where: { $0.id == "zelda-botw" }))
@@ -37,7 +37,7 @@ struct AmiiboLibraryTests {
         #expect(library.attach(imported.data, to: sharedTag))
         #expect(library.addTag(to: game, title: "테스트 데이터", subtitle: "설명", data: imported.data))
 
-        let snapshot = try #require(try AmiiboLibrary(url: url).makeExport())
+        let snapshot = try #require(try CatalogFixture.library(url: url).makeExport())
         let zip = try LibraryExportDocument(snapshot: snapshot).makeZIP()
         let archive = try Archive(data: zip, accessMode: .read)
         func read(_ path: String) throws -> Data {
@@ -103,7 +103,7 @@ struct AmiiboLibraryTests {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appending(path: "library.json")
-        let library = AmiiboLibrary(url: url)
+        let library = try CatalogFixture.library(url: url)
         if !seedGame { library.addGame(title: "Custom game", subtitle: "") }
         let game = try #require(library.games.first { seedGame ? $0.id == "zelda-botw" : $0.title == "Custom game" })
         #expect(library.addTag(to: game, title: "Imported tag", subtitle: "", data: Data([0x04])))
@@ -112,7 +112,7 @@ struct AmiiboLibraryTests {
 
         library.deleteGame(game)
 
-        let reopened = AmiiboLibrary(url: url)
+        let reopened = try CatalogFixture.library(url: url)
         #expect(!reopened.games.contains { $0.id == game.id })
         #expect(!reopened.tags.contains { $0.gameID == game.id })
         #expect(!reopened.isFavourite(tag))
@@ -125,7 +125,7 @@ struct AmiiboLibraryTests {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appending(path: "library.json")
-        let library = AmiiboLibrary(url: url)
+        let library = try CatalogFixture.library(url: url)
         let tag = try #require(library.tags.first { $0.id == "mipha" })
         let bytes = Data([0x04, 0x20])
 
@@ -138,7 +138,7 @@ struct AmiiboLibraryTests {
         library.toggleFavourite(tag)
         library.deleteTag(tag)
 
-        let reopened = AmiiboLibrary(url: url)
+        let reopened = try CatalogFixture.library(url: url)
         #expect(reopened.favouriteTags.map(\.dataID) == [tag.dataID])
         #expect(reopened.file(for: tag) == bytes)
         #expect(!reopened.tags.contains { $0.id == tag.id })
@@ -150,7 +150,7 @@ struct AmiiboLibraryTests {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appending(path: "library.json")
-        let library = AmiiboLibrary(url: url)
+        let library = try CatalogFixture.library(url: url)
         let original = try #require(library.tags.first { $0.id == "ocarina-link" })
         let tears = try #require(library.tags.first { $0.id == "totk-ocarina-link" })
         let game = try #require(library.game(for: tears))
@@ -163,7 +163,7 @@ struct AmiiboLibraryTests {
         #expect(library.file(for: tears) == bytes)
 
         library.deleteGame(game)
-        let reopened = AmiiboLibrary(url: url)
+        let reopened = try CatalogFixture.library(url: url)
         #expect(reopened.favouriteTags.map(\.id) == [original.id])
         #expect(reopened.file(for: original) == bytes)
     }
@@ -174,7 +174,7 @@ struct AmiiboLibraryTests {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appending(path: "library.json")
-        let library = AmiiboLibrary(url: url)
+        let library = try CatalogFixture.library(url: url)
         let source = try #require(library.games.first { $0.id == "zelda-botw" })
         library.addGame(title: "Destination", subtitle: "")
         let destination = try #require(library.games.first { $0.title == "Destination" })
@@ -189,7 +189,7 @@ struct AmiiboLibraryTests {
         #expect(library.tags.first { $0.id == tag.id }?.gameID == source.id)
         #expect(library.editTag(tag, title: tag.title, subtitle: tag.subtitle, data: nil, destinationID: destination.id))
 
-        let reopened = AmiiboLibrary(url: url)
+        let reopened = try CatalogFixture.library(url: url)
         let moved = try #require(reopened.favouriteTags.first { $0.id == tag.id })
         #expect(moved.gameID == destination.id)
         #expect(reopened.file(for: moved) == originalFile)
@@ -199,7 +199,8 @@ struct AmiiboLibraryTests {
         }
 
         reopened.deleteGame(destination)
-        #expect(!AmiiboLibrary(url: url).tags.contains { $0.id == tag.id })
+        let afterDeletion = try CatalogFixture.library(url: url)
+        #expect(!afterDeletion.tags.contains { $0.id == tag.id })
     }
 
     @MainActor
@@ -215,7 +216,7 @@ struct AmiiboLibraryTests {
         let legacy = Data(#"{"games":[],"tags":[],"favourites":["zelda-botw","mipha"],"files":{}}"#.utf8)
         try legacy.write(to: url)
 
-        let library = AmiiboLibrary(url: url)
+        let library = try CatalogFixture.library(url: url)
         #expect(library.favouriteTags.map(\.id) == ["mipha"])
         #expect(library.games.contains { $0.id == "zelda-botw" })
         let tag = try #require(library.favouriteTags.first)

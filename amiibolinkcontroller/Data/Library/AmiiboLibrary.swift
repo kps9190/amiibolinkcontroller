@@ -14,33 +14,25 @@ final class AmiiboLibrary {
     var errorMessage: String?
 
     init(url: URL? = nil, persistentCatalog: Bool = false,
-         language: String = Bundle.main.preferredLocalizations.first ?? "en",
-         catalogBundle: Bundle = .main) {
+         language: String = Bundle.main.preferredLocalizations.first ?? "en") {
         self.url = url ?? URL.applicationSupportDirectory
             .appending(path: Bundle.main.bundleIdentifier ?? "AmiLoop", directoryHint: .isDirectory)
             .appending(path: "amiibo-library.json")
         korean = language.lowercased().hasPrefix("ko")
 
-        prepareCatalog(persistent: persistentCatalog, bundle: catalogBundle)
+        prepareCatalog(persistent: persistentCatalog)
         loadLocalContents()
     }
 
     // MARK: - 카탈로그 및 로컬 저장소
 
-    private func prepareCatalog(persistent: Bool, bundle: Bundle) {
+    // 처음에는 빈 저장소를 사용하고 사용자가 가져온 카탈로그만 다시 읽는다.
+    private func prepareCatalog(persistent: Bool) {
         do {
             let store = try AmiiboCatalogStore(inMemory: !persistent)
             catalogStore = store
-            if let package = try AmiiboCatalogStore.bundledPackage(in: bundle) {
-                do {
-                    try store.install(package)
-                } catch AmiiboCatalogStore.Failure.alreadyCurrent {
-                    // 이미 설치된 업데이트가 앱에 포함된 카탈로그보다 최신일 수 있다.
-                }
-            }
             try loadCatalog(from: store)
         } catch {
-            if let catalogStore { try? loadCatalog(from: catalogStore) }
             errorMessage = error.localizedDescription
         }
     }
@@ -63,6 +55,7 @@ final class AmiiboLibrary {
         guard let catalogStore else { throw AmiiboCatalogStore.Failure.invalid }
         try catalogStore.install(package)
         try loadCatalog(from: catalogStore)
+        contents.favourites.subtract(catalog.games.map(\.id))
     }
 
     private func loadCatalog(from store: AmiiboCatalogStore) throws {

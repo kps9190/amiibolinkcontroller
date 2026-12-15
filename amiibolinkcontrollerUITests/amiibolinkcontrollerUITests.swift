@@ -15,6 +15,29 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
+    private func appWithTestLibrary() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        let binary = Data(repeating: 0, count: 540).base64EncodedString()
+        app.launchEnvironment["UITEST_LIBRARY_JSON"] = """
+        {
+          "games": [
+            {"id":"a","title":"젤다의 전설 브레스 오브 더 와일드","subtitle":""},
+            {"id":"b","title":"젤다의 전설 티어스 오브 더 킹덤","subtitle":""},
+            {"id":"c","title":"미토피아","alternateTitle":"Miitopia","subtitle":""}
+          ],
+          "tags": [
+            {"id":"one","gameID":"a","title":"링크 - 시간의 오카리나","subtitle":""},
+            {"id":"two","gameID":"a","title":"링크 - 스카이워드 소드","subtitle":""}
+          ],
+          "favourites": [],
+          "files": {"one":"\(binary)","two":"\(binary)"}
+        }
+        """
+        return app
+    }
+
+    @MainActor
     func testConnectionFailureCanRetryOrCancel() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
@@ -188,9 +211,8 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
-    func testSwipeLeftOffersEditingAndBundledBinReplacement() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+    func testSwipeLeftOffersEditingAndBinReplacement() {
+        let app = appWithTestLibrary()
         app.launch()
         let enterApp = app.buttons["연결하지 않고 앱으로"]
         XCTAssertTrue(enterApp.waitForExistence(timeout: 8))
@@ -261,8 +283,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
 
     @MainActor
     func testAddingDataRequiresBinFileEvenWithName() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        let app = appWithTestLibrary()
         app.launch()
 
         let enterApp = app.buttons["연결하지 않고 앱으로"]
@@ -290,8 +311,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     @MainActor
     func testSelectingGameOpensAmiiboDetails() {
         XCUIDevice.shared.orientation = .portrait
-        let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        let app = appWithTestLibrary()
         app.launch()
         let enterApp = app.buttons["연결하지 않고 앱으로"]
         if enterApp.waitForExistence(timeout: 5) { enterApp.tap() }
@@ -434,8 +454,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
 
     @MainActor
     func testNativeTabsOpenOneScopedSearchField() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        let app = appWithTestLibrary()
         app.launch()
         let enterApp = app.buttons["연결하지 않고 앱으로"]
         XCTAssertTrue(enterApp.waitForExistence(timeout: 8))

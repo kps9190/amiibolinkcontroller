@@ -15,8 +15,7 @@ private final class CatalogDownloadStub: URLProtocol, @unchecked Sendable {
             return
         }
         do {
-            let file = try #require(Bundle.main.url(forResource: "catalog", withExtension: "zip"))
-            let data = try Data(contentsOf: file)
+            let data = try CatalogFixture.zip.get()
             let status = url.path == "/updates/catalog.zip" ? 200 : 404
             let response = try #require(HTTPURLResponse(url: url, statusCode: status, httpVersion: "HTTP/1.1",
                                                        headerFields: ["Content-Length": String(data.count)]))
@@ -31,7 +30,36 @@ private final class CatalogDownloadStub: URLProtocol, @unchecked Sendable {
     override func stopLoading() {}
 }
 
-private final class CatalogTestBundleMarker: NSObject {}
+// 테스트 번들의 메타데이터로만 ZIP을 만든다. 각 BIN에는 검사에 필요한 ID만 채운다.
+final class CatalogFixture: NSObject {
+    static let zip = Result<Data, Error> {
+        let url = try #require(Bundle(for: CatalogFixture.self).url(forResource: "catalog", withExtension: "json"))
+        let data = try Data(contentsOf: url)
+        let manifest = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let items = try #require(manifest["items"] as? [[String: Any]])
+        let archive = try Archive(accessMode: .create)
+        try addFile(data, path: "catalog.json", to: archive)
+        for item in items {
+            let itemID = try #require(item["id"] as? String)
+            var id = try #require(UInt64(itemID, radix: 16)).bigEndian
+            var bytes = Data(repeating: 0, count: 540)
+            withUnsafeBytes(of: &id) { bytes.replaceSubrange(0x54..<0x5c, with: $0) }
+            try addFile(bytes, path: "bins/\(itemID).bin", to: archive)
+        }
+        return try #require(archive.data)
+    }
+
+    static let package = zip.flatMap { data in
+        Result { try CatalogPackage(data: data) }
+    }
+
+    @MainActor
+    static func library(url: URL, language: String = "en") throws -> AmiiboLibrary {
+        let library = AmiiboLibrary(url: url, language: language)
+        try library.importCatalog(package.get())
+        return library
+    }
+}
 
 struct CatalogTests {
     @MainActor
@@ -60,13 +88,18 @@ struct CatalogTests {
     @Test func startsWithoutBundledCatalogAndAcceptsAnUpdate() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let bundle = Bundle(for: CatalogTestBundleMarker.self)
-        let library = AmiiboLibrary(url: directory.appending(path: "library.json"), catalogBundle: bundle)
+        for ext in ["zip", "bin"] {
+            let files = Bundle.main.urls(forResourcesWithExtension: ext, subdirectory: nil) ?? []
+            #expect(files.isEmpty)
+        }
+        #expect(Bundle.main.url(forResource: "catalog", withExtension: "json") == nil)
+        let library = AmiiboLibrary(url: directory.appending(path: "library.json"))
 
         #expect(library.errorMessage == nil)
         #expect(library.catalogVersion == nil)
         #expect(library.games.isEmpty)
         #expect(library.tags.isEmpty)
+        #expect(library.favouriteTags.isEmpty)
 
         library.addGame(title: "My folder", subtitle: "")
         let localFolder = try #require(library.games.first)
@@ -111,7 +144,7 @@ struct CatalogTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appending(path: "catalog.store")
-        let package = try #require(try AmiiboCatalogStore.bundledPackage())
+        let package = try CatalogFixture.package.get()
         let seedData = package.manifest
         let seed = try JSONDecoder().decode(CatalogManifest.self, from: seedData)
         let seedVersion = seed.catalogVersion
@@ -162,7 +195,7 @@ struct CatalogTests {
     @Test func newLeafListsCompatibleCardsWithExistingBins() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let library = AmiiboLibrary(url: directory.appending(path: "library.json"), language: "ko")
+        let library = try CatalogFixture.library(url: directory.appending(path: "library.json"), language: "ko")
         let newLeaf = library.tags.filter { $0.gameID == "animal-crossing-nl" }
         #expect(newLeaf.count == 472)
         #expect(newLeaf.allSatisfy { library.file(for: $0) != nil })
@@ -176,7 +209,7 @@ struct CatalogTests {
     @Test func applyingZipPreservesLocalEditsAndFavourites() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let library = AmiiboLibrary(url: directory.appending(path: "library.json"), language: "en")
+        let library = try CatalogFixture.library(url: directory.appending(path: "library.json"), language: "en")
         let original = try #require(library.tags.first { $0.id == "skyward-link" })
         let destination = try #require(library.games.first { $0.id == "miitopia" })
         #expect(library.file(for: original)?.count == 540)
@@ -185,7 +218,7 @@ struct CatalogTests {
         #expect(library.editTag(original, title: "My Link", subtitle: "My note", data: editedBinary,
                                 destinationID: destination.id))
 
-        let seed = try #require(try AmiiboCatalogStore.bundledPackage())
+        let seed = try CatalogFixture.package.get()
         var manifest = try #require(JSONSerialization.jsonObject(with: seed.manifest) as? [String: Any])
         let updateVersion = try #require(library.catalogVersion) + 1
         manifest["catalogVersion"] = updateVersion
@@ -242,12 +275,11 @@ struct CatalogTests {
             try await CatalogPackage.download(from: "https://example.com/missing.zip", session: session)
         }
     }
+}
 
-    private func addFile(_ data: Data, path: String, to archive: Archive) throws {
-        try archive.addEntry(with: path, type: .file, uncompressedSize: Int64(data.count)) { offset, length in
-            let start = Int(offset)
-            return data.subdata(in: start..<(start + length))
-        }
+private func addFile(_ data: Data, path: String, to archive: Archive) throws {
+    try archive.addEntry(with: path, type: .file, uncompressedSize: Int64(data.count)) { offset, length in
+        let start = Int(offset)
+        return data.subdata(in: start..<(start + length))
     }
-
 }
