@@ -22,7 +22,7 @@ nonisolated struct LibraryExportDocument: FileDocument {
     func makeZIP() throws -> Data {
         // 파일 앱에는 완성된 ZIP 한 개를 전달한다. data.json의 경로는 모두 ZIP의 루트 기준이다.
         let archive = try Archive(accessMode: .create)
-        try add(snapshot.manifest, at: "data.json", to: archive)
+        try add(snapshot.manifest, at: "catalog.json", to: archive)
         for (filename, data) in snapshot.binaries.sorted(by: { $0.key < $1.key }) {
             try add(data, at: "bins/\(filename)", to: archive)
         }
