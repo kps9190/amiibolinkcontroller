@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsDevicePanel: View {
     let service: AmiLoopService
     let hasCatalog: Bool
+    let centered: Bool
     let connect: () -> Void
 
     private var catalogStatus: String {
@@ -16,12 +17,12 @@ struct SettingsDevicePanel: View {
                     deviceImage
                     deviceDetails.fixedSize(horizontal: true, vertical: false)
                 }
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: centered ? .center : .leading, spacing: 12) {
                     deviceImage
                     deviceDetails
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
             .padding(.vertical, 12)
         } else {
             Button("기기 연결", action: connect)

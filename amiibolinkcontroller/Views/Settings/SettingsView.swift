@@ -69,9 +69,10 @@ struct SettingsView: View {
 
     private var settingsLayout: some View {
         GeometryReader { geometry in
-            if let division = geometry.activeFold ?? PaneDivision.columns(width: geometry.size.width, spacing: 28) {
+            let fold = geometry.activeFold
+            if let division = fold ?? PaneDivision.columns(width: geometry.size.width, spacing: 28) {
                 TwoPaneView(division: division) {
-                    deviceColumn
+                    deviceColumn(centered: fold == nil)
                 } second: {
                     List { featureSections }
                         .scrollContentBackground(.hidden)
@@ -80,7 +81,7 @@ struct SettingsView: View {
             } else {
                 List {
                     Section {
-                        devicePanel
+                        devicePanel()
                         if connected { disconnectButton }
                     }
                     featureSections
@@ -89,13 +90,14 @@ struct SettingsView: View {
         }
     }
 
-    private var deviceColumn: some View {
+    private func deviceColumn(centered: Bool) -> some View {
         VStack(spacing: 0) {
             if connected {
                 // 연결 정보가 큰 글자 크기에서 길어져도 해제 버튼은 패널 하단에 남긴다.
                 ScrollView {
-                    devicePanel.padding(20)
+                    devicePanel(centered: centered).padding(20)
                 }
+                .defaultScrollAnchor(centered ? .center : .top, for: .alignment)
                 .scrollBounceBehavior(.basedOnSize)
                 .clipped()
 
@@ -103,15 +105,20 @@ struct SettingsView: View {
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
             } else {
-                // 미연결 상태의 버튼은 고정해 스크롤 중 제목 영역을 침범하지 않게 한다.
-                devicePanel.padding(20)
-                Spacer(minLength: 0)
+                // 접힘 위치와 관계없이 연결 버튼은 기기 패널 중앙에 고정한다.
+                devicePanel()
+                    .padding(.horizontal, 20)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
         }
     }
 
-    private var devicePanel: some View {
-        SettingsDevicePanel(service: amiLoop, hasCatalog: library.catalogVersion != nil) {
+    private func devicePanel(centered: Bool = false) -> some View {
+        SettingsDevicePanel(
+            service: amiLoop,
+            hasCatalog: library.catalogVersion != nil,
+            centered: centered
+        ) {
             sheet = .connect
         }
     }
