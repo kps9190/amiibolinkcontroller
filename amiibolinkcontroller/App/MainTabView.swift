@@ -6,7 +6,7 @@ struct MainTabView: View {
     }
 
     private nonisolated enum SearchLayout: Equatable, Sendable {
-        case native, wide, stacked(PaneDivision)
+        case native, wide, innerPortrait, stacked(PaneDivision)
 
         var stackedFold: PaneDivision? {
             if case let .stacked(fold) = self { return fold }
@@ -18,8 +18,8 @@ struct MainTabView: View {
     @State private var tabBeforeSearch: MainTab
     @State private var searchLayout = SearchLayout.native
     @State private var hasHinge = false
+    @State private var innerScreen = false
     @State private var query = ""
-    @State private var selectorOpen = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(AmiiboLibrary.self) private var library
@@ -37,12 +37,14 @@ struct MainTabView: View {
         let showingSearch = usesTabSelector && selectedTab == .search
         let widePhone = UIDevice.current.userInterfaceIdiom == .phone && horizontalSizeClass == .regular
         let fold = searchLayout.stackedFold
+        let dockToKeyboard = fold != nil || searchLayout == .innerPortrait
         tabs
             .background {
                 if #available(iOS 27.1, *) {
                     Color.clear.onHingeChange { _, context in
                         let available = context.hinge != nil
                         if hasHinge != available { hasHinge = available }
+                        innerScreen = context.hinge.map { $0.status != .closed } ?? false
                     }
                 }
                 // 키보드가 아래 패널을 가려도 창 전체에서 접힘 선을 계속 추적한다.
@@ -50,6 +52,10 @@ struct MainTabView: View {
                     .onGeometryChange(for: SearchLayout.self) { window in
                         if let division = window.activeFold {
                             return division.axis == .vertical ? .stacked(division) : .wide
+                        }
+                        // 접힘 영역이 일시적으로 사라져도 내부 세로 화면에서는 같은 위치를 유지한다.
+                        if innerScreen && window.size.height > window.size.width {
+                            return .innerPortrait
                         }
                         return widePhone && window.size.width >= 600 ? .wide : .native
                     } action: { searchLayout = $0 }
@@ -69,32 +75,28 @@ struct MainTabView: View {
                                 .background(Color(uiColor: .systemBackground).ignoresSafeArea())
                                 .transition(.opacity)
                         }
-                        if selectorOpen {
-                            Color.clear
-                                .contentShape(.rect)
-                                .onTapGesture { selectorOpen = false }
-                                .accessibilityHidden(true)
-                        }
-                        // 상하 분할에서는 하단 패널 시작점에, 좌우 분할에서는 키보드 위에 놓는다.
+                        // 검색 결과만 상단 패널로 제한하고 검색창과 양쪽 버튼은 항상 아래에 둔다.
                         WideSearchBar(
                             query: $query,
                             scope: selectorScope,
-                            selectorOpen: $selectorOpen,
                             isPresented: showingSearch,
                             showSettings: { tabSelection.wrappedValue = .settings },
                             close: { tabSelection.wrappedValue = tabBeforeSearch }
                         )
-                        .padding(.top, fold.map { $0.firstLength + $0.spacing } ?? 0)
-                        .frame(maxHeight: .infinity, alignment: fold == nil ? .bottom : .top)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
                     }
-                    .ignoresSafeArea(.keyboard, edges: fold == nil ? [] : .bottom)
+                    .modifier(SearchKeyboardPlacement(
+                        enabled: dockToKeyboard,
+                        lowerPanelStart: fold.map { $0.firstLength + $0.spacing }
+                    ))
                     .allowsHitTesting(showingSearch)
                     .accessibilityHidden(!showingSearch)
                     .animation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.36),
                                value: showingSearch)
                 }
             }
-            .onChange(of: showingSearch) { selectorOpen = false }
+            // 세로 Flex에서 탭 자체가 위쪽 패널 크기로 줄어들지 않도록 전체 높이를 확보한다.
+            .ignoresSafeArea(.keyboard, edges: showingSearch && dockToKeyboard ? .bottom : [])
             .environment(library)
             .alert("오류", isPresented: Binding(
                 get: { library.errorMessage != nil },

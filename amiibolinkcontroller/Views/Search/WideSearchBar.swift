@@ -4,11 +4,11 @@ import SwiftUI
 struct WideSearchBar: View {
     private static let diameter = SearchTabSelector.diameter
     private static let spacing: CGFloat = 14
-    static let height = diameter + 16
+    nonisolated static let verticalPadding: CGFloat = 8
+    nonisolated static let height = SearchTabSelector.diameter + 2 * verticalPadding
 
     @Binding var query: String
     @Binding var scope: AmiiboSearchScope
-    @Binding var selectorOpen: Bool
     let isPresented: Bool
     let showSettings: () -> Void
     let close: () -> Void
@@ -33,7 +33,7 @@ struct WideSearchBar: View {
                     .offset(x: expanded ? -step : 0)
 
                 if isPresented {
-                    SearchTabSelector(scope: $scope, isOpen: $selectorOpen, showSettings: showSettings)
+                    SearchTabSelector(scope: $scope, showSettings: showSettings)
                         .offset(x: Self.diameter - geometry.size.width)
                         .transition(reduceMotion ? .opacity : .offset(x: width + Self.spacing))
 
@@ -49,10 +49,9 @@ struct WideSearchBar: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.vertical, Self.verticalPadding)
         .frame(height: Self.height)
         .opacity(isPresented ? 1 : 0)
-        .onChange(of: query) { selectorOpen = false }
         .onChange(of: isPresented, initial: true) { _, presented in
             focused = presented
         }
@@ -87,9 +86,6 @@ struct WideSearchBar: View {
         .padding(.trailing, query.isEmpty ? 16 : 4)
         .frame(maxWidth: .infinity, minHeight: Self.diameter)
         .contentShape(.capsule)
-        .onTapGesture {
-            selectorOpen = false
-            focused = true
-        }
+        .onTapGesture { focused = true }
     }
 }

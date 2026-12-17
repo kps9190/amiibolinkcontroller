@@ -1,15 +1,18 @@
 import SwiftUI
 
 /// 검색창 왼쪽 아이콘 자리에서 위로 펼쳐지는 세로 탭 선택기.
-/// 짧게 탭해 펼친 뒤 선택하거나, 한 번의 터치로 밀어서 선택할 수 있다.
+/// 길게 눌러 펼친 뒤 손을 떼는 순간에만 탭을 전환한다.
 struct SearchTabSelector: View {
     @Binding var scope: AmiiboSearchScope
-    @Binding var isOpen: Bool
     let showSettings: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @GestureState private var touch: DragGesture.Value?
+    @GestureState private var press: Press?
     @Namespace private var coordinates
+
+    private struct Press {
+        let location: CGPoint?
+    }
 
     private enum Tab: Int, CaseIterable {
         case favourites, library, settings
@@ -23,29 +26,30 @@ struct SearchTabSelector: View {
         }
     }
 
-    static let diameter: CGFloat = 48
-    private let row: CGFloat = 56
+    nonisolated static let diameter: CGFloat = 48
+    private let row = Self.diameter
     private let inset: CGFloat = 4
     private var lastPosition: CGFloat { row * CGFloat(Tab.allCases.count - 1) }
     private var height: CGFloat { lastPosition + row + 2 * inset }
     private var selected: Tab { scope == .favourites ? .favourites : .library }
-    private var expanded: Bool { isOpen || touch != nil }
+    private var expanded: Bool { press != nil }
 
     // 펼쳐져도 원점이 움직이지 않도록 아래쪽 끝을 기준으로 위치를 계산한다.
-    private func position(_ value: DragGesture.Value) -> CGFloat? {
-        guard isOpen || abs(value.translation.height) > 8 else { return nil }
-        let point = value.location
+    private func position(_ point: CGPoint) -> CGFloat? {
         let fromBottom = point.y - Self.diameter
         guard abs(point.x - Self.diameter / 2) < 54, (-height...24).contains(fromBottom) else { return nil }
         return min(lastPosition, max(0, fromBottom + height - inset - row / 2))
     }
 
     private var indicator: CGFloat {
-        touch.flatMap(position) ?? CGFloat(selected.rawValue) * row
+        press?.location.flatMap(position) ?? CGFloat(selected.rawValue) * row
+    }
+
+    private func tab(at position: CGFloat) -> Tab? {
+        Tab(rawValue: Int((position / row).rounded()))
     }
 
     private func select(_ tab: Tab) {
-        isOpen = false
         switch tab {
         case .favourites: scope = .favourites
         case .library: scope = .library
@@ -54,7 +58,7 @@ struct SearchTabSelector: View {
     }
 
     var body: some View {
-        let highlighted = Tab(rawValue: Int((indicator / row).rounded()))
+        let highlighted = tab(at: indicator)
         ZStack {
             if expanded {
                 VStack(spacing: 0) {
@@ -67,7 +71,7 @@ struct SearchTabSelector: View {
                         .fill(Color.primary.opacity(0.09))
                         .frame(height: row)
                         .glassEffect(.regular, in: .capsule)
-                        .scaleEffect(touch != nil && !reduceMotion ? 1.12 : 1)
+                        .scaleEffect(press != nil && !reduceMotion ? 1.12 : 1)
                         .offset(y: indicator)
                 }
                 .padding(inset)
@@ -78,47 +82,47 @@ struct SearchTabSelector: View {
                     .accessibilityLabel(Text(selected.item.title))
                     .accessibilityIdentifier("search.source")
                     .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { isOpen = true }
+                    .accessibilityActions {
+                        ForEach(Tab.allCases, id: \.self) { tab in
+                            Button { select(tab) } label: { Text(tab.item.title) }
+                        }
+                    }
             }
         }
-        .frame(width: expanded ? 66 : Self.diameter, height: expanded ? height : Self.diameter)
+        .frame(width: expanded ? row + 2 * inset : Self.diameter, height: expanded ? height : Self.diameter)
         .glassEffect(.regular, in: .capsule)
         .contentShape(.rect)
-        .gesture(drag)
-        .accessibilityAction(.escape) { isOpen = false }
+        .gesture(holdAndSlide)
         .animation(reduceMotion ? .easeOut(duration: 0.12) : .smooth(duration: 0.24), value: expanded)
-        .sensoryFeedback(.selection, trigger: highlighted) { _, _ in touch != nil }
+        .sensoryFeedback(.selection, trigger: highlighted) { _, _ in press != nil }
         .frame(width: Self.diameter, height: Self.diameter, alignment: .bottom)
         .coordinateSpace(name: coordinates)
     }
 
     private func segment(_ tab: Tab, highlighted: Bool) -> some View {
-        VStack(spacing: 2) {
-            Image(systemName: tab.item.symbol)
-                .symbolVariant(highlighted ? .fill : .none)
-                .font(.system(size: 20, weight: .medium))
-            Text(tab.item.title)
-                .font(.caption2.weight(.medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(maxWidth: .infinity, minHeight: row, maxHeight: row)
-        .foregroundStyle(highlighted ? Color.accentColor : .primary)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(tab.item.title))
-        .accessibilityAddTraits(tab == selected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction { select(tab) }
+        Image(systemName: tab.item.symbol)
+            .symbolVariant(highlighted ? .fill : .none)
+            .font(.system(size: 21, weight: .medium))
+            .frame(width: row, height: row)
+            .foregroundStyle(highlighted ? Color.accentColor : .primary)
+            .accessibilityLabel(Text(tab.item.title))
+            .accessibilityAddTraits(tab == selected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { select(tab) }
     }
 
-    private var drag: some Gesture {
-        DragGesture(minimumDistance: 0, coordinateSpace: .named(coordinates))
-            .updating($touch) { value, state, _ in state = value }
-            .onEnded { value in
-                if let y = position(value), let tab = Tab(rawValue: Int((y / row).rounded())) {
-                    select(tab)
-                } else {
-                    isOpen = !isOpen && abs(value.translation.height) <= 8 && abs(value.translation.width) <= 8
-                }
+    private var holdAndSlide: some Gesture {
+        // 이동 전에는 현재 탭을 유지한다. 제자리에서 손을 떼도 맨 아래 설정이 선택되지 않는다.
+        LongPressGesture(minimumDuration: 0.3, maximumDistance: 18)
+            .sequenced(before: DragGesture(minimumDistance: 5, coordinateSpace: .named(coordinates)))
+            .updating($press) { phase, state, _ in
+                guard case .second(true, let drag) = phase else { return }
+                state = Press(location: drag?.location)
+            }
+            .onEnded { phase in
+                guard case .second(true, let drag?) = phase,
+                      let y = position(drag.location),
+                      let target = tab(at: y) else { return }
+                select(target)
             }
     }
 }

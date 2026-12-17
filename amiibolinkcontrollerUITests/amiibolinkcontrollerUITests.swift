@@ -457,7 +457,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     @MainActor
     func testStackedSearchBar() {
         let app = appWithTestLibrary()
-        let foldY: CGFloat = 272
+        let foldY: CGFloat = 225
         app.launchEnvironment["UITEST_FOLD_Y"] = String(Double(foldY))
         app.launch()
         let enter = app.buttons["연결하지 않고 앱으로"]
@@ -479,15 +479,23 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertGreaterThan(source.frame.minY, foldY + 10)
         XCTAssertEqual(source.frame.midY, field.frame.midY, accuracy: 5)
         if app.keyboards.firstMatch.exists {
-            XCTAssertLessThanOrEqual(source.frame.maxY, app.keyboards.firstMatch.frame.minY)
+            // 키보드의 접근성 프레임에는 후보 표시줄이 빠질 수 있다.
+            let gap = app.keyboards.firstMatch.frame.minY - source.frame.maxY
+            XCTAssertGreaterThanOrEqual(gap, 0)
+            XCTAssertLessThan(gap, 64)
         }
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.lifetime = .keepAlways
         add(shot)
+        // 길게만 누르면 현재 탭 그대로 닫히고, 위로 밀어 떼면 손끝의 탭으로 바뀐다.
         source.tap()
-        let favourites = app.buttons["즐겨찾기"].firstMatch
-        XCTAssertTrue(favourites.waitForExistence(timeout: 5))
-        favourites.tap()
+        XCTAssertTrue(source.exists)
+        XCTAssertEqual(source.label, "목록")
+        source.press(forDuration: 1.2)
+        XCTAssertTrue(source.waitForExistence(timeout: 2))
+        XCTAssertEqual(source.label, "목록")
+        let start = source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.45, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -100)))
         XCTAssertTrue(source.wait(for: \.label, toEqual: "즐겨찾기", timeout: 5))
         XCTAssertGreaterThan(source.frame.minY, foldY + 10)
         XCTAssertEqual(field.value as? String, "Mii")
@@ -526,27 +534,10 @@ final class amiibolinkcontrollerUITests: XCTestCase {
             shot.lifetime = .keepAlways
             add(shot)
             let destination = title == "즐겨찾기" ? "목록" : "즐겨찾기"
-            if destination == "목록" {
-                // 왼쪽 하단에서 손을 떼지 않고 가운데 세그먼트로 밀어 선택한다.
-                let start = source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                let end = start.withOffset(CGVector(dx: 0, dy: -64))
-                start.press(forDuration: 0.45, thenDragTo: end)
-            } else {
-                source.tap()
-                let favourites = app.buttons["즐겨찾기"].firstMatch
-                let library = app.buttons["목록"].firstMatch
-                let settings = app.buttons["설정"].firstMatch
-                XCTAssertTrue(favourites.waitForExistence(timeout: 5))
-                XCTAssertLessThan(favourites.frame.midY, library.frame.midY)
-                XCTAssertLessThan(library.frame.midY, settings.frame.midY)
-                XCTAssertEqual(favourites.frame.midX, settings.frame.midX, accuracy: 2)
-                XCTAssertLessThan(library.frame.width, 90)
-                let selector = XCTAttachment(screenshot: app.screenshot())
-                selector.name = "세로 탭 선택기"
-                selector.lifetime = .keepAlways
-                add(selector)
-                favourites.tap()
-            }
+            // 한 번의 길게 누르기와 드래그로 가운데 목록 또는 맨 위 즐겨찾기를 선택한다.
+            let start = source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let end = start.withOffset(CGVector(dx: 0, dy: destination == "목록" ? -52 : -100))
+            start.press(forDuration: 0.45, thenDragTo: end)
             XCTAssertTrue(source.wait(for: \.label, toEqual: destination, timeout: 5))
             XCTAssertEqual(field.value as? String, "Mii")
             let result = app.staticTexts["미토피아"].firstMatch
@@ -556,10 +547,8 @@ final class amiibolinkcontrollerUITests: XCTestCase {
                 XCTAssertTrue(app.navigationBars["목록"].waitForExistence(timeout: 5))
             } else {
                 XCTAssertTrue(result.waitForNonExistence(timeout: 5))
-                source.tap()
-                let settings = app.buttons["설정"].firstMatch
-                XCTAssertTrue(settings.waitForExistence(timeout: 5))
-                settings.tap()
+                let origin = source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                origin.press(forDuration: 0.45, thenDragTo: origin.withOffset(CGVector(dx: 0, dy: -16)))
                 XCTAssertTrue(app.navigationBars["설정"].waitForExistence(timeout: 5))
             }
             XCTAssertFalse(source.exists)
