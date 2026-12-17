@@ -209,9 +209,15 @@ struct AmiiboLibraryTests {
         library.toggleFavourite(tears)
         #expect(library.isFavourite(original))
         #expect(library.favouriteTags.map(\.id) == [tears.id])
+        #expect(library.favouriteGames.map(\.id) == [game.id])
+        #expect(library.tags(in: game, favouritesOnly: true).map(\.id) == [tears.id])
         #expect(library.file(for: tears) == bytes)
 
         library.deleteGame(game)
+        #expect(library.game(id: game.id) == nil)
+        #expect(library.tags(in: game).isEmpty)
+        #expect(library.favouriteGames.map(\.id) == [original.gameID])
+        #expect(library.isFavourite(original))
         let reopened = try CatalogFixture.library(url: url)
         #expect(reopened.favouriteTags.map(\.id) == [original.id])
         #expect(reopened.file(for: original) == bytes)
@@ -237,6 +243,12 @@ struct AmiiboLibraryTests {
         #expect(!library.editTag(tag, title: tag.title, subtitle: tag.subtitle, data: nil, destinationID: "missing"))
         #expect(library.tags.first { $0.id == tag.id }?.gameID == source.id)
         #expect(library.editTag(tag, title: tag.title, subtitle: tag.subtitle, data: nil, destinationID: destination.id))
+
+        // 재실행하기 전에도 두 폴더와 즐겨찾기의 인덱스가 같은 변경을 반영해야 한다.
+        #expect(!library.tags(in: source).contains { $0.id == tag.id })
+        #expect(library.tags(in: destination).map(\.id) == [tag.id])
+        #expect(library.tags(in: destination, favouritesOnly: true).map(\.id) == [tag.id])
+        #expect(library.favouriteGames.map(\.id) == [destination.id])
 
         let reopened = try CatalogFixture.library(url: url)
         let moved = try #require(reopened.favouriteTags.first { $0.id == tag.id })

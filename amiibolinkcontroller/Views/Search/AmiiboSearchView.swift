@@ -17,18 +17,10 @@ struct AmiiboSearchView: View {
         NavigationStack {
             results
                 .navigationDestination(for: AmiiboGame.ID.self) { gameID in
-                    if let game = library.games.first(where: { $0.id == gameID }) {
+                    if let game = library.game(id: gameID) {
                         GamesDetailView(game: game)
                     }
                 }
-        }
-    }
-
-    private func matchingFolders(for term: String) -> [AmiiboGame] {
-        library.games.filter { game in
-            term.isEmpty || game.displayName.localizedStandardContains(term)
-                || game.alternateTitle?.localizedStandardContains(term) == true
-                || game.summary?.localizedStandardContains(term) == true
         }
     }
 
@@ -38,7 +30,7 @@ struct AmiiboSearchView: View {
         if term.isEmpty {
             ContentUnavailableView(scope.prompt, systemImage: "magnifyingglass")
         } else {
-            let games = scope == .favourites ? [] : matchingFolders(for: term)
+            let games = scope == .favourites ? [] : library.games.filter { $0.matchesSearch(term) }
             let candidates = scope == .favourites ? library.favouriteTags : library.tags
             let tags = candidates.filter { $0.matchesSearch(term) }
             if games.isEmpty && tags.isEmpty {

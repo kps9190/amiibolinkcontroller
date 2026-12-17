@@ -265,7 +265,7 @@ struct CatalogTests {
     }
 
     @MainActor
-    @Test func exportedLibraryRoundTripsWithoutOverwritingLocalEdits() throws {
+    @Test func exportedLibraryRoundTripsWithoutOverwritingLocalEdits() async throws {
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let source = AmiiboLibrary(url: directory.appending(path: "source.json"))
@@ -285,7 +285,7 @@ struct CatalogTests {
         #expect(archive["data.json"] == nil)
         let url = directory.appending(path: "backup.zip")
         try data.write(to: url)
-        let package = try LibraryImport.readFile(url)
+        let package = try await LibraryImport.readFile(url)
         let destination = directory.appending(path: "destination.json")
         let library = AmiiboLibrary(url: destination)
         library.addGame(title: "Existing", subtitle: "")

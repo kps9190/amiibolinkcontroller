@@ -10,6 +10,8 @@ final class AmiiboLibrary {
     private var catalog = AmiiboCatalog.empty
     private(set) var catalogVersion: Int?
     private var contents = LibraryContents()
+    private var index = LibraryIndex.empty
+    private var favourites = FavouriteIndex(library: .empty, rowIDs: [])
     private var loadError: Error?
     var errorMessage: String?
 
@@ -22,6 +24,7 @@ final class AmiiboLibrary {
 
         prepareCatalog(persistent: persistentCatalog)
         loadLocalContents()
+        refresh(.rows)
     }
 
     // MARK: - 카탈로그 및 로컬 저장소
@@ -68,6 +71,7 @@ final class AmiiboLibrary {
         try catalogStore.install(package)
         try loadCatalog(from: catalogStore)
         contents.favourites.subtract(catalog.games.map(\.id))
+        refresh(.rows)
     }
 
     private func loadCatalog(from store: AmiiboCatalogStore) throws {
@@ -78,33 +82,23 @@ final class AmiiboLibrary {
 
     // MARK: - 화면에서 사용하는 목록
 
-    var games: [AmiiboGame] {
-        // 새 카탈로그에 폴더가 없어도 편집한 항목의 보관 위치는 남긴다.
-        // 백업을 먼저 복원하고 나중에 같은 카탈로그를 설치해도 ID당 한 번만 표시한다.
-        let catalogIDs = Set(catalog.games.map(\.id))
-        let current = catalog.games + contents.games.filter { !catalogIDs.contains($0.id) }
-        var ids = Set(current.map(\.id))
-        let editedGames = (contents.editedTags ?? [:]).values.map(\.game).sorted { $0.id < $1.id }
-        let retained = editedGames.filter { ids.insert($0.id).inserted }
-        return (current + retained).filter { contents.deletedGameIDs?.contains($0.id) != true }
+    var games: [AmiiboGame] { index.games }
+    var tags: [AmiiboTag] { index.tags }
+    var favouriteGames: [AmiiboGame] { favourites.games }
+    var favouriteTags: [AmiiboTag] { favourites.tags }
+
+    func game(id: AmiiboGame.ID?) -> AmiiboGame? {
+        id.flatMap { index.gamesByID[$0] }
     }
 
-    var tags: [AmiiboTag] {
-        // 서버 목록에 사용자 편집값을 반영하고, 삭제 기록까지 적용한 뒤 로컬 추가 항목을 붙인다.
-        let edited = contents.editedTags ?? [:]
-        let ids = Set(catalog.tags.map(\.id))
-        let retained = edited.values.map(\.tag).filter { !ids.contains($0.id) }.sorted { $0.id < $1.id }
-        let localIDs = Set(contents.tags.map(\.id))
-        let catalogTags = catalog.tags.map { edited[$0.id]?.tag ?? $0 } + retained
-        return catalogTags.filter {
-            !localIDs.contains($0.id) && contents.deletedGameIDs?.contains($0.gameID) != true
-                && contents.deletedTagIDs?.contains($0.id) != true
-        } + contents.tags
-    }
-    var favouriteTags: [AmiiboTag] { tags.filter { contents.favourites.contains($0.id) } }
+    func game(for tag: AmiiboTag) -> AmiiboGame? { game(id: tag.gameID) }
 
-    func game(for tag: AmiiboTag) -> AmiiboGame? { games.first { $0.id == tag.gameID } }
-    func isFavourite(_ tag: AmiiboTag) -> Bool { favouriteTags.contains { $0.dataID == tag.dataID } }
+    func tags(in game: AmiiboGame, favouritesOnly: Bool = false) -> [AmiiboTag] {
+        let grouped = favouritesOnly ? favourites.tagsByGame : index.tagsByGame
+        return grouped[game.id] ?? []
+    }
+
+    func isFavourite(_ tag: AmiiboTag) -> Bool { favourites.rowIDsByDataID[tag.dataID] != nil }
     func file(for tag: AmiiboTag) -> Data? { contents.files[tag.dataID] ?? catalog.binaries[tag.dataID] }
     func image(for game: AmiiboGame) -> Data? { contents.gamePhotos?[game.id] ?? catalog.gameImages[game.id] }
     func image(for tag: AmiiboTag) -> Data? { contents.tagPhotos?[tag.dataID] ?? catalog.itemImages[tag.dataID] }
@@ -127,19 +121,16 @@ final class AmiiboLibrary {
     // MARK: - 사용자 변경
 
     func toggleFavourite(_ tag: AmiiboTag) {
-        let matching = favouriteTags.filter { $0.dataID == tag.dataID }
-        update { next in
-            if matching.isEmpty {
-                next.favourites.insert(tag.id)
-            } else {
-                next.favourites.subtract(matching.map(\.id))
-            }
+        if isFavourite(tag) {
+            removeFavourite(tag)
+        } else {
+            update(.favourites) { $0.favourites.insert(tag.id) }
         }
     }
 
     func removeFavourite(_ tag: AmiiboTag) {
-        let matching = favouriteTags.filter { $0.dataID == tag.dataID }
-        update { $0.favourites.subtract(matching.map(\.id)) }
+        guard let ids = favourites.rowIDsByDataID[tag.dataID] else { return }
+        update(.favourites) { $0.favourites.subtract(ids) }
     }
 
     @discardableResult
@@ -152,9 +143,8 @@ final class AmiiboLibrary {
     }
 
     func deleteGame(_ game: AmiiboGame) {
-        let currentTags = tags
-        let removed = currentTags.filter { $0.gameID == game.id }
-        let remaining = currentTags.filter { $0.gameID != game.id }
+        let removed = tags(in: game)
+        let remaining = tags.filter { $0.gameID != game.id }
         update { next in
             if catalog.games.contains(where: { $0.id == game.id })
                 || next.editedTags?.values.contains(where: { $0.game.id == game.id }) == true {
@@ -194,7 +184,7 @@ final class AmiiboLibrary {
 
     @discardableResult
     func attach(_ data: Data, to tag: AmiiboTag) -> Bool {
-        update { $0.files[tag.dataID] = data }
+        update(.files) { $0.files[tag.dataID] = data }
     }
 
     @discardableResult
@@ -203,7 +193,7 @@ final class AmiiboLibrary {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty, data?.isEmpty != true,
               let current = tags.first(where: { $0.id == tag.id }),
-              let game = games.first(where: { $0.id == (destinationID ?? current.gameID) }) else { return false }
+              let game = game(id: destinationID ?? current.gameID) else { return false }
         let revised = AmiiboTag(id: current.id, gameID: game.id, title: title,
                                 subtitle: subtitle, sharedID: current.sharedID,
                                 alternateTitle: title == current.title ? current.alternateTitle : nil)
@@ -215,8 +205,27 @@ final class AmiiboLibrary {
         }
     }
 
+    // MARK: - 저장 및 목록 갱신
+
+    private enum Change {
+        case rows, favourites, files
+    }
+
+    /// 목록을 바꾸는 작업이 기본값이다. 별 표시나 BIN만 바꿀 때는 폴더별 목록을 다시 만들 필요가 없다.
+    private func refresh(_ change: Change) {
+        switch change {
+        case .rows:
+            index = LibraryIndex(catalog: catalog, local: contents)
+            fallthrough
+        case .favourites:
+            favourites = FavouriteIndex(library: index, rowIDs: contents.favourites)
+        case .files:
+            break
+        }
+    }
+
     @discardableResult
-    private func update(_ change: (inout LibraryContents) -> Void) -> Bool {
+    private func update(_ kind: Change = .rows, _ change: (inout LibraryContents) -> Void) -> Bool {
         // 기존 파일을 읽지 못한 상태에서는 빈 목록으로 덮어쓰지 않는다.
         guard loadError == nil else {
             errorMessage = String(localized: "저장한 목록을 열 수 없어 변경사항을 저장하지 못했습니다.")
@@ -225,7 +234,7 @@ final class AmiiboLibrary {
         var next = contents
         change(&next)
         do {
-            try save(next)
+            try save(next, change: kind)
             return true
         } catch {
             errorMessage = error.localizedDescription
@@ -233,9 +242,10 @@ final class AmiiboLibrary {
         }
     }
 
-    private func save(_ next: LibraryContents) throws {
+    private func save(_ next: LibraryContents, change: Change = .rows) throws {
         // 모든 첨부 파일과 목록을 같은 JSON에 원자적으로 저장한 뒤 화면에 반영한다.
         try next.save(to: url)
         contents = next
+        refresh(change)
     }
 }

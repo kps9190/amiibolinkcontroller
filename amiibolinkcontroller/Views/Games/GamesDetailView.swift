@@ -7,7 +7,7 @@ struct GamesDetailView: View {
     @State private var addingTag = false
 
     var body: some View {
-        let tags = (favouritesOnly ? library.favouriteTags : library.tags).filter { $0.gameID == game.id }
+        let tags = library.tags(in: game, favouritesOnly: favouritesOnly)
         List(tags) { tag in
             AmiiboTagRow(tag: tag, favouritesOnly: favouritesOnly)
         }

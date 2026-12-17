@@ -26,18 +26,6 @@ enum AmiiboTagFile {
     }
 
     static func read(from url: URL) throws -> Data {
-        let hasAccess = url.startAccessingSecurityScopedResource()
-        defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
-        let file = try FileHandle(forReadingFrom: url)
-        defer { try? file.close() }
-        let maxBytes = 64 * 1024
-        var data = Data()
-        while data.count <= maxBytes {
-            guard let chunk = try file.read(upToCount: maxBytes + 1 - data.count),
-                  !chunk.isEmpty else { break }
-            data.append(chunk)
-        }
-        guard data.count <= maxBytes else { throw BinaryError.tooLarge }
-        return data
+        try LibraryFileReader.read(url, limit: 64 * 1024, tooLarge: BinaryError.tooLarge)
     }
 }

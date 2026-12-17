@@ -1,11 +1,3 @@
-//
-//  FavouritesMainView.swift
-//  amiibolinkcontroller
-//
-//  Created by ming on 12/1/26.
-//
-
-
 import SwiftUI
 
 struct FavouritesMainView: View {
@@ -42,8 +34,7 @@ struct FavouritesMainView: View {
     }
 
     private var groupedFavourites: some View {
-        let gameIDs = Set(library.favouriteTags.map(\.gameID))
-        let games = library.games.filter { gameIDs.contains($0.id) }
+        let games = library.favouriteGames
 
         return GameLibrarySplitView(title: "즐겨찾기", selection: $selectedGameID) { listSelection in
             FavouriteFolderList(games: games, selection: listSelection)
@@ -60,7 +51,7 @@ struct FavouritesMainView: View {
                                        description: Text("폴더를 선택하면 즐겨찾기한 데이터가 표시됩니다."))
             }
         }
-        .onChange(of: gameIDs, initial: true) { _, available in
+        .onChange(of: games.map(\.id), initial: true) { _, available in
             if let selectedGameID, !available.contains(selectedGameID) {
                 self.selectedGameID = nil
             }
@@ -101,15 +92,13 @@ private struct FavouriteFolderList: View {
     }
 }
 
-struct FlexFavouritesView: View {
+private struct FlexFavouritesView: View {
     @Environment(AmiiboLibrary.self) private var library
     let division: PaneDivision
     @Binding var selection: AmiiboGame.ID?
 
     var body: some View {
-        let tags = library.favouriteTags
-        let gameIDs = Set(tags.map(\.gameID))
-        let games = library.games.filter { gameIDs.contains($0.id) }
+        let games = library.favouriteGames
         // 마지막 즐겨찾기를 해제하면 남은 첫 폴더를 즉시 보여 준다.
         // 자동 선택은 좁은 화면의 내비게이션 경로에 기록하지 않는다.
         let current = games.first { $0.id == selection } ?? games.first
@@ -126,12 +115,8 @@ struct FlexFavouritesView: View {
         } second: {
             NavigationStack {
                 if let current {
-                    List(tags.filter { $0.gameID == current.id }) { tag in
-                        AmiiboTagRow(tag: tag, favouritesOnly: true)
-                    }
-                    .listStyle(.plain)
-                    .libraryNavigationTitle(Text(current.displayName))
-                    .id(current.id)
+                    GamesDetailView(game: current, favouritesOnly: true)
+                        .id(current.id)
                 } else {
                     ContentUnavailableView("등록된 데이터 없음", systemImage: "star")
                 }

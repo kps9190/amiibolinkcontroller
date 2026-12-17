@@ -10,6 +10,12 @@ struct AmiiboGame: Identifiable, Codable, Hashable {
     var displayName: String {
         subtitle.isEmpty ? title : "\(title): \(subtitle)"
     }
+
+    func matchesSearch(_ term: String) -> Bool {
+        displayName.localizedStandardContains(term)
+        || alternateTitle?.localizedStandardContains(term) == true
+        || summary?.localizedStandardContains(term) == true
+    }
 }
 
 struct AmiiboTag: Identifiable, Codable {

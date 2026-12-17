@@ -44,7 +44,7 @@ struct LibraryPhotoPicker: View {
                     throw CocoaError(.fileReadCorruptFile)
                 }
                 // 큰 사진의 변환은 화면 갱신과 분리한다. 빠르게 다시 선택해도 이전 결과가 덮어쓰지 않게 한다.
-                let image = try await Task.detached { try LibraryPhoto.thumbnail(from: data) }.value
+                let image = try await LibraryPhoto.thumbnail(from: data)
                 try Task.checkCancellation()
                 photo = image
                 isLoading = false

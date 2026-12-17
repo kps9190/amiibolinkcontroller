@@ -1,6 +1,5 @@
 import Foundation
 import ImageIO
-import Synchronization
 import ZIPFoundation
 
 nonisolated struct CatalogPackage: Sendable {
@@ -44,8 +43,9 @@ nonisolated struct CatalogPackage: Sendable {
                   files[id] == nil, [532, 540, 572].contains(entry.uncompressedSize) else { throw Failure.invalidPackage }
             let binary = try Self.read(entry, from: archive, limit: 572)
             // BIN 파일명에 적힌 ID와 실제 내용의 ID를 비교해 잘못 연결된 데이터를 거른다.
-            let actualID = binary[0x54..<0x5c].map { String(format: "%02x", Int($0)) }.joined()
-            guard id == actualID else { throw Failure.invalidPackage }
+            // ID는 빅 엔디언 8바이트다. 바이트별로 문자열을 만들지 않고 숫자로 비교한다.
+            let actualID = binary[0x54..<0x5c].reduce(UInt64(0)) { ($0 << 8) | UInt64($1) }
+            guard UInt64(id, radix: 16) == actualID else { throw Failure.invalidPackage }
             totalSize += binary.count
             guard totalSize <= Self.maximumSize else { throw Failure.tooLarge }
             files[id] = binary
@@ -94,7 +94,8 @@ nonisolated struct CatalogPackage: Sendable {
     static func read(_ entry: Entry, from archive: Archive, limit: Int) throws -> Data {
         // ZIP 헤더의 길이와 실제로 풀린 길이를 둘 다 검사하고 내용의 체크섬도 검증한다.
         guard entry.uncompressedSize > 0, entry.uncompressedSize <= limit else { throw Failure.invalidPackage }
-        var data = Data()
+        try Task.checkCancellation()
+        var data = Data(capacity: Int(entry.uncompressedSize))
         let checksum = try archive.extract(entry) { chunk in
             guard chunk.count <= limit - data.count else { throw Failure.tooLarge }
             data.append(chunk)
@@ -113,43 +114,4 @@ nonisolated struct CatalogPackage: Sendable {
               let height = properties[kCGImagePropertyPixelHeight] as? Int else { return false }
         return (1...1024).contains(width) && (1...1024).contains(height)
     }
-}
-
-extension LibraryImport {
-    static func download(from address: String, session: URLSession = .shared) async throws -> Self {
-        let url = try CatalogPackage.downloadURL(from: address)
-        let request = URLRequest(url: url, timeoutInterval: 30)
-        let limit = DownloadLimit()
-        let (file, response): (URL, URLResponse)
-        do {
-            (file, response) = try await session.download(for: request, delegate: limit)
-        } catch {
-            if limit.wasExceeded { throw CatalogPackage.Failure.tooLarge }
-            throw error
-        }
-        defer { try? FileManager.default.removeItem(at: file) }
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-              http.url?.scheme?.lowercased() == "https" else { throw CatalogPackage.Failure.downloadFailed }
-        guard http.expectedContentLength <= Int64(CatalogPackage.maximumSize) else { throw CatalogPackage.Failure.tooLarge }
-        return try readFile(file)
-    }
-}
-
-private nonisolated final class DownloadLimit: NSObject, URLSessionDownloadDelegate {
-    // Content-Length가 없더라도 다운로드 도중 실제로 받은 크기가 한도를 넘으면 취소한다.
-    private let exceeded = Mutex(false)
-
-    var wasExceeded: Bool { exceeded.withLock { $0 } }
-
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
-                    didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
-                    totalBytesExpectedToWrite: Int64) {
-        let maximumSize = Int64(CatalogPackage.maximumSize)
-        guard totalBytesWritten > maximumSize || totalBytesExpectedToWrite > maximumSize else { return }
-        exceeded.withLock { $0 = true }
-        downloadTask.cancel()
-    }
-
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
-                    didFinishDownloadingTo location: URL) {}
 }

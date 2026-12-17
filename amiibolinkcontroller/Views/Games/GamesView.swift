@@ -1,10 +1,3 @@
-//
-//  GamesView.swift
-//  amiibolinkcontroller
-//
-//  Created by ming on 12/1/26.
-//
-
 import SwiftUI
 
 struct GamesView: View {
@@ -31,7 +24,7 @@ struct GamesView: View {
                 Button("취소", role: .cancel) {}
                 Button("삭제", role: .destructive) {
                     library.deleteGame(game)
-                    if !library.games.contains(where: { $0.id == game.id }), selectedGameID == game.id {
+                    if selectedGameID == game.id, library.game(id: game.id) == nil {
                         selectedGameID = nil
                     }
                 }
@@ -39,7 +32,7 @@ struct GamesView: View {
                 Text("\(game.displayName) 폴더와 이 폴더에만 저장한 데이터 및 태그 파일이 삭제됩니다.")
             }
         } detail: { selection in
-            if let game = library.games.first(where: { $0.id == selection }) {
+            if let game = library.game(id: selection) {
                 GamesDetailView(game: game)
                     .id(game.id)
             } else {

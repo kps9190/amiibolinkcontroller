@@ -68,10 +68,7 @@ struct CatalogUpdateView: View {
                 }
             }
             .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip]) { result in
-                apply {
-                    let url = try result.get()
-                    return try await Task.detached { try LibraryImport.readFile(url) }.value
-                }
+                apply { try await LibraryImport.readFile(result.get()) }
             }
             .alert(updateResult?.title ?? "", isPresented: Binding(
                 get: { updateResult != nil },

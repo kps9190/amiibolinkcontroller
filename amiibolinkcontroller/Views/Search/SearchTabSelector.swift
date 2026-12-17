@@ -11,7 +11,14 @@ struct SearchTabSelector: View {
     @Namespace private var coordinates
 
     private struct Press {
-        let location: CGPoint?
+        private(set) var location: CGPoint?
+
+        mutating func track(_ drag: DragGesture.Value) {
+            // 처음 5pt의 손떨림은 무시하되, 이동을 시작한 뒤에는 출발점으로 돌아와도 계속 추적한다.
+            let delta = drag.translation
+            guard location != nil || hypot(delta.width, delta.height) >= 5 else { return }
+            location = drag.location
+        }
     }
 
     private enum Tab: Int, CaseIterable {
@@ -111,16 +118,20 @@ struct SearchTabSelector: View {
     }
 
     private var holdAndSlide: some Gesture {
-        // 이동 전에는 현재 탭을 유지한다. 제자리에서 손을 떼도 맨 아래 설정이 선택되지 않는다.
+        // 길게 누르기가 성립하는 즉시 추적한다. 설정까지 짧게 밀 때도 마지막 터치 좌표를 사용한다.
         LongPressGesture(minimumDuration: 0.3, maximumDistance: 18)
-            .sequenced(before: DragGesture(minimumDistance: 5, coordinateSpace: .named(coordinates)))
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(coordinates)))
             .updating($press) { phase, state, _ in
                 guard case .second(true, let drag) = phase else { return }
-                state = Press(location: drag?.location)
+                var current = state ?? Press()
+                if let drag { current.track(drag) }
+                state = current
             }
             .onEnded { phase in
-                guard case .second(true, let drag?) = phase,
-                      let y = position(drag.location),
+                guard case .second(true, let drag?) = phase else { return }
+                var current = press ?? Press()
+                current.track(drag)
+                guard let point = current.location, let y = position(point),
                       let target = tab(at: y) else { return }
                 select(target)
             }
