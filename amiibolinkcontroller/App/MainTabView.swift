@@ -40,8 +40,7 @@ struct MainTabView: View {
             }
 
             Tab(value: MainTab.search, role: .search) {
-                AmiiboSearchView(query: query, scope: searchScope)
-                    .searchable(text: $query, prompt: searchScope.prompt)
+                AmiiboSearchView(query: $query, scope: searchScope)
             }
             .hidden(selectedTab == .settings)
         }

@@ -471,10 +471,17 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         searchButton.tap()
         let favouritesSearch = searchFields.firstMatch
         XCTAssertTrue(favouritesSearch.waitForExistence(timeout: 5))
+        XCTAssertEqual(searchFields.count, 1)
         XCTAssertEqual(favouritesSearch.placeholderValue, "즐겨찾기 검색")
         favouritesSearch.tap()
         favouritesSearch.typeText("Mii")
-        XCTAssertFalse(app.staticTexts["미토피아"].exists)
+        XCTAssertEqual(searchFields.count, 1)
+        // 일반 목록은 텍스트, Flex의 폴더 선택 행은 버튼으로 노출된다.
+        let folderResult = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@ AND elementType IN %@", "미토피아",
+                        [XCUIElement.ElementType.staticText.rawValue, XCUIElement.ElementType.button.rawValue])
+        ).firstMatch
+        XCTAssertFalse(folderResult.exists)
         let closeSearch = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Close", "취소", "닫기"])).firstMatch
         XCTAssertTrue(closeSearch.waitForExistence(timeout: 5))
         closeSearch.tap()
@@ -499,7 +506,9 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertEqual(searchFields.count, 1)
         searchField.tap()
         searchField.typeText("Mii")
-        XCTAssertTrue(app.staticTexts["미토피아"].waitForExistence(timeout: 5))
+        XCTAssertTrue(folderResult.waitForExistence(timeout: 5))
+        XCTAssertEqual(searchFields.count, 1)
+        XCTAssertFalse(app.buttons["기기 연결"].exists)
     }
 
     @MainActor
