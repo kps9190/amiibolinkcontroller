@@ -69,10 +69,9 @@ struct SettingsView: View {
 
     private var settingsLayout: some View {
         GeometryReader { geometry in
-            let fold = geometry.activeFold
-            if let division = fold ?? PaneDivision.columns(width: geometry.size.width, spacing: 28) {
+            if let division = geometry.activeFold ?? PaneDivision.columns(width: geometry.size.width, spacing: 28) {
                 TwoPaneView(division: division) {
-                    deviceColumn(centered: fold == nil)
+                    deviceColumn
                 } second: {
                     List { featureSections }
                         .scrollContentBackground(.hidden)
@@ -90,14 +89,15 @@ struct SettingsView: View {
         }
     }
 
-    private func deviceColumn(centered: Bool) -> some View {
+    private var deviceColumn: some View {
         VStack(spacing: 0) {
             if connected {
                 // 연결 정보가 큰 글자 크기에서 길어져도 해제 버튼은 패널 하단에 남긴다.
                 ScrollView {
-                    devicePanel(centered: centered).padding(20)
+                    devicePanel(centered: true).padding(20)
                 }
-                .defaultScrollAnchor(centered ? .center : .top, for: .alignment)
+                // 내용이 패널보다 짧을 때만 중앙에 맞추고, 길면 처음부터 스크롤한다.
+                .defaultScrollAnchor(.center, for: .alignment)
                 .scrollBounceBehavior(.basedOnSize)
                 .clipped()
 
