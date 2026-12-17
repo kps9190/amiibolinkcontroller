@@ -33,6 +33,13 @@ struct PaneDivision: Equatable {
 
 extension GeometryProxy {
     var activeFold: PaneDivision? {
+        #if DEBUG
+        // 시뮬레이터에서 실제 경첩 없이 좌우 분할과 검색 전환을 함께 검증한다.
+        if ProcessInfo.processInfo.environment["UITEST_VERTICAL_FOLD"] == "1" {
+            let hinge = CGRect(x: size.width / 2 - 5, y: 0, width: 10, height: size.height)
+            return PaneDivision.fold(in: size, frame: hinge)
+        }
+        #endif
         if #available(iOS 27.1, *) {
             // 활성 영역만 조회한다. 펼치거나 창이 접힘 선에서 벗어나면 기존 배치로 돌아간다.
             for region in reservedRegions(kind: .division) {

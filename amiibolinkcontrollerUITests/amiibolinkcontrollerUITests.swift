@@ -455,6 +455,60 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
+    func testWideSearchBar() {
+        let app = appWithTestLibrary()
+        app.launchEnvironment["UITEST_VERTICAL_FOLD"] = "1"
+        app.launch()
+        let enter = app.buttons["연결하지 않고 앱으로"]
+        XCTAssertTrue(enter.waitForExistence(timeout: 8))
+        enter.tap()
+
+        let search = app.buttons.matching(NSPredicate(format: "label IN %@", ["검색", "Search"])).firstMatch
+        let source = app.buttons["search.source"]
+        let field = app.descendants(matching: .any)["search.query"]
+        for title in ["즐겨찾기", "목록"] {
+            app.buttons[title].firstMatch.tap()
+            XCTAssertTrue(search.waitForExistence(timeout: 5))
+            search.tap()
+            XCTAssertTrue(source.waitForExistence(timeout: 5))
+            XCTAssertEqual(source.label, title)
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            field.tap()
+            field.typeText("Mii")
+            let screen = app.frame
+            XCTAssertLessThan(source.frame.midX, screen.minX + screen.width * 0.25)
+            XCTAssertLessThan(field.frame.minX, screen.midX)
+            XCTAssertGreaterThan(field.frame.maxX, screen.midX)
+            XCTAssertEqual(field.frame.midY, source.frame.midY, accuracy: 5)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = title
+            shot.lifetime = .keepAlways
+            add(shot)
+            source.tap()
+            let destination = title == "즐겨찾기" ? "목록" : "즐겨찾기"
+            let option = app.buttons[destination].firstMatch
+            XCTAssertTrue(option.waitForExistence(timeout: 5))
+            option.tap()
+            XCTAssertTrue(source.wait(for: \.label, toEqual: destination, timeout: 5))
+            XCTAssertEqual(field.value as? String, "Mii")
+            let result = app.staticTexts["미토피아"].firstMatch
+            if destination == "목록" {
+                XCTAssertTrue(result.waitForExistence(timeout: 5))
+                app.buttons["닫기"].tap()
+                XCTAssertTrue(app.navigationBars["목록"].waitForExistence(timeout: 5))
+            } else {
+                XCTAssertTrue(result.waitForNonExistence(timeout: 5))
+                source.tap()
+                let settings = app.buttons["설정"].firstMatch
+                XCTAssertTrue(settings.waitForExistence(timeout: 5))
+                settings.tap()
+                XCTAssertTrue(app.navigationBars["설정"].waitForExistence(timeout: 5))
+            }
+            XCTAssertFalse(source.exists)
+        }
+    }
+
+    @MainActor
     func testNativeTabsOpenOneScopedSearchField() {
         let app = appWithTestLibrary()
         app.launch()
@@ -476,7 +530,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         favouritesSearch.tap()
         favouritesSearch.typeText("Mii")
         XCTAssertEqual(searchFields.count, 1)
-        // 일반 목록은 텍스트, Flex의 폴더 선택 행은 버튼으로 노출된다.
+        // 폴더 행은 접근성 설정에 따라 텍스트 또는 버튼으로 노출될 수 있다.
         let folderResult = app.descendants(matching: .any).matching(
             NSPredicate(format: "label == %@ AND elementType IN %@", "미토피아",
                         [XCUIElement.ElementType.staticText.rawValue, XCUIElement.ElementType.button.rawValue])
@@ -486,7 +540,10 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertTrue(closeSearch.waitForExistence(timeout: 5))
         closeSearch.tap()
 
-        app.buttons["설정"].tap()
+        // 키보드와 검색창이 닫히는 동안에는 탭이 보여도 누를 수 없다.
+        let settings = app.buttons["설정"]
+        XCTAssertTrue(settings.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        settings.tap()
         XCTAssertTrue(app.navigationBars["설정"].waitForExistence(timeout: 5))
         XCTAssertFalse(searchButton.exists)
         XCTAssertEqual(searchFields.count, 0)

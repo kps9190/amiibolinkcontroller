@@ -105,11 +105,9 @@ struct FlexFavouritesView: View {
     @Environment(AmiiboLibrary.self) private var library
     let division: PaneDivision
     @Binding var selection: AmiiboGame.ID?
-    var searchQuery: Binding<String>? = nil
 
     var body: some View {
-        let searchTerm = searchQuery?.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let tags = library.favouriteTags.filter { searchTerm.isEmpty || $0.matchesSearch(searchTerm) }
+        let tags = library.favouriteTags
         let gameIDs = Set(tags.map(\.gameID))
         let games = library.games.filter { gameIDs.contains($0.id) }
         // 마지막 즐겨찾기를 해제하면 남은 첫 폴더를 즉시 보여 준다.
@@ -126,7 +124,7 @@ struct FlexFavouritesView: View {
                     .libraryNavigationTitle(Text("즐겨찾기"))
             }
         } second: {
-            let dataPane = NavigationStack {
+            NavigationStack {
                 if let current {
                     List(tags.filter { $0.gameID == current.id }) { tag in
                         AmiiboTagRow(tag: tag, favouritesOnly: true)
@@ -134,18 +132,9 @@ struct FlexFavouritesView: View {
                     .listStyle(.plain)
                     .libraryNavigationTitle(Text(current.displayName))
                     .id(current.id)
-                } else if searchTerm.isEmpty {
-                    ContentUnavailableView("등록된 데이터 없음", systemImage: "star")
                 } else {
-                    ContentUnavailableView.search(text: searchTerm)
+                    ContentUnavailableView("등록된 데이터 없음", systemImage: "star")
                 }
-            }
-
-            // 두 스택의 공통 부모에 검색을 적용하면 양쪽에 검색창이 생긴다.
-            if let searchQuery {
-                dataPane.searchable(text: searchQuery, prompt: AmiiboSearchScope.favourites.prompt)
-            } else {
-                dataPane
             }
         }
     }
