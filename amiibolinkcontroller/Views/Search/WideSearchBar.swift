@@ -2,21 +2,18 @@ import SwiftUI
 
 /// 넓은 화면에서 키보드 위에 놓이는 검색창. 접힘 선 양쪽을 모두 사용한다.
 struct WideSearchBar: View {
-    private static let diameter: CGFloat = 48
-    private static let spacing: CGFloat = 10
+    private static let diameter = SearchTabSelector.diameter
+    private static let spacing: CGFloat = 14
     static let height = diameter + 16
 
     @Binding var query: String
     @Binding var scope: AmiiboSearchScope
+    @Binding var selectorOpen: Bool
     let isPresented: Bool
     let showSettings: () -> Void
     let close: () -> Void
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private var source: MainTabItem {
-        scope == .favourites ? .favourites : .games
-    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -36,7 +33,7 @@ struct WideSearchBar: View {
                     .offset(x: expanded ? -step : 0)
 
                 if isPresented {
-                    tabMenu
+                    SearchTabSelector(scope: $scope, isOpen: $selectorOpen, showSettings: showSettings)
                         .offset(x: Self.diameter - geometry.size.width)
                         .transition(reduceMotion ? .opacity : .offset(x: width + Self.spacing))
 
@@ -55,32 +52,10 @@ struct WideSearchBar: View {
         .padding(.vertical, 8)
         .frame(height: Self.height)
         .opacity(isPresented ? 1 : 0)
+        .onChange(of: query) { selectorOpen = false }
         .onChange(of: isPresented, initial: true) { _, presented in
             focused = presented
         }
-    }
-
-    private var tabMenu: some View {
-        Menu {
-            Picker(selection: $scope) {
-                MainTabItem.favourites.label.tag(AmiiboSearchScope.favourites)
-                MainTabItem.games.label.tag(AmiiboSearchScope.library)
-            } label: {
-                Text(source.title)
-            }
-            .pickerStyle(.inline)
-
-            Button(action: showSettings) {
-                MainTabItem.settings.label
-            }
-        } label: {
-            Image(systemName: "\(source.symbol).fill")
-                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
-                .frame(width: Self.diameter, height: Self.diameter)
-        }
-        .accessibilityLabel(Text(source.title))
-        .accessibilityIdentifier("search.source")
-        .glassEffect(.regular.interactive(), in: .circle)
     }
 
     private var searchField: some View {
@@ -112,6 +87,9 @@ struct WideSearchBar: View {
         .padding(.trailing, query.isEmpty ? 16 : 4)
         .frame(maxWidth: .infinity, minHeight: Self.diameter)
         .contentShape(.capsule)
-        .onTapGesture { focused = true }
+        .onTapGesture {
+            selectorOpen = false
+            focused = true
+        }
     }
 }

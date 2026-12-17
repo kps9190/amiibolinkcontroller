@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 두 패널 사이에서 비워 둘 구간. 축은 접힌 선이 아니라 패널이 나열되는 방향이다.
-struct PaneDivision: Equatable {
+nonisolated struct PaneDivision: Equatable, Sendable {
     let axis: Axis
     let firstLength: CGFloat
     let spacing: CGFloat
@@ -34,7 +34,12 @@ struct PaneDivision: Equatable {
 extension GeometryProxy {
     var activeFold: PaneDivision? {
         #if DEBUG
-        // 시뮬레이터에서 실제 경첩 없이 좌우 분할과 검색 전환을 함께 검증한다.
+        // 시뮬레이터에서 실제 경첩 없이 두 방향의 분할과 검색 전환을 검증한다.
+        if let value = ProcessInfo.processInfo.environment["UITEST_FOLD_Y"], let foldY = Double(value) {
+            // 키보드와 안전 영역으로 뷰 크기가 바뀌어도 가상의 접힘 선은 화면에 고정한다.
+            let hinge = CGRect(x: 0, y: foldY - frame(in: .global).minY, width: size.width, height: 10)
+            return PaneDivision.fold(in: size, frame: hinge)
+        }
         if ProcessInfo.processInfo.environment["UITEST_VERTICAL_FOLD"] == "1" {
             let hinge = CGRect(x: size.width / 2 - 5, y: 0, width: 10, height: size.height)
             return PaneDivision.fold(in: size, frame: hinge)

@@ -32,6 +32,7 @@ struct AmiiboTagRow: View {
 
     var body: some View {
         rowContent
+            .libraryRowSeparator()
             .swipeActions(edge: .leading, allowsFullSwipe: false) { favouriteAction }
             .swipeActions(edge: .trailing, allowsFullSwipe: false) { editActions }
             .contextMenu {

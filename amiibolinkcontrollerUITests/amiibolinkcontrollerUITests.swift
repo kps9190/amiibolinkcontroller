@@ -455,6 +455,47 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
+    func testStackedSearchBar() {
+        let app = appWithTestLibrary()
+        let foldY: CGFloat = 272
+        app.launchEnvironment["UITEST_FOLD_Y"] = String(Double(foldY))
+        app.launch()
+        let enter = app.buttons["연결하지 않고 앱으로"]
+        XCTAssertTrue(enter.waitForExistence(timeout: 8))
+        enter.tap()
+
+        let search = app.buttons.matching(NSPredicate(format: "label IN %@", ["검색", "Search"])).firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        let source = app.buttons["search.source"]
+        let field = app.descendants(matching: .any)["search.query"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Mii")
+        let result = app.staticTexts["미토피아"].firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        // 화면이 키보드 때문에 줄어들어도 가상 접힘 선은 처음 위치에 있어야 한다.
+        XCTAssertLessThan(result.frame.maxY, foldY)
+        XCTAssertGreaterThan(source.frame.minY, foldY + 10)
+        XCTAssertEqual(source.frame.midY, field.frame.midY, accuracy: 5)
+        if app.keyboards.firstMatch.exists {
+            XCTAssertLessThanOrEqual(source.frame.maxY, app.keyboards.firstMatch.frame.minY)
+        }
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        source.tap()
+        let favourites = app.buttons["즐겨찾기"].firstMatch
+        XCTAssertTrue(favourites.waitForExistence(timeout: 5))
+        favourites.tap()
+        XCTAssertTrue(source.wait(for: \.label, toEqual: "즐겨찾기", timeout: 5))
+        XCTAssertGreaterThan(source.frame.minY, foldY + 10)
+        XCTAssertEqual(field.value as? String, "Mii")
+        app.buttons["닫기"].tap()
+        XCTAssertTrue(app.navigationBars["즐겨찾기"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testWideSearchBar() {
         let app = appWithTestLibrary()
         app.launchEnvironment["UITEST_VERTICAL_FOLD"] = "1"
@@ -484,11 +525,28 @@ final class amiibolinkcontrollerUITests: XCTestCase {
             shot.name = title
             shot.lifetime = .keepAlways
             add(shot)
-            source.tap()
             let destination = title == "즐겨찾기" ? "목록" : "즐겨찾기"
-            let option = app.buttons[destination].firstMatch
-            XCTAssertTrue(option.waitForExistence(timeout: 5))
-            option.tap()
+            if destination == "목록" {
+                // 왼쪽 하단에서 손을 떼지 않고 가운데 세그먼트로 밀어 선택한다.
+                let start = source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                let end = start.withOffset(CGVector(dx: 0, dy: -64))
+                start.press(forDuration: 0.45, thenDragTo: end)
+            } else {
+                source.tap()
+                let favourites = app.buttons["즐겨찾기"].firstMatch
+                let library = app.buttons["목록"].firstMatch
+                let settings = app.buttons["설정"].firstMatch
+                XCTAssertTrue(favourites.waitForExistence(timeout: 5))
+                XCTAssertLessThan(favourites.frame.midY, library.frame.midY)
+                XCTAssertLessThan(library.frame.midY, settings.frame.midY)
+                XCTAssertEqual(favourites.frame.midX, settings.frame.midX, accuracy: 2)
+                XCTAssertLessThan(library.frame.width, 90)
+                let selector = XCTAttachment(screenshot: app.screenshot())
+                selector.name = "세로 탭 선택기"
+                selector.lifetime = .keepAlways
+                add(selector)
+                favourites.tap()
+            }
             XCTAssertTrue(source.wait(for: \.label, toEqual: destination, timeout: 5))
             XCTAssertEqual(field.value as? String, "Mii")
             let result = app.staticTexts["미토피아"].firstMatch

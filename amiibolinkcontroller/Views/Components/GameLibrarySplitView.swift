@@ -52,6 +52,11 @@ struct GameFolderLink<Label: View>: View {
     @ViewBuilder var label: () -> Label
 
     var body: some View {
+        folderLink.libraryRowSeparator()
+    }
+
+    @ViewBuilder
+    private var folderLink: some View {
         if let selection {
             Button {
                 selection.wrappedValue = id
@@ -70,6 +75,12 @@ struct GameFolderLink<Label: View>: View {
 }
 
 extension View {
+    /// 사진 유무와 상관없이 행의 기본 여백부터 구분선을 그린다.
+    func libraryRowSeparator() -> some View {
+        listRowSeparator(.visible)
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+    }
+
     func libraryNavigationTitle(_ title: Text) -> some View {
         navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
