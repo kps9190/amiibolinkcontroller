@@ -133,6 +133,17 @@ struct CatalogTests {
         #expect(library.image(for: importedTag) == image)
         let importedFolder = try #require(library.game(for: importedTag))
         #expect(library.image(for: importedFolder) == image)
+        library.toggleFavourite(importedTag)
+        let snapshot = try #require(try library.makeExport())
+        let exported = try LibraryExportDocument(snapshot: snapshot).makeZIP()
+        let restored = AmiiboLibrary(url: directory.appending(path: "restored.json"))
+        try restored.importPackage(LibraryImport(data: exported))
+        #expect(restored.games.map(\.id) == library.games.map(\.id))
+        #expect(restored.favouriteTags.map(\.id) == [importedTag.id])
+        #expect(restored.file(for: importedTag) == binary)
+        #expect(restored.image(for: importedFolder) == image)
+        #expect(restored.image(for: importedTag) == image)
+
         #expect(library.image(for: localFolder) == nil)
         #expect(library.games.contains { $0.id == localFolder.id })
         #expect(library.errorMessage == nil)
@@ -253,6 +264,73 @@ struct CatalogTests {
         }
     }
 
+    @MainActor
+    @Test func exportedLibraryRoundTripsWithoutOverwritingLocalEdits() throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = AmiiboLibrary(url: directory.appending(path: "source.json"))
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 3, height: 3)).jpegData(withCompressionQuality: 0.8) {
+            $0.cgContext.setFillColor(UIColor.blue.cgColor)
+            $0.cgContext.fill(CGRect(x: 0, y: 0, width: 3, height: 3))
+        }
+        source.addGame(title: "Folder", subtitle: "Folder note", photo: image)
+        let folder = try #require(source.games.first)
+        source.addGame(title: "Empty", subtitle: "")
+        let binary = Data(repeating: 42, count: 540)
+        source.addTag(to: folder, title: "One", subtitle: "Note", data: binary, photo: image)
+        let snapshot = try #require(try source.makeExport())
+        let data = try LibraryExportDocument(snapshot: snapshot).makeZIP()
+        let archive = try Archive(data: data, accessMode: .read)
+        #expect(archive["catalog.json"] != nil)
+        #expect(archive["data.json"] == nil)
+        let url = directory.appending(path: "backup.zip")
+        try data.write(to: url)
+        let package = try LibraryImport.readFile(url)
+        let destination = directory.appending(path: "destination.json")
+        let library = AmiiboLibrary(url: destination)
+        library.addGame(title: "Existing", subtitle: "")
+        try library.importPackage(package)
+        let tag = try #require(library.tags.first)
+        #expect(tag.title == "One")
+        #expect(tag.subtitle == "Note")
+        #expect(library.game(for: tag)?.subtitle == "Folder note")
+        #expect(library.file(for: tag) == binary)
+        #expect(library.image(for: tag) == image)
+        #expect(library.image(for: folder) == image)
+        library.toggleFavourite(tag)
+        #expect(library.editTag(tag, title: "Edited", subtitle: "Local", data: Data([7])))
+        try library.importPackage(package)
+        let reopened = AmiiboLibrary(url: destination)
+        #expect(reopened.games.map(\.title) == ["Existing", "Folder", "Empty"])
+        #expect(reopened.tags.map(\.title) == ["Edited"])
+        #expect(reopened.favouriteTags.map(\.id) == [tag.id])
+        #expect(reopened.file(for: tag) == Data([7]))
+        #expect(reopened.catalogVersion == nil)
+    }
+
+    @MainActor
+    @Test func exportRequiresItsReferencedBin() throws {
+        let archive = try Archive(accessMode: .create)
+        let manifest = """
+        {"kind":"tagcabin-export","schemaVersion":1,"games":[{"id":"g","name":"Example"}],
+         "entries":[{"id":"tag","gameId":"g","dataId":"tag","name":"Data 1",
+                     "description":"","binPath":"bins/tag-1.bin"}]}
+        """
+        try addFile(Data(manifest.utf8), path: "catalog.json", to: archive)
+        let incomplete = try #require(archive.data)
+        #expect(throws: CatalogPackage.Failure.invalidPackage) { try LibraryImport(data: incomplete) }
+        let binary = Data(repeating: 0, count: 540)
+        try addFile(binary, path: "bins/tag-1.bin", to: archive)
+        let data = try #require(archive.data)
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let library = AmiiboLibrary(url: directory.appending(path: "library.json"))
+        try library.importPackage(LibraryImport(data: data))
+        let tag = try #require(library.tags.first)
+        #expect(library.game(for: tag)?.title == "Example")
+        #expect(library.file(for: tag) == binary)
+    }
+
     @Test func acceptsServerBasesAndDirectHTTPSZipLinks() throws {
         #expect(try CatalogPackage.downloadURL(from: "example.com/updates").absoluteString
                 == "https://example.com/updates/catalog.zip")
@@ -268,11 +346,15 @@ struct CatalogTests {
         configuration.protocolClasses = [CatalogDownloadStub.self]
         let session = URLSession(configuration: configuration)
         defer { session.invalidateAndCancel() }
-        let package = try await CatalogPackage.download(from: "example.com/updates", session: session)
+        let download = try await LibraryImport.download(from: "example.com/updates", session: session)
+        guard case let .catalog(package) = download else {
+            Issue.record("Expected a catalog update")
+            return
+        }
         let manifest = try JSONDecoder().decode(CatalogManifest.self, from: package.manifest)
         #expect(package.binaries.count == manifest.items.count)
         await #expect(throws: CatalogPackage.Failure.downloadFailed) {
-            try await CatalogPackage.download(from: "https://example.com/missing.zip", session: session)
+            try await LibraryImport.download(from: "https://example.com/missing.zip", session: session)
         }
     }
 }

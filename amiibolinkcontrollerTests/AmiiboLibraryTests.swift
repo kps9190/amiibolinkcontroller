@@ -25,7 +25,8 @@ struct AmiiboLibraryTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appending(path: "library.json")
         let library = try CatalogFixture.library(url: url)
-        #expect(try library.makeExport() == nil)
+        #expect(try AmiiboLibrary(url: url).makeExport() == nil)
+        #expect(try library.makeExport() != nil)
 
         let game = try #require(library.games.first(where: { $0.id == "zelda-botw" }))
         let sharedTag = try #require(library.tags.first(where: { $0.id == "ocarina-link" }))
@@ -50,8 +51,8 @@ struct AmiiboLibraryTests {
         let manifest = try JSONDecoder().decode(LibraryExportSnapshot.Manifest.self, from: json)
 
         #expect(manifest.schemaVersion == 1)
-        #expect(Set(manifest.games.map(\.id)) == ["zelda-botw", "zelda-totk", "android-game-5", "android-game-10"])
-        #expect(manifest.entries.count == 5)
+        #expect(manifest.games.map(\.id) == library.games.map(\.id))
+        #expect(manifest.entries.map(\.id) == library.tags.map(\.id))
         let shared = manifest.entries.filter { $0.dataId == sharedTag.dataID }
         #expect(shared.count == 4)
         let path = try #require(shared.first?.binPath)
@@ -61,6 +62,54 @@ struct AmiiboLibraryTests {
         #expect(custom.description == "설명")
         let customPath = try #require(custom.binPath)
         #expect(try read(customPath) == original)
+
+        // 같은 카탈로그를 나중에 설치해도 공유 데이터와 폴더는 한 번씩만 표시한다.
+        let restored = AmiiboLibrary(url: directory.appending(path: "restored.json"))
+        let backup = try LibraryImport(data: zip)
+        try restored.importPackage(backup)
+        #expect(restored.tags.count == library.tags.count)
+        #expect(restored.tags.allSatisfy { restored.file(for: $0) == library.file(for: $0) })
+        let catalog = try CatalogFixture.package.get()
+        try restored.importCatalog(catalog)
+        let version = restored.catalogVersion
+        try restored.importPackage(backup)
+        #expect(restored.catalogVersion == version)
+        #expect(Set(restored.games.map(\.id)).count == restored.games.count)
+        #expect(Set(restored.tags.map(\.id)).count == restored.tags.count)
+        #expect(restored.tags.count { $0.dataID == sharedTag.dataID } == 4)
+        #expect(restored.file(for: sharedTag) == original)
+    }
+
+    @MainActor
+    @Test func completeExportUsesVisibleRowsAndCurrentAttachments() throws {
+        let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let library = try CatalogFixture.library(url: directory.appending(path: "source.json"))
+        let tag = try #require(library.tags.first { $0.id == "ocarina-link" })
+        let removed = try #require(library.tags.first { $0.id == "totk-ocarina-link" })
+        let original = try #require(library.game(for: tag))
+        library.addGame(title: "Moved", subtitle: "")
+        let folder = try #require(library.games.last)
+        let replacement = Data(repeating: 13, count: 540)
+        #expect(library.editTag(tag, title: "Edited", subtitle: "Updated", data: replacement,
+                                destinationID: folder.id))
+        library.toggleFavourite(tag)
+        library.deleteTag(removed)
+        library.deleteGame(original)
+
+        let snapshot = try #require(try library.makeExport())
+        let zip = try LibraryExportDocument(snapshot: snapshot).makeZIP()
+        let destination = AmiiboLibrary(url: directory.appending(path: "destination.json"))
+        try destination.importPackage(LibraryImport(data: zip))
+        #expect(destination.games.map(\.id) == library.games.map(\.id))
+        #expect(destination.tags.map(\.id) == library.tags.map(\.id))
+        #expect(!destination.tags.contains { $0.id == removed.id })
+        #expect(!destination.games.contains { $0.id == original.id })
+        let saved = try #require(destination.favouriteTags.first)
+        #expect(saved.gameID == folder.id)
+        #expect(saved.title == "Edited")
+        #expect(saved.subtitle == "Updated")
+        #expect(destination.file(for: saved) == replacement)
     }
 
     @MainActor

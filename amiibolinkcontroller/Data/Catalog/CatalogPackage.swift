@@ -27,24 +27,14 @@ nonisolated struct CatalogPackage: Sendable {
     let gameImages: [String: Data]
     let itemImages: [String: Data]
 
-    /// 서버와 파일 앱에서 받은 ZIP을 같은 규칙으로 검사한다. 검사를 마친 데이터만 저장소에 전달한다.
     init(data: Data) throws {
-        guard data.count <= Self.maximumSize else { throw Failure.tooLarge }
-        guard let archive = try? Archive(data: data, accessMode: .read, pathEncoding: nil) else {
-            throw Failure.invalidPackage
-        }
-        let entries = archive.filter {
-            $0.type == .file && !$0.path.hasPrefix("__MACOSX/") && !$0.path.hasSuffix("/.DS_Store")
-        }
-        let manifests = entries.filter {
-            // catalog.json은 ZIP 루트 또는 하나의 상위 폴더 아래에 있어야 한다.
-            let parts = $0.path.split(separator: "/", omittingEmptySubsequences: false)
-            return (1...2).contains(parts.count) && parts.last == "catalog.json"
-        }
-        guard manifests.count == 1, let entry = manifests.first else { throw Failure.invalidPackage }
-        let prefix = entry.path.dropLast("catalog.json".count)
+        guard case let .catalog(package) = try LibraryImport(data: data) else { throw Failure.invalidPackage }
+        self = package
+    }
+
+    init(archive: Archive, entries: [Entry], prefix: String, manifest: Data) throws {
         let binPrefix = prefix + "bins/"
-        manifest = try Self.read(entry, from: archive, limit: 8 * 1024 * 1024)
+        self.manifest = manifest
 
         var totalSize = manifest.count
         var files: [String: Data] = [:]
@@ -85,20 +75,6 @@ nonisolated struct CatalogPackage: Sendable {
         itemImages = items
     }
 
-    static func readFile(_ url: URL) throws -> Self {
-        let accessed = url.startAccessingSecurityScopedResource()
-        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        var data = Data()
-        while data.count <= maximumSize {
-            let chunk = try handle.read(upToCount: min(64 * 1024, maximumSize + 1 - data.count))
-            guard let chunk, !chunk.isEmpty else { break }
-            data.append(chunk)
-        }
-        return try Self(data: data)
-    }
-
     static func downloadURL(from address: String) throws -> URL {
         let input = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let text = input.contains("://") ? input : "https://" + input
@@ -115,25 +91,7 @@ nonisolated struct CatalogPackage: Sendable {
         return url
     }
 
-    static func download(from address: String, session: URLSession = .shared) async throws -> Self {
-        let url = try downloadURL(from: address)
-        let request = URLRequest(url: url, timeoutInterval: 30)
-        let limit = DownloadLimit()
-        let (file, response): (URL, URLResponse)
-        do {
-            (file, response) = try await session.download(for: request, delegate: limit)
-        } catch {
-            if limit.wasExceeded { throw Failure.tooLarge }
-            throw error
-        }
-        defer { try? FileManager.default.removeItem(at: file) }
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-              http.url?.scheme?.lowercased() == "https" else { throw Failure.downloadFailed }
-        guard http.expectedContentLength <= Int64(maximumSize) else { throw Failure.tooLarge }
-        return try readFile(file)
-    }
-
-    private static func read(_ entry: Entry, from archive: Archive, limit: Int) throws -> Data {
+    static func read(_ entry: Entry, from archive: Archive, limit: Int) throws -> Data {
         // ZIP 헤더의 길이와 실제로 풀린 길이를 둘 다 검사하고 내용의 체크섬도 검증한다.
         guard entry.uncompressedSize > 0, entry.uncompressedSize <= limit else { throw Failure.invalidPackage }
         var data = Data()
@@ -145,7 +103,7 @@ nonisolated struct CatalogPackage: Sendable {
         return data
     }
 
-    private static func isSupportedImage(_ data: Data) -> Bool {
+    static func isSupportedImage(_ data: Data) -> Bool {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let type = CGImageSourceGetType(source) as String?,
               ["public.jpeg", "public.png", "org.webmproject.webp"].contains(type),
@@ -154,6 +112,26 @@ nonisolated struct CatalogPackage: Sendable {
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
               let height = properties[kCGImagePropertyPixelHeight] as? Int else { return false }
         return (1...1024).contains(width) && (1...1024).contains(height)
+    }
+}
+
+extension LibraryImport {
+    static func download(from address: String, session: URLSession = .shared) async throws -> Self {
+        let url = try CatalogPackage.downloadURL(from: address)
+        let request = URLRequest(url: url, timeoutInterval: 30)
+        let limit = DownloadLimit()
+        let (file, response): (URL, URLResponse)
+        do {
+            (file, response) = try await session.download(for: request, delegate: limit)
+        } catch {
+            if limit.wasExceeded { throw CatalogPackage.Failure.tooLarge }
+            throw error
+        }
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+              http.url?.scheme?.lowercased() == "https" else { throw CatalogPackage.Failure.downloadFailed }
+        guard http.expectedContentLength <= Int64(CatalogPackage.maximumSize) else { throw CatalogPackage.Failure.tooLarge }
+        return try readFile(file)
     }
 }
 

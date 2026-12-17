@@ -13,7 +13,24 @@ struct AmiiboSearchView: View {
     let scope: AmiiboSearchScope
     @Environment(AmiiboLibrary.self) private var library
 
+    @State private var favouriteFolderID: AmiiboGame.ID?
+
     var body: some View {
+        if scope == .favourites {
+            GeometryReader { geometry in
+                if let fold = geometry.activeFold {
+                    FlexFavouritesView(division: fold, selection: $favouriteFolderID,
+                                       searchTerm: query.trimmingCharacters(in: .whitespacesAndNewlines))
+                } else {
+                    NavigationStack { results }
+                }
+            }
+        } else {
+            librarySearch
+        }
+    }
+
+    private var librarySearch: some View {
         NavigationStack {
             DeviceAndDataView { results }
                 .navigationDestination(for: AmiiboGame.ID.self) { gameID in

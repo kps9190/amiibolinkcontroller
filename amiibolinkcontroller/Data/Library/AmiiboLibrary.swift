@@ -51,6 +51,18 @@ final class AmiiboLibrary {
         }
     }
 
+    func importPackage(_ package: LibraryImport) throws {
+        switch package {
+        case .catalog(let catalog):
+            try importCatalog(catalog)
+        case .backup(let backup):
+            if let loadError { throw loadError }
+            var next = contents
+            next.merge(backup)
+            try save(next)
+        }
+    }
+
     func importCatalog(_ package: CatalogPackage) throws {
         guard let catalogStore else { throw AmiiboCatalogStore.Failure.invalid }
         try catalogStore.install(package)
@@ -68,7 +80,9 @@ final class AmiiboLibrary {
 
     var games: [AmiiboGame] {
         // 새 카탈로그에 폴더가 없어도 편집한 항목의 보관 위치는 남긴다.
-        let current = catalog.games + contents.games
+        // 백업을 먼저 복원하고 나중에 같은 카탈로그를 설치해도 ID당 한 번만 표시한다.
+        let catalogIDs = Set(catalog.games.map(\.id))
+        let current = catalog.games + contents.games.filter { !catalogIDs.contains($0.id) }
         var ids = Set(current.map(\.id))
         let editedGames = (contents.editedTags ?? [:]).values.map(\.game).sorted { $0.id < $1.id }
         let retained = editedGames.filter { ids.insert($0.id).inserted }
@@ -80,9 +94,11 @@ final class AmiiboLibrary {
         let edited = contents.editedTags ?? [:]
         let ids = Set(catalog.tags.map(\.id))
         let retained = edited.values.map(\.tag).filter { !ids.contains($0.id) }.sorted { $0.id < $1.id }
+        let localIDs = Set(contents.tags.map(\.id))
         let catalogTags = catalog.tags.map { edited[$0.id]?.tag ?? $0 } + retained
         return catalogTags.filter {
-            contents.deletedGameIDs?.contains($0.gameID) != true && contents.deletedTagIDs?.contains($0.id) != true
+            !localIDs.contains($0.id) && contents.deletedGameIDs?.contains($0.gameID) != true
+                && contents.deletedTagIDs?.contains($0.id) != true
         } + contents.tags
     }
     var favouriteTags: [AmiiboTag] { tags.filter { contents.favourites.contains($0.id) } }
@@ -97,15 +113,15 @@ final class AmiiboLibrary {
 
     func makeExport() throws -> LibraryExportSnapshot? {
         if let loadError { throw loadError }
-        // 내보내기는 사용자 변경분과 그 항목이 속한 폴더를 사용한다. 빈 로컬 폴더도 포함한다.
-        let customIDs = Set(contents.tags.map(\.id)).union((contents.editedTags ?? [:]).keys)
-        let included = tags.filter { customIDs.contains($0.id) || contents.files[$0.dataID] != nil }
-        guard !included.isEmpty || !contents.games.isEmpty else { return nil }
-
-        let gameIDs = Set(included.map(\.gameID)).union(contents.games.map(\.id))
-        return try LibraryExportSnapshot(games: games.filter { gameIDs.contains($0.id) }, tags: included,
-                                         files: contents.files, gamePhotos: contents.gamePhotos ?? [:],
-                                         tagPhotos: contents.tagPhotos ?? [:])
+        // 화면과 동일한 목록을 기준으로 내보낸다. 빈 폴더와 이동된 항목은 남고 삭제한 항목은 빠진다.
+        let folders = games
+        let entries = tags
+        guard !folders.isEmpty || !entries.isEmpty else { return nil }
+        return try LibraryExportSnapshot(games: folders, tags: entries,
+                                         favourites: contents.favourites,
+                                         file: { self.file(for: $0) },
+                                         gamePhoto: { self.image(for: $0) },
+                                         tagPhoto: { self.image(for: $0) })
     }
 
     // MARK: - 사용자 변경
@@ -209,13 +225,17 @@ final class AmiiboLibrary {
         var next = contents
         change(&next)
         do {
-            try next.save(to: url)
-            // 디스크 저장이 성공한 뒤에만 화면의 목록을 갱신한다.
-            contents = next
+            try save(next)
             return true
         } catch {
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    private func save(_ next: LibraryContents) throws {
+        // 모든 첨부 파일과 목록을 같은 JSON에 원자적으로 저장한 뒤 화면에 반영한다.
+        try next.save(to: url)
+        contents = next
     }
 }

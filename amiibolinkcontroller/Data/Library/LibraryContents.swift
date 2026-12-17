@@ -40,6 +40,32 @@ struct LibraryContents: Codable {
         tagPhotos?[dataID] = photo
     }
 
+    mutating func merge(_ backup: LibraryBackup) {
+        // 기존 사용자의 변경 사항과 즐겨찾기를 우선하고, 삭제 후 다시 가져온 항목은 복원한다.
+        let localGames = Set(games.map(\.id))
+        for game in backup.manifest.games where !localGames.contains(game.id) {
+            deletedGameIDs?.remove(game.id)
+            games.append(AmiiboGame(id: game.id, title: game.name, subtitle: game.subtitle ?? "",
+                                    summary: game.description, alternateTitle: game.alternateTitle))
+            if let path = game.photoPath { setGamePhoto(backup.photos[path], for: game.id) }
+        }
+
+        let localTags = Set(tags.map(\.id))
+        let savedFavourites = Set(backup.manifest.favourites ?? [])
+        for entry in backup.manifest.entries {
+            guard !localTags.contains(entry.id), editedTags?[entry.id] == nil else { continue }
+            deletedTagIDs?.remove(entry.id)
+            tags.append(AmiiboTag(id: entry.id, gameID: entry.gameId, title: entry.name,
+                                  subtitle: entry.description, sharedID: entry.dataId,
+                                  alternateTitle: entry.alternateTitle))
+            if savedFavourites.contains(entry.id) { favourites.insert(entry.id) }
+            if files[entry.dataId] == nil { files[entry.dataId] = backup.files[entry.dataId] }
+            if let path = entry.photoPath, tagPhotos?[entry.dataId] == nil {
+                setTagPhoto(backup.photos[path], for: entry.dataId)
+            }
+        }
+    }
+
     mutating func reviseTag(_ tag: AmiiboTag, in game: AmiiboGame) {
         if let index = tags.firstIndex(where: { $0.id == tag.id }) {
             tags[index] = tag
