@@ -105,7 +105,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertTrue(update.exists)
         XCTAssertFalse(app.staticTexts["Bluetooth is unavailable."].exists)
         if app.frame.width >= 600 {
-            XCTAssertLessThan(connect.frame.midX, update.frame.midX)
+            XCTAssertTrue(connect.frame.maxX <= update.frame.minX || connect.frame.maxY <= update.frame.minY)
             let titleBar = app.navigationBars["Settings"]
             XCTAssertGreaterThanOrEqual(connect.frame.minY, titleBar.frame.maxY)
             let originalPosition = connect.frame.midY
@@ -328,7 +328,8 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertTrue(amiibo.waitForExistence(timeout: 5))
         if app.frame.width >= 600 {
             XCTAssertTrue(game.isHittable)
-            XCTAssertGreaterThan(amiibo.frame.minX, game.frame.minX)
+            XCTAssertTrue(amiibo.frame.minX >= game.frame.maxX || amiibo.frame.minY >= game.frame.maxY,
+                          "선택한 폴더의 데이터는 오른쪽 또는 아래 패널에 표시되어야 합니다.")
         } else {
             let detailBar = app.navigationBars["젤다의 전설 브레스 오브 더 와일드"]
             XCTAssertTrue(detailBar.waitForExistence(timeout: 5))
@@ -370,7 +371,8 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["태그 파일 연결됨"].exists)
         if app.frame.width >= 600 {
             XCTAssertTrue(favouriteGame.isHittable)
-            XCTAssertGreaterThan(amiibo.frame.minX, favouriteGame.frame.minX)
+            XCTAssertTrue(amiibo.frame.minX >= favouriteGame.frame.maxX || amiibo.frame.minY >= favouriteGame.frame.maxY,
+                          "선택한 폴더의 데이터는 오른쪽 또는 아래 패널에 표시되어야 합니다.")
         }
         XCTAssertFalse(app.buttons["데이터 추가"].exists)
     }

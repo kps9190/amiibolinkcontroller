@@ -23,13 +23,15 @@ struct FavouritesMainView: View {
 
     private var flatFavourites: some View {
         NavigationStack {
-            let tags = library.favouriteTags
-            List(tags) { tag in
-                AmiiboTagRow(tag: tag, showsGame: true, favouritesOnly: true)
-            }
-            .listStyle(.plain)
-            .overlay {
-                if tags.isEmpty { emptyFavourites }
+            DeviceAndDataView {
+                let tags = library.favouriteTags
+                List(tags) { tag in
+                    AmiiboTagRow(tag: tag, showsGame: true, favouritesOnly: true)
+                }
+                .listStyle(.plain)
+                .overlay {
+                    if tags.isEmpty { emptyFavourites }
+                }
             }
             .libraryNavigationTitle(Text("즐겨찾기"))
             .toolbar { viewModeControl }

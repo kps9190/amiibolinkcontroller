@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GameLibrarySplitView<Sidebar: View, Detail: View>: View {
+    @Environment(\.displayScale) private var displayScale
     let title: LocalizedStringKey
     @Binding var selection: AmiiboGame.ID?
     @ViewBuilder var sidebar: (Binding<AmiiboGame.ID?>?) -> Sidebar
@@ -8,14 +9,17 @@ struct GameLibrarySplitView<Sidebar: View, Detail: View>: View {
 
     var body: some View {
         GeometryReader { geometry in
-            if LibraryColumnLayout.usesTwoColumns(width: geometry.size.width) {
-                HStack(spacing: 0) {
+            let fold = geometry.activeFold
+            if let division = fold ?? PaneDivision.columns(width: geometry.size.width, spacing: 0) {
+                TwoPaneView(division: division) {
                     NavigationStack {
                         sidebar($selection)
                             .libraryNavigationTitle(Text(title))
                     }
-                    .frame(width: geometry.size.width / 2)
-                    Divider()
+                    .overlay(alignment: .trailing) {
+                        if fold == nil { Color(uiColor: .separator).frame(width: 1 / displayScale) }
+                    }
+                } second: {
                     NavigationStack {
                         detail(selection)
                     }
@@ -40,11 +44,6 @@ struct GameLibrarySplitView<Sidebar: View, Detail: View>: View {
             set: { selection = $0.last }
         )
     }
-}
-
-enum LibraryColumnLayout {
-    // 펼친 Duo는 세로에서도 두 칸을 쓸 수 있다. 방향이나 기기 이름 대신 실제 영역의 너비를 기준으로 한다.
-    static func usesTwoColumns(width: CGFloat) -> Bool { width >= 600 }
 }
 
 struct GameFolderLink<Label: View>: View {

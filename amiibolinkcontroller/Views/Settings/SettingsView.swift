@@ -69,8 +69,14 @@ struct SettingsView: View {
 
     private var settingsLayout: some View {
         GeometryReader { geometry in
-            if LibraryColumnLayout.usesTwoColumns(width: geometry.size.width) {
-                wideSettings(width: geometry.size.width)
+            if let division = geometry.activeFold ?? PaneDivision.columns(width: geometry.size.width, spacing: 28) {
+                TwoPaneView(division: division) {
+                    deviceColumn
+                } second: {
+                    List { featureSections }
+                        .scrollContentBackground(.hidden)
+                }
+                .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
             } else {
                 List {
                     Section {
@@ -81,17 +87,6 @@ struct SettingsView: View {
                 }
             }
         }
-    }
-
-    private func wideSettings(width: CGFloat) -> some View {
-        let columnSpacing: CGFloat = 28
-        return HStack(spacing: columnSpacing) {
-            deviceColumn.frame(width: (width - columnSpacing) / 2)
-
-            List { featureSections }
-                .scrollContentBackground(.hidden)
-        }
-        .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
     }
 
     private var deviceColumn: some View {

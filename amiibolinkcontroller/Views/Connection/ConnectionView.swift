@@ -15,31 +15,25 @@ struct ConnectionView: View {
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
-            // 닫힌 Duo처럼 높이가 부족한 가로 화면에서는 기기와 버튼을 좌우로 배치한다.
-            let isShortLandscape = size.width > size.height && size.height < 520
-
-            ScrollView {
-                if isShortLandscape {
-                    HStack(spacing: 24) {
-                        deviceArtwork(size: min(240, size.width * 0.34, max(0, size.height - 32)))
+            if let fold = geometry.activeFold {
+                let area = fold.firstSize(in: size)
+                TwoPaneView(division: fold) {
+                    deviceArtwork(size: min(293, max(0, min(area.width, area.height) - 32)))
+                } second: {
+                    // 조작 영역만 스크롤해 큰 글씨에서도 버튼이 접힌 선을 넘지 않도록 한다.
+                    ScrollView {
                         controls(spacing: 12, rowPadding: 5)
                             .frame(maxWidth: 340)
+                            .padding(16)
+                            .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity, minHeight: max(0, size.height - 32))
-                    .padding(16)
-                } else {
-                    VStack(spacing: 22) {
-                        deviceArtwork(size: min(293, max(0, size.width - 40)))
-                        controls(spacing: 22, rowPadding: 12)
-                    }
-                    // 남는 높이는 위아래에 균등하게 둬 기기 이미지와 버튼을 한 묶음으로 가운데에 놓는다.
-                    .frame(maxWidth: .infinity, minHeight: max(0, size.height - 40), alignment: .center)
-                    .padding(20)
+                    .defaultScrollAnchor(.center, for: .alignment)
+                    .scrollBounceBehavior(.basedOnSize)
+                    .multilineTextAlignment(.center)
                 }
+            } else {
+                standardLayout(size: size)
             }
-            .multilineTextAlignment(.center)
-            .defaultScrollAnchor(.center, for: .alignment)
-            .scrollBounceBehavior(.basedOnSize)
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
@@ -47,6 +41,34 @@ struct ConnectionView: View {
             case .guide: GettingStartedView()
             }
         }
+    }
+
+    private func standardLayout(size: CGSize) -> some View {
+        // 닫힌 Duo처럼 높이가 부족한 가로 화면에서는 기기와 버튼을 좌우로 배치한다.
+        let isShortLandscape = size.width > size.height && size.height < 520
+
+        return ScrollView {
+            if isShortLandscape {
+                HStack(spacing: 24) {
+                    deviceArtwork(size: min(240, size.width * 0.34, max(0, size.height - 32)))
+                    controls(spacing: 12, rowPadding: 5)
+                        .frame(maxWidth: 340)
+                }
+                .frame(maxWidth: .infinity, minHeight: max(0, size.height - 32))
+                .padding(16)
+            } else {
+                VStack(spacing: 22) {
+                    deviceArtwork(size: min(293, max(0, size.width - 40)))
+                    controls(spacing: 22, rowPadding: 12)
+                }
+                // 남는 높이는 위아래에 균등하게 둬 기기 이미지와 버튼을 한 묶음으로 가운데에 놓는다.
+                .frame(maxWidth: .infinity, minHeight: max(0, size.height - 40), alignment: .center)
+                .padding(20)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .defaultScrollAnchor(.center, for: .alignment)
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     private func deviceArtwork(size: CGFloat) -> some View {

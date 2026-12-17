@@ -46,7 +46,7 @@ struct AmiiboLibraryTests {
             _ = try archive.extract(entry) { bytes.append($0) }
             return bytes
         }
-        let json = try read("data.json")
+        let json = try read("catalog.json")
         let manifest = try JSONDecoder().decode(LibraryExportSnapshot.Manifest.self, from: json)
 
         #expect(manifest.schemaVersion == 1)

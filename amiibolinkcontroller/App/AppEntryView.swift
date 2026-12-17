@@ -33,7 +33,11 @@ struct AppEntryView: View {
             .overlayPreferenceValue(ConnectionDeviceFrame.self) { anchor in
                 if showingSplash {
                     GeometryReader { geometry in
-                        DeviceTransferSplash(destination: anchor.map { geometry[$0] }, arrival: arrival)
+                        DeviceTransferSplash(
+                            destination: anchor.map { geometry[$0] },
+                            artworkArea: geometry.activeFold?.firstSize(in: geometry.size),
+                            arrival: arrival
+                        )
                     }
                     .task {
                         do {
