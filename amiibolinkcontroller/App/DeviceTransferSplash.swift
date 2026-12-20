@@ -3,7 +3,6 @@ import SwiftUI
 struct DeviceTransferSplash: View, Animatable {
     static let duration = 2.45
     let destination: CGRect?
-    var artworkArea: CGSize? = nil
     var arrival: Double
     @State private var startDate = Date()
 
@@ -23,11 +22,10 @@ struct DeviceTransferSplash: View, Animatable {
             Canvas { context, size in
                 let elapsed = max(0, timeline.date.timeIntervalSince(startDate))
                 let pan = eased((elapsed - 0.93) / 0.94)
-                // 접힌 화면에서는 연결 화면의 기기가 놓일 패널 안에서 시작한다.
-                let area = artworkArea ?? size
-                let artworkSide = min(max(0, area.width - 40), area.height, 430)
+                // 접힘 방향과 관계없이 전체 화면 중앙에서 재생하고, 마지막에만 연결 화면의 기기 위치로 이동한다.
+                let artworkSide = min(max(0, size.width - 40), size.height, 430)
                 let scale = artworkSide / designSize
-                let origin = CGPoint(x: (area.width - artworkSide) / 2, y: (area.height - artworkSide) / 2)
+                let origin = CGPoint(x: (size.width - artworkSide) / 2, y: (size.height - artworkSide) / 2)
                 let panOffset = (receiver.x - designSize / 2) * pan
                 var scene = context
                 scene.translateBy(x: origin.x, y: origin.y)

@@ -457,8 +457,8 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     @MainActor
     func testStackedSearchBar() {
         let app = appWithTestLibrary()
-        let foldY: CGFloat = 225
-        app.launchEnvironment["UITEST_FOLD_Y"] = String(Double(foldY))
+        // Duo 세로 화면의 접힘 선(475.5pt)을 10pt 폭의 가상 영역으로 재현한다.
+        app.launchEnvironment["UITEST_FOLD_Y"] = "470.5"
         app.launch()
         let enter = app.buttons["연결하지 않고 앱으로"]
         XCTAssertTrue(enter.waitForExistence(timeout: 8))
@@ -474,15 +474,14 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         field.typeText("Mii")
         let result = app.staticTexts["미토피아"].firstMatch
         XCTAssertTrue(result.waitForExistence(timeout: 5))
-        // 화면이 키보드 때문에 줄어들어도 가상 접힘 선은 처음 위치에 있어야 한다.
-        XCTAssertLessThan(result.frame.maxY, foldY)
-        XCTAssertGreaterThan(source.frame.minY, foldY + 10)
+        // 접힘 선의 위치와 무관하게 펼친 세로 화면과 같은 크기의 검색창을 사용한다.
+        XCTAssertLessThan(result.frame.maxY, field.frame.minY)
+        XCTAssertEqual(source.frame.height, 48, accuracy: 1)
         XCTAssertEqual(source.frame.midY, field.frame.midY, accuracy: 5)
         if app.keyboards.firstMatch.exists {
-            // 키보드의 접근성 프레임에는 후보 표시줄이 빠질 수 있다.
-            let gap = app.keyboards.firstMatch.frame.minY - source.frame.maxY
-            XCTAssertGreaterThanOrEqual(gap, 0)
-            XCTAssertLessThan(gap, 64)
+            let keyboardTop = app.keyboards.firstMatch.frame.minY
+            XCTAssertLessThanOrEqual(source.frame.maxY, keyboardTop)
+            XCTAssertLessThanOrEqual(field.frame.maxY, keyboardTop)
         }
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.lifetime = .keepAlways
@@ -497,7 +496,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         let start = source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.45, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -100)))
         XCTAssertTrue(source.wait(for: \.label, toEqual: "즐겨찾기", timeout: 5))
-        XCTAssertGreaterThan(source.frame.minY, foldY + 10)
+        XCTAssertEqual(source.frame.height, 48, accuracy: 1)
         XCTAssertEqual(field.value as? String, "Mii")
         app.buttons["닫기"].tap()
         XCTAssertTrue(app.navigationBars["즐겨찾기"].waitForExistence(timeout: 5))

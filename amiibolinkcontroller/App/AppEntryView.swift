@@ -35,7 +35,6 @@ struct AppEntryView: View {
                     GeometryReader { geometry in
                         DeviceTransferSplash(
                             destination: anchor.map { geometry[$0] },
-                            artworkArea: geometry.activeFold?.firstSize(in: geometry.size),
                             arrival: arrival
                         )
                     }

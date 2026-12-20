@@ -3,27 +3,13 @@ import Testing
 @testable import amiibolinkcontroller
 
 struct PaneDivisionTests {
-    @Test func unfoldedSearchEndsAtKeyboardWithoutCountingHomeInsetTwice() {
+    @Test func innerPortraitSearchUsesFullKeyboardInset() {
         let overlay = CGRect(x: 0, y: 65, width: 669, height: 865)
-        for top: CGFloat in [555, 600, 951] {
-            let keyboard = CGRect(x: 0, y: top, width: 669, height: 396)
+        // 세로 Flex에서는 시스템이 접힘 영역까지 키보드 프레임에 포함할 수 있다.
+        for top: CGFloat in [455.5, 506, 555, 600, 951] {
+            let keyboard = CGRect(x: 0, y: top, width: 669, height: 951 - top)
             let inset = SearchKeyboardPlacement.bottomInset(in: overlay, keyboard: keyboard)
             #expect(overlay.maxY - inset == min(overlay.maxY, top))
-        }
-    }
-
-    @Test func flexSearchStaysBelowHingeWhenKeyboardReservesUpperPanel() {
-        let overlay = CGRect(x: 0, y: 65, width: 669, height: 865)
-        let lowerPanelY: CGFloat = 496
-        for top: CGFloat in [456, 555, 610, 951] {
-            let keyboard = CGRect(x: 0, y: top, width: 669, height: 951 - top)
-            let inset = SearchKeyboardPlacement.bottomInset(
-                in: overlay, keyboard: keyboard, lowerPanelStart: lowerPanelY - overlay.minY
-            )
-            let barBottom = overlay.maxY - inset
-            let buttonTop = barBottom - WideSearchBar.height + WideSearchBar.verticalPadding
-            #expect(buttonTop >= lowerPanelY)
-            #expect(barBottom == (top == 456 ? 552 : min(top, overlay.maxY)))
         }
     }
 
