@@ -43,7 +43,7 @@ struct FavouritesMainView: View {
                 }
                 .toolbar { viewModeControl }
         } detail: { selection in
-            if let game = games.first(where: { $0.id == selection }) {
+            if let game = library.favouriteGame(id: selection) {
                 GamesDetailView(game: game, favouritesOnly: true)
                     .id(game.id)
             } else {
@@ -51,10 +51,8 @@ struct FavouritesMainView: View {
                                        description: Text("폴더를 선택하면 즐겨찾기한 데이터가 표시됩니다."))
             }
         }
-        .onChange(of: games.map(\.id), initial: true) { _, available in
-            if let selectedGameID, !available.contains(selectedGameID) {
-                self.selectedGameID = nil
-            }
+        .onChange(of: library.favouriteGame(id: selectedGameID)?.id, initial: true) { _, available in
+            if available == nil, selectedGameID != nil { selectedGameID = nil }
         }
     }
 
@@ -101,7 +99,7 @@ private struct FlexFavouritesView: View {
         let games = library.favouriteGames
         // 마지막 즐겨찾기를 해제하면 남은 첫 폴더를 즉시 보여 준다.
         // 자동 선택은 좁은 화면의 내비게이션 경로에 기록하지 않는다.
-        let current = games.first { $0.id == selection } ?? games.first
+        let current = library.favouriteGame(id: selection) ?? games.first
         let activeSelection = Binding<AmiiboGame.ID?>(
             get: { current?.id },
             set: { selection = $0 }

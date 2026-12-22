@@ -8,13 +8,28 @@ struct LibraryIndex {
     let tags: [AmiiboTag]
     let gamesByID: [AmiiboGame.ID: AmiiboGame]
     let tagsByGame: [AmiiboGame.ID: [AmiiboTag]]
+    private let offsetByTagID: [AmiiboTag.ID: Int]
 
     init(catalog: AmiiboCatalog, local: LibraryContents) {
         let edits = local.editedTags ?? [:]
         games = Self.visibleGames(catalog: catalog, local: local, edits: edits)
         tags = Self.visibleTags(catalog: catalog, local: local, edits: edits)
-        gamesByID = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        gamesByID = Dictionary(games.lazy.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         tagsByGame = Dictionary(grouping: tags, by: \.gameID)
+        offsetByTagID = Dictionary(tags.enumerated().lazy.map { ($0.element.id, $0.offset) },
+                                   uniquingKeysWith: { first, _ in first })
+    }
+
+    func tag(id: AmiiboTag.ID) -> AmiiboTag? {
+        offsetByTagID[id].map { tags[$0] }
+    }
+
+    /// 즐겨찾기 변경 시 선택한 행의 위치만 정렬해 보관함 순서를 보존한다.
+    func selectedTags(_ ids: Set<AmiiboTag.ID>) -> [AmiiboTag] {
+        guard !ids.isEmpty else { return [] }
+        // 선택한 행이 많으면 전체 목록을 한 번 순회하는 편이 정렬보다 저렴하다.
+        if ids.count > tags.count / 2 { return tags.filter { ids.contains($0.id) } }
+        return ids.compactMap { offsetByTagID[$0] }.sorted().map { tags[$0] }
     }
 
     private static func visibleGames(catalog: AmiiboCatalog, local: LibraryContents,
@@ -70,11 +85,13 @@ struct FavouriteIndex {
     let rowIDsByDataID: [String: [AmiiboTag.ID]]
 
     init(library: LibraryIndex, rowIDs: Set<AmiiboTag.ID>) {
-        let selected = rowIDs.isEmpty ? [] : library.tags.filter { rowIDs.contains($0.id) }
+        let selected = library.selectedTags(rowIDs)
         let grouped = Dictionary(grouping: selected, by: \.gameID)
         tags = selected
         tagsByGame = grouped
-        games = library.games.filter { grouped[$0.id] != nil }
-        rowIDsByDataID = Dictionary(grouping: selected, by: \.dataID).mapValues { $0.map(\.id) }
+        games = grouped.isEmpty ? [] : library.games.filter { grouped[$0.id] != nil }
+        rowIDsByDataID = selected.reduce(into: [:]) { rows, tag in
+            rows[tag.dataID, default: []].append(tag.id)
+        }
     }
 }

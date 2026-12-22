@@ -1,6 +1,4 @@
-import ImageIO
 import SwiftUI
-import UIKit
 
 /// 기기를 세운 채 회전시키고, 검은 옆면이 카메라를 향할 때 색상을 바꾼다.
 struct DeviceTurntable: View {
@@ -8,7 +6,7 @@ struct DeviceTurntable: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var startDate = Date()
 
-    private static let frameCount = 96
+    private static let frameCount = TurntableFrames.frameCount
     private static let sideProfileFrame = 72.0
     private let rotationDuration = 4.8
 
@@ -56,7 +54,7 @@ struct DeviceTurntable: View {
     }
 
     static func draw(in context: GraphicsContext, rect: CGRect, frame: Int = 0, finish: Finish = .black) {
-        let variant = finish == .pattern ? "pattern" : "black"
+        let variant: TurntableFrames.Variant = finish == .pattern ? .pattern : .black
         guard let image = TurntableFrames.image(at: frame, variant: variant) else {
             context.draw(context.resolve(Image(.amiloop)), in: rect)
             return
@@ -70,7 +68,7 @@ struct DeviceTurntable: View {
         )
         context.draw(context.resolve(Image(uiImage: image)), in: fitted)
 
-        if let tint = finish.tint, let mask = TurntableFrames.image(at: frame, variant: "mask") {
+        if let tint = finish.tint, let mask = TurntableFrames.image(at: frame, variant: .mask) {
             var coating = context
             coating.clipToLayer { layer in
                 layer.draw(layer.resolve(Image(uiImage: mask)), in: fitted)
@@ -78,31 +76,5 @@ struct DeviceTurntable: View {
             coating.blendMode = .screen
             coating.fill(Path(fitted), with: .color(tint))
         }
-    }
-}
-
-private enum TurntableFrames {
-    // 896픽셀 정사각형 렌더에서 기기가 차지하는 중앙 영역만 저장한다. 그릴 때는 원래 위치와 비율을 복원한다.
-    static let crop = CGRect(x: 208.0 / 896, y: 72.0 / 896, width: 480.0 / 896, height: 752.0 / 896)
-
-    private static let cache: NSCache<NSString, UIImage> = {
-        let cache = NSCache<NSString, UIImage>()
-        cache.totalCostLimit = 24 * 1024 * 1024
-        return cache
-    }()
-
-    static func image(at frame: Int, variant: String) -> UIImage? {
-        let filename = String(format: "Device-%@-%02d", variant, frame)
-        let key = filename as NSString
-        if let image = cache.object(forKey: key) { return image }
-
-        let url = Bundle.main.url(forResource: filename, withExtension: "webp", subdirectory: "Turntable")
-            ?? Bundle.main.url(forResource: filename, withExtension: "webp")
-        guard let url, let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
-        guard let bitmap = CGImageSourceCreateImageAtIndex(source, 0, options) else { return nil }
-        let displayImage = UIImage(cgImage: bitmap)
-        cache.setObject(displayImage, forKey: key, cost: bitmap.bytesPerRow * bitmap.height)
-        return displayImage
     }
 }

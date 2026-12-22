@@ -91,6 +91,12 @@ final class AmiiboLibrary {
         id.flatMap { index.gamesByID[$0] }
     }
 
+    /// 같은 BIN이 여러 폴더에 있어도 즐겨찾기로 선택된 행이 있는 폴더만 연다.
+    func favouriteGame(id: AmiiboGame.ID?) -> AmiiboGame? {
+        guard let id, favourites.tagsByGame[id] != nil else { return nil }
+        return index.gamesByID[id]
+    }
+
     func game(for tag: AmiiboTag) -> AmiiboGame? { game(id: tag.gameID) }
 
     func tags(in game: AmiiboGame, favouritesOnly: Bool = false) -> [AmiiboTag] {
@@ -144,7 +150,6 @@ final class AmiiboLibrary {
 
     func deleteGame(_ game: AmiiboGame) {
         let removed = tags(in: game)
-        let remaining = tags.filter { $0.gameID != game.id }
         update { next in
             if catalog.games.contains(where: { $0.id == game.id })
                 || next.editedTags?.values.contains(where: { $0.game.id == game.id }) == true {
@@ -157,17 +162,16 @@ final class AmiiboLibrary {
             if !editedIDs.isEmpty {
                 next.deletedTagIDs = (next.deletedTagIDs ?? []).union(editedIDs)
             }
-            next.removeTags(removed, keeping: remaining)
+            next.removeTags(removed, from: index.tags)
         }
     }
 
     func deleteTag(_ tag: AmiiboTag) {
-        let remaining = tags.filter { $0.id != tag.id }
         update { next in
             if catalog.tags.contains(where: { $0.id == tag.id }) || next.editedTags?[tag.id] != nil {
                 next.deletedTagIDs = (next.deletedTagIDs ?? []).union([tag.id])
             }
-            next.removeTags([tag], keeping: remaining)
+            next.removeTags([tag], from: index.tags)
         }
     }
 
@@ -192,7 +196,7 @@ final class AmiiboLibrary {
                  destinationID: AmiiboGame.ID? = nil, photo: Data? = nil) -> Bool {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty, data?.isEmpty != true,
-              let current = tags.first(where: { $0.id == tag.id }),
+              let current = index.tag(id: tag.id),
               let game = game(id: destinationID ?? current.gameID) else { return false }
         let revised = AmiiboTag(id: current.id, gameID: game.id, title: title,
                                 subtitle: subtitle, sharedID: current.sharedID,

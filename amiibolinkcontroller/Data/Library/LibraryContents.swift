@@ -25,7 +25,10 @@ struct LibraryContents: Codable {
     func save(to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         // 저장 중 중단되더라도 다음 실행에서 부분적으로 기록된 JSON을 읽지 않도록 한 번에 교체한다.
-        try JSONEncoder().encode(self).write(to: url, options: .atomic)
+        // 사진과 BIN의 Base64 문자열에 포함된 슬래시는 이스케이프할 필요가 없다.
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .withoutEscapingSlashes
+        try encoder.encode(self).write(to: url, options: .atomic)
     }
 
     mutating func setGamePhoto(_ photo: Data?, for gameID: AmiiboGame.ID) {
@@ -76,16 +79,19 @@ struct LibraryContents: Codable {
         }
     }
 
-    mutating func removeTags(_ removed: [AmiiboTag], keeping remaining: [AmiiboTag]) {
+    mutating func removeTags(_ removed: [AmiiboTag], from visibleTags: [AmiiboTag]) {
         guard !removed.isEmpty else { return }
         let ids = Set(removed.map(\.id))
         tags.removeAll { ids.contains($0.id) }
 
         // 폴더마다 행 ID는 달라도 같은 dataID의 BIN·사진·즐겨찾기는 공유한다.
         // 다른 폴더에 행이 남아 있으면 즐겨찾기를 옮기고, 마지막 행이 지워질 때만 파일을 제거한다.
+        var unresolved = Set(removed.map(\.dataID))
         var firstRemainingIDByDataID: [String: String] = [:]
-        for tag in remaining where firstRemainingIDByDataID[tag.dataID] == nil {
+        for tag in visibleTags where !ids.contains(tag.id) {
+            guard unresolved.remove(tag.dataID) != nil else { continue }
             firstRemainingIDByDataID[tag.dataID] = tag.id
+            if unresolved.isEmpty { break }
         }
 
         for tag in removed {

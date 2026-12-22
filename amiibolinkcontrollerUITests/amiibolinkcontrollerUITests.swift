@@ -89,6 +89,22 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     }
 
     @MainActor
+    func testEnglishFavouritesSearchPrompt() {
+        let app = appWithTestLibrary()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let enter = app.buttons["Continue Without Connecting"]
+        XCTAssertTrue(enter.waitForExistence(timeout: 12))
+        enter.tap()
+        app.buttons["Favourites"].firstMatch.tap()
+        app.buttons["Search"].firstMatch.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.placeholderValue, "Search Favourites")
+        XCTAssertTrue(app.staticTexts["Search Favourites"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testEnglishUsesNeutralDeviceAndDataLabels() {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]

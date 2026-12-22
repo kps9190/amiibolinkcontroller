@@ -1,20 +1,14 @@
 import SwiftUI
 
 struct MainTabView: View {
-    private enum MainTab {
-        case favourites, games, settings, search
-    }
-
     private nonisolated enum SearchLayout: Equatable, Sendable {
         case native, wide, innerPortrait
     }
 
-    @State private var selectedTab: MainTab
-    @State private var tabBeforeSearch: MainTab
+    @State private var navigation: MainTabState
     @State private var searchLayout = SearchLayout.native
     @State private var hasHinge = false
     @State private var innerScreen = false
-    @State private var query = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(AmiiboLibrary.self) private var library
@@ -23,13 +17,11 @@ struct MainTabView: View {
     private var usesTabSelector: Bool { hasHinge || searchLayout != .native }
 
     init(startupScreen: StartupScreen = .defaultValue) {
-        let initialTab: MainTab = startupScreen == .favourites ? .favourites : .games
-        _selectedTab = State(initialValue: initialTab)
-        _tabBeforeSearch = State(initialValue: initialTab)
+        _navigation = State(initialValue: MainTabState(startupScreen: startupScreen))
     }
 
     var body: some View {
-        let showingSearch = usesTabSelector && selectedTab == .search
+        let showingSearch = usesTabSelector && navigation.isSearching
         let widePhone = UIDevice.current.userInterfaceIdiom == .phone && horizontalSizeClass == .regular
         let dockToKeyboard = searchLayout == .innerPortrait
         tabs
@@ -60,19 +52,19 @@ struct MainTabView: View {
                     ZStack(alignment: .top) {
                         Color.clear
                         if showingSearch {
-                            AmiiboSearchView(query: query, scope: searchScope)
-                                .id(searchScope)
+                            AmiiboSearchView(query: navigation.query, scope: navigation.scope)
+                                .id(navigation.scope)
                                 .padding(.bottom, WideSearchBar.height)
                                 .frame(maxHeight: .infinity, alignment: .top)
                                 .background(Color(uiColor: .systemBackground).ignoresSafeArea())
                                 .transition(.opacity)
                         }
                         WideSearchBar(
-                            query: $query,
+                            query: $navigation.query,
                             scope: selectorScope,
                             isPresented: showingSearch,
                             showSettings: { tabSelection.wrappedValue = .settings },
-                            close: { tabSelection.wrappedValue = tabBeforeSearch }
+                            close: { tabSelection.wrappedValue = navigation.current }
                         )
                         .frame(maxHeight: .infinity, alignment: .bottom)
                     }
@@ -123,44 +115,26 @@ struct MainTabView: View {
                 if usesTabSelector {
                     Color.clear
                 } else {
-                    AmiiboSearchView(query: query, scope: searchScope)
-                        .searchable(text: $query, prompt: searchScope.prompt)
+                    AmiiboSearchView(query: navigation.query, scope: navigation.scope)
+                        .searchable(text: $navigation.query, prompt: navigation.scope.prompt)
                 }
             }
-            .hidden(selectedTab == .settings)
+            .hidden(navigation.current == .settings)
         }
         .tabViewSearchActivation(.searchTabSelection)
     }
 
-    /// 검색 탭이 활성화된 뒤에도 진입 직전 탭을 기준으로 검색 범위를 유지한다.
-    private var searchScope: AmiiboSearchScope {
-        let source = selectedTab == .search ? tabBeforeSearch : selectedTab
-        return source == .favourites ? .favourites : .library
-    }
-
-    /// 검색창과 입력 포커스를 유지한 채 결과와 검색 종료 후 돌아갈 탭만 바꾼다.
     private var selectorScope: Binding<AmiiboSearchScope> {
-        Binding(get: { searchScope }, set: { scope in
+        Binding(get: { navigation.scope }, set: { scope in
             withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.28)) {
-                tabBeforeSearch = scope == .favourites ? .favourites : .games
+                navigation.scope = scope
             }
         })
     }
 
     private var tabSelection: Binding<MainTab> {
-        // 전환 버튼을 사용하는 화면에서는 원래 탭 위에 검색을 펼친다.
-        Binding(get: {
-            usesTabSelector && selectedTab == .search ? tabBeforeSearch : selectedTab
-        }, set: { next in
-            if next == .search, selectedTab != .search {
-                tabBeforeSearch = selectedTab
-                // 검색창이 닫힐 때 문구가 깜빡이지 않도록 다음 검색을 시작할 때 비운다.
-                query = ""
-            } else if !usesTabSelector && next != .search {
-                query = ""
-            }
-            selectedTab = next
-        })
+        Binding(get: { navigation.selection(overlay: usesTabSelector) },
+                set: { navigation.select($0, overlay: usesTabSelector) })
     }
 }
 
