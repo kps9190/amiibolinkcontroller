@@ -91,7 +91,7 @@ final class amiibolinkcontrollerUITests: XCTestCase {
     @MainActor
     func testEnglishFavouritesSearchPrompt() {
         let app = appWithTestLibrary()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"]
         app.launch()
         let enter = app.buttons["Continue Without Connecting"]
         XCTAssertTrue(enter.waitForExistence(timeout: 12))
@@ -119,6 +119,8 @@ final class amiibolinkcontrollerUITests: XCTestCase {
         let update = app.buttons["Update Data"]
         XCTAssertTrue(connect.waitForExistence(timeout: 5))
         XCTAssertTrue(update.exists)
+        // 미국 지역 설정에서도 앱 자체 문구는 영국식 영어를 사용한다.
+        XCTAssertTrue(app.descendants(matching: .any)["startupScreenPicker"].firstMatch.label.contains("Start-up Screen"))
         XCTAssertFalse(app.staticTexts["Bluetooth is unavailable."].exists)
         if app.frame.width >= 600 {
             XCTAssertTrue(connect.frame.maxX <= update.frame.minX || connect.frame.maxY <= update.frame.minY)

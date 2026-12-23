@@ -22,7 +22,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "View Privacy Policy on the Web"
+            "value" : "View Privacy Policy Online"
           }
         },
         "ko" : {
@@ -70,7 +70,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TagCabin does not require an account or collect personal information for advertising or usage analytics."
+            "value" : "You can use TagCabin without an account. TagCabin does not collect personal information for advertising or usage analytics."
           }
         },
         "ko" : {
@@ -102,7 +102,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bluetooth is used to find and connect to compatible devices and transfer the data you select. Imported files, lists, favourites, app settings, and the last mode and item sent for each connected device are stored on your device. The app does not send this information to the developer."
+            "value" : "TagCabin uses Bluetooth to find and connect to compatible devices and transfer the data you select. Your imported files, lists, favourites and app settings are stored on your iPhone or iPad. For each connected device, TagCabin also stores the last mode you selected and the last item you sent. TagCabin does not send this information to the developer."
           }
         },
         "ko" : {
@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you choose to download from a server, the app requests the update file from the HTTPS server you specify. That server may receive standard request information, such as your IP address. The server operator’s own policy governs how it handles that information."
+            "value" : "If you choose to download an update, TagCabin requests the file from the HTTPS server you specify. The server may receive standard request details, such as your IP address. The server operator’s privacy policy explains how it handles this information."
           }
         },
         "ko" : {
@@ -166,7 +166,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can remove local app data by deleting items you added in the app or by deleting the app. You can delete copies you exported to Files from the Files app. You can change Bluetooth access in iOS Settings."
+            "value" : "To remove data from your device, delete individual items in TagCabin or delete the app. You can delete exported copies in the Files app and change Bluetooth permissions in Settings."
           }
         },
         "ko" : {
@@ -185,7 +185,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@\n\nPress and hold the center button on the device for at least 5 seconds to reset it, then try connecting again."
+            "value" : "%@\n\nPress and hold the button in the centre of the device for at least 5 seconds to reset it. Then try connecting again."
           }
         },
         "ko" : {
@@ -359,7 +359,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bluetooth connected, but device communication setup timed out."
+            "value" : "Bluetooth connected, but the device took too long to get ready."
           }
         },
         "ko" : {
@@ -375,7 +375,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bluetooth connection setup timed out."
+            "value" : "The Bluetooth connection timed out."
           }
         },
         "ko" : {
@@ -391,7 +391,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Original project used for the Swift implementation of the Bluetooth protocol"
+            "value" : "Original project on which the Swift implementation of the Bluetooth protocol is based"
           }
         },
         "ko" : {
@@ -443,7 +443,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bluetooth connected, but the firmware version couldn't be read."
+            "value" : "Bluetooth connected, but TagCabin couldn’t read the firmware version."
           }
         },
         "ko" : {
@@ -492,7 +492,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MIT License"
+            "value" : "MIT Licence"
           }
         },
         "ko" : {
@@ -759,7 +759,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retrying connection"
+            "value" : "Reconnecting…"
           }
         },
         "ko" : {
@@ -795,7 +795,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The device disconnected."
+            "value" : "The connection to the device was lost."
           }
         },
         "ko" : {
@@ -813,7 +813,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The device did not respond in time."
+            "value" : "The device didn’t respond in time."
           }
         },
         "ko" : {
@@ -863,7 +863,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The device returned an invalid write response. Send the data again."
+            "value" : "The device sent an invalid response. Try writing the data again."
           }
         },
         "ko" : {
@@ -879,7 +879,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The device did not confirm the mode change."
+            "value" : "The device didn’t confirm the mode change."
           }
         },
         "ko" : {
@@ -985,7 +985,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The current data will be replaced with a blank tag before the device settings are reset."
+            "value" : "TagCabin will replace the current data with a blank tag and then reset the device settings."
           }
         },
         "ko" : {
@@ -1194,7 +1194,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your exported data was imported."
+            "value" : "Your exported data has been imported."
           }
         },
         "ko" : {
@@ -1212,7 +1212,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The data catalog was updated."
+            "value" : "The data catalogue has been updated."
           }
         },
         "ko" : {
@@ -1450,7 +1450,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The license text could not be loaded."
+            "value" : "Couldn’t load the licence text."
           }
         },
         "ko" : {
@@ -1518,7 +1518,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open a folder in List and tap Write on the item you want to send."
+            "value" : "In the List tab, open a folder and tap Write next to the item you want to send."
           }
         },
         "ko" : {
@@ -2036,7 +2036,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Startup Screen"
+            "value" : "Start-up Screen"
           }
         },
         "ko" : {
@@ -2159,7 +2159,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap Connect and select your device. You can also browse the list without connecting."
+            "value" : "Tap Connect and select your device. You can also browse your library without connecting."
           }
         },
         "ko" : {
@@ -2209,7 +2209,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Source Licenses"
+            "value" : "Open Source Licences"
           }
         },
         "ko" : {
@@ -2225,7 +2225,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a valid data update ZIP file."
+            "value" : "Choose a valid ZIP file to update your data."
           }
         },
         "ko" : {
@@ -2421,7 +2421,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Could not open the saved data library."
+            "value" : "Couldn’t open your saved library."
           }
         },
         "ko" : {
@@ -2439,7 +2439,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Changes could not be saved because the data library could not be opened."
+            "value" : "TagCabin couldn’t open your library, so your changes haven’t been saved."
           }
         },
         "ko" : {
@@ -2654,7 +2654,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Favourite Data"
+            "value" : "No Favourites"
           }
         },
         "ko" : {
@@ -2740,7 +2740,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The catalog JSON is invalid."
+            "value" : "The catalogue contains invalid JSON."
           }
         },
         "ko" : {
@@ -2994,7 +2994,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Firmware updates aren't supported yet."
+            "value" : "Firmware updates aren’t supported yet."
           }
         },
         "ko" : {
@@ -3093,7 +3093,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In a folder, tap +, enter a name, and select a BIN file."
+            "value" : "Open a folder, tap +, enter a name and choose a BIN file."
           }
         },
         "ko" : {
@@ -3141,7 +3141,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select a folder to view your favourite data."
+            "value" : "Select a folder to see your favourites."
           }
         },
         "ko" : {
@@ -3291,7 +3291,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This catalog is the same version or older."
+            "value" : "You already have this version of the catalogue or a newer one."
           }
         },
         "ko" : {

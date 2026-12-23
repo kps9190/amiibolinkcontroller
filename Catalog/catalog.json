@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 8,
+  "catalogVersion": 1,
   "games": [
     {
       "id": "zelda-botw",
@@ -284,7 +284,7 @@
         "ko": "사이버 섀도우"
       },
       "summary": {
-        "en": "Character-specific fairy companion and color palette",
+        "en": "Character-specific fairy companion and colour palette",
         "ko": "캐릭터별 요정 동료, 색상 팔레트"
       }
     },
@@ -361,7 +361,7 @@
         "ko": "메가바이트 펀치"
       },
       "summary": {
-        "en": "Exclusive fighter colors",
+        "en": "Exclusive fighter colours",
         "ko": "격투 캐릭터 전용 색상"
       }
     },
@@ -427,7 +427,7 @@
         "ko": "몬스터 헌터 스토리즈 2 파멸의 날개"
       },
       "summary": {
-        "en": "Character armor, Hunter stickers, fortunes, random items",
+        "en": "Character armour, Hunter stickers, fortunes, random items",
         "ko": "캐릭터 방어구, 헌터 스티커, 점괘, 무작위 아이템"
       }
     },
@@ -438,7 +438,7 @@
         "ko": "포켓몬 테켄 DX"
       },
       "summary": {
-        "en": "Random titles, customization options, gold",
+        "en": "Random titles, customisation options, gold",
         "ko": "무작위 칭호, 꾸미기 옵션, 골드"
       }
     },
@@ -482,7 +482,7 @@
         "ko": "삽질 기사"
       },
       "summary": {
-        "en": "Challenges, customizable gear, outfits, fairy companion",
+        "en": "Challenges, customisable gear, outfits, fairy companion",
         "ko": "챌린지, 장비 꾸미기, 특수 의상, 요정 동료"
       }
     },
@@ -526,7 +526,7 @@
         "ko": "슈퍼 커비 헌터즈"
       },
       "summary": {
-        "en": "5, 10, or 20 fragments per scan",
+        "en": "5, 10 or 20 fragments per scan",
         "ko": "항목별 조각 5·10·20개"
       }
     },
@@ -698,7 +698,7 @@
     {
       "id": "0000000002380602",
       "title": {
-        "en": "8-Bit Mario Classic Color",
+        "en": "8-Bit Mario Classic Colour",
         "ko": "8비트 마리오 - 클래식 컬러"
       }
     },
@@ -1252,7 +1252,7 @@
     {
       "id": "0181050103bf0502",
       "title": {
-        "en": "Isabelle – Sweater",
+        "en": "Isabelle – Jumper",
         "ko": "여울 - 스웨터"
       }
     },
@@ -5853,7 +5853,7 @@
     {
       "id": "0000000002390602",
       "title": {
-        "en": "Mario – Modern Colors",
+        "en": "Mario – Modern Colours",
         "ko": "8비트 마리오 - 모던 컬러"
       }
     },
@@ -6308,126 +6308,126 @@
     {
       "id": "09cd010102aa0e02",
       "title": {
-        "en": "Baby Luigi - Soccer",
+        "en": "Baby Luigi - Football",
         "ko": "베이비루이지 - 축구"
       }
     },
     {
       "id": "09cc010102a50e02",
       "title": {
-        "en": "Baby Mario - Soccer",
+        "en": "Baby Mario - Football",
         "ko": "베이비마리오 - 축구"
       }
     },
     {
       "id": "09ce010102af0e02",
       "title": {
-        "en": "Birdo - Soccer",
+        "en": "Birdo - Football",
         "ko": "캐서린 - 축구"
       }
     },
     {
       "id": "09cb010102a00e02",
       "title": {
-        "en": "Boo - Soccer",
+        "en": "Boo - Football",
         "ko": "부끄부끄 - 축구"
       }
     },
     {
       "id": "09ca0101029b0e02",
       "title": {
-        "en": "Bowser Jr - Soccer",
+        "en": "Bowser Jr - Football",
         "ko": "쿠파주니어 - 축구"
       }
     },
     {
       "id": "09c9010102960e02",
       "title": {
-        "en": "Bowser - Soccer",
+        "en": "Bowser - Football",
         "ko": "쿠파 - 축구"
       }
     },
     {
       "id": "09c3010102780e02",
       "title": {
-        "en": "Daisy - Soccer",
+        "en": "Daisy - Football",
         "ko": "데이지 - 축구"
       }
     },
     {
       "id": "09c8010102910e02",
       "title": {
-        "en": "Diddy Kong - Soccer",
+        "en": "Diddy Kong - Football",
         "ko": "디디콩 - 축구"
       }
     },
     {
       "id": "09c70101028c0e02",
       "title": {
-        "en": "Donkey Kong - Soccer",
+        "en": "Donkey Kong - Football",
         "ko": "동키콩 - 축구"
       }
     },
     {
       "id": "09c10101026e0e02",
       "title": {
-        "en": "Luigi - Soccer",
+        "en": "Luigi - Football",
         "ko": "루이지 - 축구"
       }
     },
     {
       "id": "09c0010102690e02",
       "title": {
-        "en": "Mario - Soccer",
+        "en": "Mario - Football",
         "ko": "마리오 - 축구"
       }
     },
     {
       "id": "09d0010102b90e02",
       "title": {
-        "en": "Metal Mario - Soccer",
+        "en": "Metal Mario - Football",
         "ko": "메탈마리오 - 축구"
       }
     },
     {
       "id": "09c2010102730e02",
       "title": {
-        "en": "Peach - Soccer",
+        "en": "Peach - Football",
         "ko": "피치 - 축구"
       }
     },
     {
       "id": "09d1010102be0e02",
       "title": {
-        "en": "Pink Gold Peach - Soccer",
+        "en": "Pink Gold Peach - Football",
         "ko": "핑크골드피치 - 축구"
       }
     },
     {
       "id": "09cf010102b40e02",
       "title": {
-        "en": "Rosalina - Soccer",
+        "en": "Rosalina - Football",
         "ko": "로젤리나 - 축구"
       }
     },
     {
       "id": "09c6010102870e02",
       "title": {
-        "en": "Waluigi - Soccer",
+        "en": "Waluigi - Football",
         "ko": "와루이지 - 축구"
       }
     },
     {
       "id": "09c5010102820e02",
       "title": {
-        "en": "Wario - Soccer",
+        "en": "Wario - Football",
         "ko": "와리오 - 축구"
       }
     },
     {
       "id": "09c40101027d0e02",
       "title": {
-        "en": "Yoshi - Soccer",
+        "en": "Yoshi - Football",
         "ko": "요시 - 축구"
       }
     },
@@ -7306,7 +7306,7 @@
       "gameId": "zelda-totk",
       "itemId": "0100000000040002",
       "summary": {
-        "en": "Twilight Set, Traveler’s Sword and Shield, paraglider fabric, fruit, horse",
+        "en": "Twilight Set, Traveller’s Sword and Shield, paraglider fabric, fruit, horse",
         "ko": "황혼의 용사 세트, 여행자의 검과 방패, 패러세일 원단, 과일, 말"
       }
     },
@@ -7333,7 +7333,7 @@
       "gameId": "zelda-totk",
       "itemId": "01000000034d0902",
       "summary": {
-        "en": "Twilight Set, Traveler’s Sword and Shield, paraglider fabric, fruit, horse",
+        "en": "Twilight Set, Traveller’s Sword and Shield, paraglider fabric, fruit, horse",
         "ko": "황혼의 용사 세트, 여행자의 검과 방패, 패러세일 원단, 과일, 말"
       }
     },
@@ -7351,7 +7351,7 @@
       "gameId": "zelda-totk",
       "itemId": "01000000034f0902",
       "summary": {
-        "en": "Hero Set, paraglider fabric, Traveler’s and Soldier’s swords and shields, Rupees",
+        "en": "Hero Set, paraglider fabric, Traveller’s and Soldier’s swords and shields, Rupees",
         "ko": "시작의 용사 세트, 패러세일 원단, 여행자·병사의 검과 방패, 루피"
       }
     },
@@ -7396,7 +7396,7 @@
       "gameId": "zelda-totk",
       "itemId": "0100010000160002",
       "summary": {
-        "en": "Wind Set, paraglider fabric, Sea-Breeze Boomerang, Traveler’s and Soldier’s swords, fish",
+        "en": "Wind Set, paraglider fabric, Sea-Breeze Boomerang, Traveller’s and Soldier’s swords, fish",
         "ko": "바람의 용사 세트, 패러세일 원단, 바닷바람의 부메랑, 여행자·병사의 검, 생선"
       }
     },
@@ -7405,7 +7405,7 @@
       "gameId": "zelda-totk",
       "itemId": "0100010003500902",
       "summary": {
-        "en": "Wind Set, paraglider fabric, Sea-Breeze Boomerang, Traveler’s and Soldier’s swords, fish",
+        "en": "Wind Set, paraglider fabric, Sea-Breeze Boomerang, Traveller’s and Soldier’s swords, fish",
         "ko": "바람의 용사 세트, 패러세일 원단, 바닷바람의 부메랑, 여행자·병사의 검, 생선"
       }
     },
@@ -7513,7 +7513,7 @@
       "gameId": "zelda-totk",
       "itemId": "0140000003550902",
       "summary": {
-        "en": "Guardian spears, shields, and swords, ancient parts and cores, gems and arrows",
+        "en": "Guardian spears, shields and swords, ancient parts and cores, gems and arrows",
         "ko": "가디언의 창·방패·나이프, 고대 병기 부품과 코어, 보석·화살"
       }
     },
@@ -7593,7 +7593,7 @@
       "gameId": "zelda-botw",
       "itemId": "0100000000040002",
       "summary": {
-        "en": "Twilight Set, Traveler’s Sword and Shield, fruit, horse",
+        "en": "Twilight Set, Traveller’s Sword and Shield, fruit, horse",
         "ko": "황혼의 용사 세트, 여행자의 검과 방패, 과일, 말"
       }
     },
@@ -7620,7 +7620,7 @@
       "gameId": "zelda-botw",
       "itemId": "01000000034d0902",
       "summary": {
-        "en": "Twilight Set, Traveler’s Sword and Shield, fruit, horse",
+        "en": "Twilight Set, Traveller’s Sword and Shield, fruit, horse",
         "ko": "황혼의 용사 세트, 여행자의 검과 방패, 과일, 말"
       }
     },
@@ -7629,7 +7629,7 @@
       "gameId": "zelda-botw",
       "itemId": "01000000034e0902",
       "summary": {
-        "en": "Sky Set, White Sword of the Sky, Soldier’s and Traveler’s swords and shields, Rupees",
+        "en": "Sky Set, White Sword of the Sky, Soldier’s and Traveller’s swords and shields, Rupees",
         "ko": "하늘의 용사 세트, 천공의 백인검, 병사·여행자의 검과 방패, 루피"
       }
     },
@@ -7638,7 +7638,7 @@
       "gameId": "zelda-botw",
       "itemId": "01000000034f0902",
       "summary": {
-        "en": "Hero Set, Traveler’s and Soldier’s swords and shields, Rupees",
+        "en": "Hero Set, Traveller’s and Soldier’s swords and shields, Rupees",
         "ko": "시작의 용사 세트, 여행자·병사의 검과 방패, 루피"
       }
     },
@@ -7683,7 +7683,7 @@
       "gameId": "zelda-botw",
       "itemId": "0100010000160002",
       "summary": {
-        "en": "Wind Set, Sea-Breeze Boomerang, Traveler’s and Soldier’s swords, fish",
+        "en": "Wind Set, Sea-Breeze Boomerang, Traveller’s and Soldier’s swords, fish",
         "ko": "바람의 용사 세트, 바닷바람의 부메랑, 여행자·병사의 검, 생선"
       }
     },
@@ -7692,7 +7692,7 @@
       "gameId": "zelda-botw",
       "itemId": "0100010003500902",
       "summary": {
-        "en": "Wind Set, Sea-Breeze Boomerang, Traveler’s and Soldier’s swords, fish",
+        "en": "Wind Set, Sea-Breeze Boomerang, Traveller’s and Soldier’s swords, fish",
         "ko": "바람의 용사 세트, 바닷바람의 부메랑, 여행자·병사의 검, 생선"
       }
     },

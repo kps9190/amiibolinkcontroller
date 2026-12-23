@@ -5,15 +5,18 @@ Subtitle
 Tag Library & Device Transfer
 
 Promotional Text
-Organise tags into folders and find favourites fast. TagCabin supports iPhone Duo.
+Organise your tags into folders and keep your favourites close at hand. On iPhone Duo, see folders and tags side by side.
 
 Description
-TagCabin helps you organise tag data and write it to a compatible Bluetooth device. Import your own BIN files, add names and notes, and keep the tags you use most in Favourites.
+TagCabin helps you organise your tag library and write tags to a compatible Bluetooth device. Import your own BIN files, add photos and descriptions, and save the tags you use most to Favourites.
 
-• Folders and favourites — Organise tags by folder and browse favourites in a single list or grouped by folder.
-• Photos and notes — Add photos to folders and tags. Edit names and descriptions whenever you need to.
-• Write to a device — Connect a compatible Bluetooth device, then tap Write next to the tag you want to send.
-• ZIP updates and export — Enter a server address or choose a ZIP file from Files to update your data. Export items you added or edited as a ZIP containing JSON, BIN files and any photos you added.
-• Supports iPhone Duo
+• Folders and favourites — Browse your favourites in one list or group them by folder.
+• Photos and descriptions — Add photos to folders and tags so you can recognise them at a glance. Edit names and descriptions at any time.
+• Search — Find folders and tags across your library or search just your favourites.
+• Wireless transfer — Connect your device and tap Write next to the tag you want to send.
+• Import and export — Choose a ZIP file in the Files app or enter a server address to update your library. Export your entire library as a ZIP file, including your folders, favourites, BIN files and photos.
+• iPhone Duo — View your folders and the tags in the selected folder side by side.
 
-Writing requires a compatible device. You can organise your library without connecting one.
+TagCabin comes with an empty library. Import your own files to get started.
+
+Wireless data transfer requires a compatible Bluetooth device, such as AmiLoop or AmiiboLink. You can organise your library without connecting a device.

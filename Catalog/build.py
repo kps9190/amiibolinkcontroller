@@ -5,7 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build a catalog update ZIP.")
+    parser = argparse.ArgumentParser(description="Build a catalogue update ZIP.")
     parser.add_argument("manifest", type=Path)
     parser.add_argument("source_zip", type=Path)
     parser.add_argument("output_zip", type=Path)
