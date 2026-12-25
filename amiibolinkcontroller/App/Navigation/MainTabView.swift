@@ -77,6 +77,7 @@ struct MainTabView: View {
         TabView(selection: tabSelection) {
             Tab(value: MainTab.favourites) {
                 FavouritesMainView()
+                    .id(library.resetID)
                     .background(MainTabIcons())
             } label: {
                 MainTabItem.favourites.label
@@ -84,6 +85,7 @@ struct MainTabView: View {
 
             Tab(value: MainTab.games) {
                 GamesView()
+                    .id(library.resetID)
                     .background(MainTabIcons())
             } label: {
                 MainTabItem.games.label

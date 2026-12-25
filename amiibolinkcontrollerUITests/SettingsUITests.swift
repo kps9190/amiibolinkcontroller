@@ -2,6 +2,38 @@ import XCTest
 
 extension amiibolinkcontrollerUITests {
     @MainActor
+    func testCatalogResetRequiresConfirmation() {
+        // 테스트 전용 JSON을 사용해 개인 보관함을 건드리지 않는다.
+        let app = appWithTestLibrary()
+        app.launch()
+        let skip = app.buttons["연결하지 않고 앱으로"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 12))
+        skip.tap()
+        let list = app.buttons["목록"].firstMatch
+        let settings = app.buttons["설정"].firstMatch
+        let folder = app.buttons["미토피아"].firstMatch
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        list.tap()
+        XCTAssertTrue(folder.waitForExistence(timeout: 5))
+        settings.tap()
+        let reset = app.buttons["카탈로그 초기화"]
+        let confirmation = app.alerts["앱 카탈로그를 초기화할까요?"]
+        reset.tap()
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        confirmation.buttons["취소"].tap()
+        list.tap()
+        XCTAssertTrue(folder.waitForExistence(timeout: 5))
+        settings.tap()
+        reset.tap()
+        confirmation.buttons["모두 삭제"].tap()
+        let done = app.staticTexts["카탈로그를 초기화했습니다."]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        list.tap()
+        XCTAssertTrue(app.buttons["폴더 생성"].waitForExistence(timeout: 5))
+        XCTAssertFalse(folder.exists)
+    }
+
+    @MainActor
     func testEnglishUsesNeutralDeviceAndDataLabels() {
         let app = makeApp(language: "en", locale: "en_US")
         app.launch()

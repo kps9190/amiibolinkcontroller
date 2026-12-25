@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var exporting = false
     @State private var exportDocument: LibraryExportDocument?
     @State private var alert: SettingsAlert?
+    @State private var resetResult: Result<Void, Error>?
 
     private enum SettingsSheet: Hashable, Identifiable {
         case connect, updateCatalog, guide
@@ -21,13 +22,14 @@ struct SettingsView: View {
     }
 
     private enum SettingsAlert {
-        case reset
+        case resetDevice, resetCatalog
         case notice(title: LocalizedStringKey, message: String)
         case failure(String)
 
         var title: LocalizedStringKey {
             switch self {
-            case .reset: "기기를 초기화할까요?"
+            case .resetDevice: "기기를 초기화할까요?"
+            case .resetCatalog: "앱 카탈로그를 초기화할까요?"
             case .notice(let title, _): title
             case .failure: "오류"
             }
@@ -35,8 +37,10 @@ struct SettingsView: View {
 
         var message: Text {
             switch self {
-            case .reset:
+            case .resetDevice:
                 Text("기기의 현재 데이터를 빈 태그로 교체한 뒤 설정을 초기화합니다.")
+            case .resetCatalog:
+                Text("가져오거나 직접 추가한 모든 폴더, 데이터, BIN 파일, 사진과 즐겨찾기가 삭제됩니다. 연결된 기기와 앱 설정은 유지됩니다. 되돌릴 수 없으니 필요하면 먼저 데이터를 내보내세요.")
             case .notice(_, let message), .failure(let message):
                 Text(message)
             }
@@ -135,6 +139,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var featureSections: some View {
         startupSection
+        libraryActionsSection
         deviceActionsSection
 
         if connected, let progress = amiLoop.progress {
@@ -167,6 +172,36 @@ struct SettingsView: View {
         }
     }
 
+    // 보관함 초기화는 Bluetooth 연결과 무관하므로 기기 조작과 섹션을 구분한다.
+    private var libraryActionsSection: some View {
+        Section {
+            Button("데이터 업데이트") {
+                resetResult = nil
+                sheet = .updateCatalog
+            }
+            Button("데이터 내보내기", action: exportLibrary)
+            Button("카탈로그 초기화", role: .destructive) {
+                resetResult = nil
+                alert = .resetCatalog
+            }
+            .disabled(amiLoop.busy)
+        } footer: {
+            // 확인창이 닫히는 동안 두 번째 알림을 띄우지 않고 같은 영역에 결과를 표시한다.
+            if let resetResult {
+                switch resetResult {
+                case .success:
+                    if library.games.isEmpty, library.catalogVersion == nil {
+                        Label("카탈로그를 초기화했습니다.", systemImage: "checkmark.circle")
+                    }
+                case .failure(let error):
+                    Label(error.localizedDescription, systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.red)
+                }
+            }
+        }
+        .onDisappear { resetResult = nil }
+    }
+
     private var deviceActionsSection: some View {
         Section {
             // 펌웨어 업데이트가 준비되면 이 버튼을 다시 표시한다.
@@ -177,11 +212,7 @@ struct SettingsView: View {
                     : String(localized: "펌웨어를 업데이트하려면 먼저 기기를 연결해 주세요."))
             }
             */
-            Button("데이터 업데이트") {
-                sheet = .updateCatalog
-            }
             if connected { modeMenu }
-            Button("데이터 내보내기", action: exportLibrary)
             Button("기기 초기화", role: .destructive, action: requestReset)
                 .disabled(amiLoop.busy)
         }
@@ -189,7 +220,7 @@ struct SettingsView: View {
 
     private func requestReset() {
         if connected {
-            alert = .reset
+            alert = .resetDevice
         } else {
             alert = .notice(title: "기기 초기화", message: String(localized: "기기를 먼저 연결해 주세요."))
         }
@@ -218,10 +249,15 @@ struct SettingsView: View {
     @ViewBuilder
     private func alertActions(for presentation: SettingsAlert) -> some View {
         switch presentation {
-        case .reset:
+        case .resetDevice:
             Button("취소", role: .cancel) {}
             Button("기기 초기화", role: .destructive) {
                 perform { try await amiLoop.reset() }
+            }
+        case .resetCatalog:
+            Button("취소", role: .cancel) {}
+            Button("모두 삭제", role: .destructive) {
+                resetResult = Result { try library.resetCatalog() }
             }
         case .notice, .failure:
             Button("확인", role: .cancel) {}

@@ -83,11 +83,13 @@ struct CatalogUpdateView: View {
     /// 마지막 취소 검사는 저장을 시작하기 전이다. 이미 저장한 카탈로그를 되돌리는 기능은 없다.
     private func apply(_ load: @escaping () async throws -> LibraryImport) {
         guard task == nil else { return }
+        let resetID = library.resetID
         task = Task {
             defer { task = nil }
             do {
                 let package = try await load()
                 try Task.checkCancellation()
+                guard library.resetID == resetID else { return }
                 try library.importPackage(package)
                 switch package {
                 case .catalog: updateResult = .success

@@ -47,6 +47,15 @@ On a split screen, select a folder in one pane to see its contents in the other.
 - **Backup** — open **Settings → Export Data** and choose a location in Files. `TagCabin Export.zip` includes the current library, imported items, empty folders, favourites, descriptions, photos and BIN files. It excludes deleted entries and connection history. Check the contents before sharing a backup.
 - **Restore** — choose your exported ZIP under **Update Data → Choose ZIP File**. The backup merges with your library. Existing local entries and edits take priority. When moving to another phone, check folders, favourites and a sample item before deleting the original backup.
 
+### Reset the catalogue
+
+1. To keep a copy, use **Settings → Export Data** and check that the ZIP is in Files.
+2. Choose **Settings → Reset Catalogue**. **Reset Device** is a separate action that affects the connected device.
+3. Choose **Cancel** to leave everything as it is. **Delete All** permanently clears imported and personal folders, entries, BIN files, photos, favourites, edits, deletion records and the installed catalogue version.
+4. Create a new folder or open **Update Data** to import a ZIP. You can install the same catalogue version or an earlier one again.
+
+Your connected device, its contents, app preferences and backups in Files are unaffected. Routine updates do not require a reset.
+
 ## Troubleshooting
 
 | Problem | Check |

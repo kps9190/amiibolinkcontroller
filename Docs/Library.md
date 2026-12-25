@@ -127,6 +127,17 @@ with zipfile.ZipFile(sys.argv[1]) as z:
 PY
 ```
 
+## 카탈로그 초기화와 중단 복구
+
+[SettingsView](../amiibolinkcontroller/Views/Settings/SettingsView.swift)의 `resetCatalog` 확인창에서 ‘모두 삭제’를 선택한 경우에만 `AmiiboLibrary.resetCatalog()`가 실행됩니다. 기기 초기화는 별도 `resetDevice` 경로입니다. 둘을 같은 명령에 연결하지 않습니다.
+
+1. [LibraryReset](../amiibolinkcontroller/Data/Library/Storage/LibraryReset.swift)이 사용자 JSON을 같은 폴더의 `.resetting` 임시 경로에 옮깁니다. 일반 파일만 처리합니다.
+2. `AmiiboCatalogStore.reset()`은 폴더·행·BIN·이미지·설치 버전 레코드를 한 번에 삭제하고 저장합니다. 실패하면 SwiftData 변경을 취소하고 임시 파일을 원위치에 복원합니다.
+3. 성공하면 메모리의 카탈로그, 로컬 변경분, 오류와 인덱스를 초기화합니다. `resetID`를 바꿔 이전 폴더 선택을 비우고 초기화 전에 시작한 ZIP 요청의 결과를 무시합니다. 마지막으로 임시 파일을 삭제합니다.
+4. 재실행할 때 임시 파일만 남아 있고 설치 버전이 양수이면 이전 JSON을 복원합니다. 설치 버전이 없으면 임시 파일을 정리합니다. 로컬 자료만 사용하던 환경은 파일 이동 시점부터 초기화가 적용됩니다.
+
+[초기화 테스트](../amiibolinkcontrollerTests/Library/CatalogResetTests.swift)에서 동일 버전 재설치, 영속 저장소 재개방, 중단 시점별 복구, 잘못된 파일 경로를 확인합니다. [설정 UI 테스트](../amiibolinkcontrollerUITests/SettingsUITests.swift)의 `testCatalogResetRequiresConfirmation`은 임시 테스트 데이터로 취소와 삭제를 모두 실행합니다.
+
 ## 새 필드 추가
 
 예를 들어 행마다 메모를 저장한다면 다음 순서로 영향 범위를 확인합니다.

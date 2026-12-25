@@ -33,6 +33,10 @@ https://raw.githubusercontent.com/kps9190/amiibolinkcontroller/main/TagCabin_Dat
 | `TagCabin_Data.zip` | 배포 카탈로그를 더 높은 버전으로 교체 |
 | `TagCabin Export.zip` | 개인 백업에서 빠진 항목을 복원하고 기존 로컬 변경 유지 |
 
+## 처음부터 다시 설정하기
+
+**설정 → 카탈로그 초기화 → 모두 삭제**를 선택하면 앱의 폴더, 데이터, BIN, 사진, 즐겨찾기와 카탈로그 설치 버전이 사라집니다. 직접 추가하거나 수정한 내용도 삭제되므로 필요한 경우 먼저 **데이터 내보내기**로 백업하세요. 초기화 후에는 같은 버전의 ZIP도 다시 가져올 수 있습니다. 연결한 기기, 앱 설정과 파일 앱의 백업은 그대로 유지됩니다.
+
 ## 개발자 안내
 
 저장소 루트에서 `open amiibolinkcontroller.xcodeproj`를 실행하고 `amiibolinkcontroller` 스킴으로 시작합니다. 앱 이름은 TagCabin입니다. 최소 타깃은 iOS 26이며, 이 저장소의 접힘 API를 빌드할 수 있는 SDK가 필요합니다.

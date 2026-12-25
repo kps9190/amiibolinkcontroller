@@ -11,6 +11,8 @@ final class AmiiboLibrary {
     private var catalogStore: AmiiboCatalogStore?
     private var catalog = AmiiboCatalog.empty
     private(set) var catalogVersion: Int?
+    // 초기화 전 폴더 선택과 아직 읽고 있는 ZIP이 새 보관함에 적용되지 않도록 구분한다.
+    private(set) var resetID = UUID()
     private var contents = LibraryContents()
     private var index = LibraryIndex.empty
     private var favourites = FavouriteIndex(library: .empty, rowIDs: [])
@@ -48,6 +50,9 @@ final class AmiiboLibrary {
     /// 사용자가 알림을 닫은 뒤에도 변경·백업 병합·내보내기로 손상이 확산되는 것을 막는다.
     private func loadLocalContents() {
         do {
+            if let catalogStore {
+                try LibraryReset(url: url).recoverIfNeeded(in: catalogStore)
+            }
             contents = try LibraryContents.load(from: url)
             // 이전 버전에서 폴더 자체에 붙인 즐겨찾기는 개별 데이터 즐겨찾기와 함께 표시하지 않는다.
             contents.favourites.subtract(catalog.games.map(\.id))
@@ -86,6 +91,23 @@ final class AmiiboLibrary {
         catalog = try store.load(korean: korean)
         let version = try store.version
         catalogVersion = version > 0 ? version : nil
+    }
+
+    /// 사용자 파일은 SwiftData 저장이 끝날 때까지 임시 경로에 보존한다.
+    /// 기기 이력과 설정, 파일 앱에 내보낸 백업은 이 보관함의 소유가 아니다.
+    func resetCatalog() throws {
+        guard let catalogStore else { throw AmiiboCatalogStore.Failure.invalid }
+        let reset = LibraryReset(url: url)
+        try reset.perform(in: catalogStore)
+        catalog = .empty
+        catalogVersion = nil
+        contents = LibraryContents()
+        loadError = nil
+        errorMessage = nil
+        refresh(.rows)
+        resetID = UUID()
+        // 저장소가 비워진 뒤 정리 오류가 나더라도 화면에 이전 목록을 다시 노출하지 않는다.
+        try reset.discardStagedFile()
     }
 
     // MARK: - 화면에서 사용하는 목록

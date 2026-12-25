@@ -51,6 +51,25 @@ final class AmiiboCatalogStore {
         }
     }
 
+    /// 설치와 초기화가 같은 레코드 목록을 사용한다. 버전도 함께 지워야 이전 ZIP을 다시 설치할 수 있다.
+    private func removeRecords() throws {
+        try context.fetch(FetchDescriptor<CatalogEntryRecord>()).forEach { context.delete($0) }
+        try context.fetch(FetchDescriptor<CatalogGameRecord>()).forEach { context.delete($0) }
+        try context.fetch(FetchDescriptor<CatalogBinaryRecord>()).forEach { context.delete($0) }
+        try context.fetch(FetchDescriptor<CatalogImageRecord>()).forEach { context.delete($0) }
+        try context.fetch(FetchDescriptor<CatalogRelease>()).forEach { context.delete($0) }
+    }
+
+    func reset() throws {
+        do {
+            try removeRecords()
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+    }
+
     func install(_ package: CatalogPackage) throws {
         try install(package.manifest, binaries: package.binaries,
                     gameImages: package.gameImages, itemImages: package.itemImages)
@@ -83,11 +102,7 @@ final class AmiiboCatalogStore {
 
         do {
             // 새 카탈로그가 유효한지 확인한 뒤 기존 항목을 교체한다. 저장에 실패하면 이전 버전으로 되돌린다.
-            try context.fetch(FetchDescriptor<CatalogEntryRecord>()).forEach { context.delete($0) }
-            try context.fetch(FetchDescriptor<CatalogGameRecord>()).forEach { context.delete($0) }
-            try context.fetch(FetchDescriptor<CatalogBinaryRecord>()).forEach { context.delete($0) }
-            try context.fetch(FetchDescriptor<CatalogImageRecord>()).forEach { context.delete($0) }
-            try context.fetch(FetchDescriptor<CatalogRelease>()).forEach { context.delete($0) }
+            try removeRecords()
             for (position, game) in manifest.games.enumerated() {
                 context.insert(CatalogGameRecord(game, position: position))
                 if let image = gameImages[game.id] {

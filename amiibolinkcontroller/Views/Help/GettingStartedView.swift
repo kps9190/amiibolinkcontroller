@@ -27,6 +27,9 @@ struct GettingStartedView: View {
                 Section("백업 및 복원") {
                     Text("설정에서 데이터 내보내기로 전체 보관함을 저장하세요. 복원하려면 데이터 업데이트에서 ZIP 파일 선택을 누르고 저장한 파일을 고르세요.")
                 }
+                Section("카탈로그 초기화") {
+                    Text("설정에서 카탈로그 초기화를 선택하면 앱에 저장된 모든 데이터와 설치 버전이 지워집니다. 같은 ZIP을 다시 가져올 수 있습니다.")
+                }
             }
             .navigationTitle("사용 방법")
             .navigationBarTitleDisplayMode(.inline)
