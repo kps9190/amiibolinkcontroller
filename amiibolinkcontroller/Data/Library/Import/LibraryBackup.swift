@@ -52,6 +52,8 @@ nonisolated struct LibraryBackup: Sendable {
 
         var entryIDs = Set<String>()
         var files: [String: Data] = [:]
+        /// 같은 dataId라면 BIN과 사진 경로도 같아야 한다. 먼저 나온 행에 따라 결과가 바뀌지 않도록
+        /// 경로가 충돌하는 백업은 병합 전에 거부한다.
         var shared: [String: LibraryExportSnapshot.Entry] = [:]
         for item in manifest.entries {
             guard !item.id.isEmpty, entryIDs.insert(item.id).inserted, !item.dataId.isEmpty,

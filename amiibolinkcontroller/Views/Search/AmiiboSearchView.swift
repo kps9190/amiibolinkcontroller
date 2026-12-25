@@ -6,6 +6,8 @@ extension AmiiboSearchScope {
     }
 }
 
+/// 두 종류의 검색 UI가 공유하는 결과 화면이다. 검색어와 범위는 상위 탭이 소유하고,
+/// 여기서는 현재 보관함에서 다시 조회해 즐겨찾기 해제나 수정 결과를 바로 반영한다.
 struct AmiiboSearchView: View {
     let query: String
     let scope: AmiiboSearchScope

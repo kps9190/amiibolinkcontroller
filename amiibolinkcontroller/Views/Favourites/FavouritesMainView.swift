@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 보기 방식만 AppStorage에 저장한다. 선택한 폴더는 현재 화면의 임시 상태이며,
+/// 접힘 영역이 생겨 두 패널로 바뀌어도 사용자의 원래 보기 설정을 덮어쓰지 않는다.
 struct FavouritesMainView: View {
     @Environment(AmiiboLibrary.self) private var library
     @AppStorage("groupFavouriteAmiiboByGame") private var groupByGame = false

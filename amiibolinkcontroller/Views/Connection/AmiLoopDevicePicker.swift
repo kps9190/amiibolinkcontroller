@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 시작 화면, 설정, 행의 쓰기 버튼이 공유하는 선택기다. ready에서 시트를 닫고,
+/// 연결 후 어떤 작업을 이어갈지는 선택기를 연 화면이 결정한다.
 struct AmiLoopDevicePicker: View {
     let service: AmiLoopService
     @Environment(\.dismiss) private var dismiss

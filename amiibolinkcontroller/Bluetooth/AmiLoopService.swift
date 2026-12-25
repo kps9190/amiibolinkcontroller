@@ -75,6 +75,8 @@ final class AmiLoopService: NSObject {
 
     // MARK: - 기기 검색과 연결
 
+    /// 사용자가 기기 선택을 요청할 때 처음으로 중앙 관리자를 만든다. 권한 요청과 콜백은 메인 큐에서 처리한다.
+    /// 이미 검색 또는 연결 중인 세션을 새 검색으로 덮어쓰지 않는다.
     func scan() {
         guard state == .idle else { return }
         connectionIssue = nil
@@ -163,6 +165,8 @@ final class AmiLoopService: NSObject {
 
     // MARK: - 연결 종료와 재검색
 
+    /// 처음 링크를 맺을 때와 서비스 탐색을 시작할 때 각각 설정한다. 서비스·특성·구독은 한 제한 시간을 공유한다.
+    /// 펌웨어 조회부터는 개별 요청의 응답 타이머가 책임진다.
     private func startSetupTimer(for duration: Duration, failure: Failure) {
         setupTimer?.cancel()
         setupTimer = Task { [weak self] in
@@ -189,6 +193,8 @@ final class AmiLoopService: NSObject {
         recentlyDisconnected = (device.identifier, ContinuousClock.now.advanced(by: Timing.reconnectScanDelay))
     }
 
+    /// 특성과 대기 중인 명령을 정리한다. 재시도 경로는 사용자가 선택한 식별자와 탐색 결과가 아직 필요하다.
+    /// 따라서 기기 목록을 비우고 idle로 전환하는 작업은 finishConnection에 둔다.
     private func clearSession(_ error: Error?) {
         setupTimer?.cancel()
         setupTimer = nil
@@ -202,6 +208,8 @@ final class AmiLoopService: NSObject {
         lastWrittenName = nil
     }
 
+    /// 연결 취소 요청과 실제 해제 콜백 사이에는 새 연결을 시작하지 않는다.
+    /// 해제 콜백이 오류 없이 도착해도 최초 실패 원인을 표시할 수 있도록 별도로 보관한다.
     private func end(_ error: Error? = nil) {
         guard let device, let manager else { return }
         rememberConnectedLoopForRetry()
@@ -293,6 +301,7 @@ final class AmiLoopService: NSObject {
         scanForRetry(central)
     }
 
+    /// 재검색은 사용자가 선택했던 UUID에만 연결한다. 같은 모델이 여러 대 있어도 다른 기기에 쓰지 않는다.
     private func scanForRetry(_ central: CBCentralManager) {
         guard state == .retrying, device == nil, retryTarget != nil, scanTask == nil else { return }
         scanTask = Task { [weak self] in
@@ -341,6 +350,8 @@ extension AmiLoopService {
         }
     }
 
+    /// AmiLoop의 빈 태그 쓰기와 초기화는 별도 명령이다. 두 번째 명령이 실패해도 첫 쓰기는 취소되지 않는다.
+    /// 전체 절차가 끝난 뒤에만 기기별 모드와 전송 이름을 지운다.
     func reset() async throws {
         try await operate { profile, deviceID in
             if profile == .amiLoop {
@@ -359,6 +370,7 @@ extension AmiLoopService {
         }
     }
 
+    /// 진행률은 응답을 받은 패킷 수 기준이다. 이 함수의 성공은 BLE 전송 완료를 뜻하며 NFC 재판독을 수행하지 않는다.
     private func writeTag(_ data: Data, name: String, profile: AmiiboDeviceProfile, deviceID: UUID) async throws {
         let packets = profile.packets(for: data)
         progress = 0

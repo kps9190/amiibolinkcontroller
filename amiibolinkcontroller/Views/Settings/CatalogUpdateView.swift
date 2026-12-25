@@ -79,6 +79,8 @@ struct CatalogUpdateView: View {
         }
     }
 
+    /// 파일과 HTTPS 경로가 같은 저장 지점에서 만난다. 중복 적용을 막고 화면이 닫히면 작업을 취소한다.
+    /// 마지막 취소 검사는 저장을 시작하기 전이다. 이미 저장한 카탈로그를 되돌리는 기능은 없다.
     private func apply(_ load: @escaping () async throws -> LibraryImport) {
         guard task == nil else { return }
         task = Task {

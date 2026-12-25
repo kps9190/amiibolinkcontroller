@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 선택한 폴더 ID 하나를 좁은 화면에서는 내비게이션 경로로, 두 패널에서는 상세 화면 입력으로 쓴다.
+/// sidebar에 nil을 전달하면 GameFolderLink가 직접 화면 전환을 담당한다.
 struct GameLibrarySplitView<Sidebar: View, Detail: View>: View {
     @Environment(\.displayScale) private var displayScale
     let title: LocalizedStringKey

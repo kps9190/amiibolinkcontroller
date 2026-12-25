@@ -109,6 +109,8 @@ struct AmiiboEditorView: View {
         }
     }
 
+    /// 기존 행의 ID와 파일 공유 관계는 보관함이 유지한다. 교체하지 않은 BIN과 사진은 nil로 전달하며,
+    /// 보관함이 저장에 실패하면 초안을 유지해 사용자가 다시 시도할 수 있게 한다.
     private func save() {
         guard canSave else { return }
         let saved: Bool

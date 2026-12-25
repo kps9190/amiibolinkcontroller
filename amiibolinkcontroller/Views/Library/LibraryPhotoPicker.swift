@@ -1,6 +1,8 @@
 import PhotosUI
 import SwiftUI
 
+/// 저장 버튼을 제어하는 isLoading과 변환된 사진만 상위 편집 화면에 전달한다.
+/// 선택이 바뀌면 이전 작업이 새 작업의 로딩 상태를 끝내지 않도록 취소를 확인한다.
 struct LibraryPhotoPicker: View {
     @Binding var photo: Data?
     @Binding var isLoading: Bool

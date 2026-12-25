@@ -43,6 +43,8 @@ struct LibraryContents: Codable {
         tagPhotos?[dataID] = photo
     }
 
+    /// 복원은 ID를 기준으로 빠진 항목을 추가한다. 기존 로컬 행이나 편집본과 충돌하면 그 행의 별표도 유지한다.
+    /// 복원된 행은 로컬 항목이 되므로 다음 카탈로그 갱신보다 우선한다.
     mutating func merge(_ backup: LibraryBackup) {
         // 기존 사용자의 변경 사항과 즐겨찾기를 우선하고, 삭제 후 다시 가져온 항목은 복원한다.
         let localGames = Set(games.map(\.id))

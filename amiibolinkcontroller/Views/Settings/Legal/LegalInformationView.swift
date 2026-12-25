@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// 의존성이나 제작 자료가 바뀌면 여기에서 제공하는 고지 목록과 번들에 들어가는 원문을 함께 점검한다.
 struct LegalInformationView: View {
     var body: some View {
         List {

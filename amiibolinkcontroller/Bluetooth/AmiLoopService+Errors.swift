@@ -2,6 +2,8 @@ import CoreBluetooth
 import Foundation
 
 extension AmiLoopService {
+    /// 동일한 원인으로 연달아 실패해도 선택기가 새 알림을 열도록 사건마다 UUID를 만든다.
+    /// 기기 재설정 안내는 연결·응답 시간 초과에 한정한다. 권한 거부나 검색 실패에는 표시하지 않는다.
     struct ConnectionIssue: Identifiable {
         let id = UUID()
         let message: String

@@ -56,6 +56,8 @@ final class AmiiboCatalogStore {
                     gameImages: package.gameImages, itemImages: package.itemImages)
     }
 
+    /// 교체 전에 ID 중복과 모든 참조를 확인한다. BIN·사진 파일명은 item.id로 검사하고,
+    /// 화면에서 조회할 때는 item.dataId가 있으면 그 값을 쓴다. 두 키가 항상 같다고 가정하면 안 된다.
     func install(_ data: Data, binaries: [String: Data] = [:],
                  gameImages: [String: Data] = [:], itemImages: [String: Data] = [:]) throws {
         guard let manifest = try? JSONDecoder().decode(CatalogManifest.self, from: data),
@@ -112,6 +114,8 @@ final class AmiiboCatalogStore {
         }
     }
 
+    /// SwiftData 모델을 화면에 직접 전달하지 않고 언어와 정렬 순서를 적용한 값으로 변환한다.
+    /// 이미지와 BIN은 행마다 복사하지 않고 공유 키별로 조회한다.
     func load(korean: Bool) throws -> AmiiboCatalog {
         // 데이터베이스의 삽입 순서에 의존하지 않고 배포 파일에 정의된 폴더와 항목 순서를 복원한다.
         let gameRows = try context.fetch(FetchDescriptor<CatalogGameRecord>(sortBy: [SortDescriptor(\.position)]))

@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 경과 시간은 터치·신호 연출에, arrival은 연결 화면으로 합류하는 마지막 구간에만 쓴다.
+/// 실제 기기 연결 여부와 독립적으로 재생한다.
 struct DeviceTransferSplash: View, Animatable {
     static let duration = 2.45
     let destination: CGRect?

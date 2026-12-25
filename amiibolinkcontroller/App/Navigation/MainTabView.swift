@@ -117,6 +117,8 @@ struct MainTabView: View {
         })
     }
 
+    /// 네이티브 검색은 검색 탭을 선택하고, 하단 검색 바를 쓰는 경우에는 출발 탭을 선택한 채 유지한다.
+    /// 읽기와 쓰기에 동일한 분기 조건을 전달해야 회전 후 검색 탭이 빈 화면으로 남지 않는다.
     private var tabSelection: Binding<MainTab> {
         Binding(get: { navigation.selection(overlay: usesTabSelector) },
                 set: { navigation.select($0, overlay: usesTabSelector) })

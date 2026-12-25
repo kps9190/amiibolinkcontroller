@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 첫 화면에 필요한 레이아웃과 시트만 관리한다. 연결 후 계속 버튼과 건너뛰기 버튼은 모두 enterApp을 호출한다.
+/// 기기 그림이 숨겨진 동안에도 위치를 전달해야 스플래시가 도착할 좌표를 구할 수 있다.
 struct ConnectionView: View {
     let service: AmiLoopService
     let enterApp: () -> Void

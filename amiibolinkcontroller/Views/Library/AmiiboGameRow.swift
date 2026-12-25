@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// 공통 폴더 행이다. 삭제를 허용하는 화면만 onDelete를 전달하고 실제 삭제 여부는 호출자가 결정한다.
 struct AmiiboGameRow: View {
     let game: AmiiboGame
     var selection: Binding<AmiiboGame.ID?>? = nil

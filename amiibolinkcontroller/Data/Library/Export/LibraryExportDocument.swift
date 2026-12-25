@@ -3,6 +3,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 import ZIPFoundation
 
+/// SwiftUI 파일 내보내기 전용 문서다. 가져오기는 LibraryImport가 ZIP 종류를 판별한 뒤 처리한다.
+/// fileWrapper를 만드는 동안 화면의 보관함을 다시 읽지 않고 전달받은 스냅샷만 사용한다.
 nonisolated struct LibraryExportDocument: FileDocument {
     static let readableContentTypes: [UTType] = [.zip]
     let snapshot: LibraryExportSnapshot

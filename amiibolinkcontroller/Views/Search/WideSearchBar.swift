@@ -1,6 +1,8 @@
 import SwiftUI
 
 /// 넓은 화면에서 키보드 위에 놓이는 검색창. 접힘 선 양쪽을 모두 사용한다.
+/// 입력 포커스와 검색 화면의 열림 상태는 별개다. 키보드를 내려도 검색어와 결과가 남아야 한다.
+/// 닫기나 탭 이동은 상위 화면이 처리한다.
 struct WideSearchBar: View {
     private static let diameter = SearchTabSelector.diameter
     private static let spacing: CGFloat = 14

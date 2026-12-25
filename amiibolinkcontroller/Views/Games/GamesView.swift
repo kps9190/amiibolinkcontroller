@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// 목록 탭은 폴더 선택과 생성·삭제를 담당한다. 폴더별 행의 조회와 추가는 GamesDetailView에 맡긴다.
 struct GamesView: View {
     @Environment(AmiiboLibrary.self) private var library
     @State private var selectedGameID: AmiiboGame.ID?

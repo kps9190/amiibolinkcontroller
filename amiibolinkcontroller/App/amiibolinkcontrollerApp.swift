@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 앱 전체에서 연결 세션과 보관함을 하나씩 소유한다. 탭·시트에서 새로 만들면
+/// 기기 선택 뒤 쓰기가 이어지지 않거나 탭마다 서로 다른 변경분을 보게 된다.
 @main
 struct amiibolinkcontrollerApp: App {
     @State private var amiLoop = AmiLoopService()

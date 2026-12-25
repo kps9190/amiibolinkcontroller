@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 일반 폴더와 즐겨찾기 폴더의 공통 상세 화면이다. favouritesOnly를 조회와 행 동작에 함께 전달한다.
+/// 한쪽만 제한하면 즐겨찾기의 휴지통이 실제 데이터를 삭제할 수 있다.
 struct GamesDetailView: View {
     let game: AmiiboGame
     var favouritesOnly = false

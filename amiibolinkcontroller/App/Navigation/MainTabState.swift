@@ -21,6 +21,8 @@ struct MainTabState {
         isSearching && !overlay ? .search : current
     }
 
+    /// 검색은 출발 탭을 current에 남겨 둔다. 범위만 전환할 때는 이 메서드 대신 scope를 갱신해야
+    /// 검색창이 닫히지 않고 기존 검색어로 새 범위를 바로 조회한다.
     mutating func select(_ tab: MainTab, overlay: Bool) {
         if tab == .search {
             guard !isSearching, current != .settings else { return }

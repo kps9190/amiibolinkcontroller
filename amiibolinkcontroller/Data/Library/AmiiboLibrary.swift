@@ -17,6 +17,8 @@ final class AmiiboLibrary {
     private var loadError: Error?
     var errorMessage: String?
 
+    /// url은 사용자 JSON 위치만 지정한다. persistentCatalog는 SwiftData의 디스크 사용 여부만 결정한다.
+    /// 테스트에서는 임시 JSON 경로를 별도로 전달해야 실제 보관함과 두 저장소가 모두 분리된다.
     init(url: URL? = nil, persistentCatalog: Bool = false,
          language: String = Bundle.main.preferredLocalizations.first ?? "en") {
         self.url = url ?? URL.applicationSupportDirectory
@@ -42,6 +44,8 @@ final class AmiiboLibrary {
         }
     }
 
+    /// 첫 실행에서 파일이 없는 경우만 빈 보관함으로 간주한다. 그 밖의 읽기 오류는 loadError에 남겨
+    /// 사용자가 알림을 닫은 뒤에도 변경·백업 병합·내보내기로 손상이 확산되는 것을 막는다.
     private func loadLocalContents() {
         do {
             contents = try LibraryContents.load(from: url)
@@ -56,6 +60,8 @@ final class AmiiboLibrary {
         }
     }
 
+    /// 카탈로그는 SwiftData에서 버전을 비교하고, 개인 백업은 현재 사용자 변경분의 복사본에 병합한다.
+    /// 두 경로는 서로 다른 저장소에 기록되며 둘을 묶는 단일 트랜잭션은 없다.
     func importPackage(_ package: LibraryImport) throws {
         switch package {
         case .catalog(let catalog):
@@ -128,6 +134,8 @@ final class AmiiboLibrary {
 
     // MARK: - 사용자 변경
 
+    /// 별표 조회는 dataID 단위지만 등록할 때는 사용자가 선택한 폴더의 행 ID를 기록한다.
+    /// 같은 BIN을 가리키는 다른 행에서 해제해도 기존 선택이 남지 않도록 removeFavourite를 거친다.
     func toggleFavourite(_ tag: AmiiboTag) {
         if isFavourite(tag) {
             removeFavourite(tag)
@@ -150,6 +158,7 @@ final class AmiiboLibrary {
         }
     }
 
+    /// 현재 폴더에 보이는 행만 제거한다. 이미 다른 폴더로 이동한 편집본은 원본 폴더와 함께 지우지 않는다.
     func deleteGame(_ game: AmiiboGame) {
         let removed = tags(in: game)
         update { next in
@@ -193,6 +202,8 @@ final class AmiiboLibrary {
         update(.files) { $0.files[tag.dataID] = data }
     }
 
+    /// 화면을 연 이후 행이 삭제됐을 수 있으므로 ID로 다시 조회한다. 이동해도 행과 데이터의 ID는 유지한다.
+    /// BIN을 바꾸지 않아도 현재 파일을 로컬에 보존한다. 교체하면 같은 dataID의 다른 행에도 반영된다.
     @discardableResult
     func editTag(_ tag: AmiiboTag, title: String, subtitle: String, data: Data?,
                  destinationID: AmiiboGame.ID? = nil, photo: Data? = nil) -> Bool {
@@ -213,6 +224,8 @@ final class AmiiboLibrary {
 
     // MARK: - 저장 및 목록 갱신
 
+    /// 변경 후 무효화할 인덱스의 범위다. 행의 이름·설명·폴더 변경은 rows, 별표는 favourites,
+    /// 목록의 구성과 검색어에 영향을 주지 않는 파일 교체만 files를 사용한다.
     private enum Change {
         case rows, favourites, files
     }

@@ -18,6 +18,7 @@ enum AmiiboTagFile {
         }
     }
 
+    /// 추가·편집 화면에서 고른 개별 BIN을 검사한다. 배포 ZIP의 길이·내부 ID 검사는 CatalogPackage에서 처리한다.
     static func readBinary(from url: URL) throws -> Binary {
         guard url.pathExtension.lowercased() == "bin" else { throw BinaryError.wrongExtension }
         let data = try read(from: url)

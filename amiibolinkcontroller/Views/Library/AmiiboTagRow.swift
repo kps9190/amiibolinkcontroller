@@ -136,6 +136,8 @@ struct AmiiboTagRow: View {
         .disabled(writing)
     }
 
+    /// 기기가 없으면 선택기를 먼저 연다. 시트가 닫힐 때 ready인 경우에만 다시 진입하여
+    /// 그 시점의 최신 BIN을 조회한다. 연결을 취소한 경우 쓰기를 예약해 두지 않는다.
     private func beginWrite() {
         guard amiLoop.state == .ready else {
             choosingDevice = true
@@ -148,6 +150,8 @@ struct AmiiboTagRow: View {
         }
     }
 
+    /// 이미 등록된 행에 파일을 연결하는 경로다. 길게 눌러 파일만 바꾸는 경우와
+    /// 쓰기 도중 누락된 파일을 보충한 뒤 전송까지 이어가는 경우를 구분한다.
     private func importFile(andWrite: Bool) {
         writeAfterImport = andWrite
         choosingFile = true

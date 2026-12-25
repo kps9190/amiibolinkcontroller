@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 데이터 버전은 보관함 설치 여부에 따른 표시용 문구다. 업데이트 가능 여부는
+/// AmiiboCatalogStore가 보관한 정수 버전으로 판정한다.
 struct SettingsDevicePanel: View {
     let service: AmiLoopService
     let hasCatalog: Bool

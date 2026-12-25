@@ -1,5 +1,7 @@
 import Foundation
 
+/// AmiiboLink는 고정 명령과 자체 조각 번호를 사용한다. 공통 처리는 전송할 540바이트 사본 생성까지다.
+/// AmiLoop의 프레임이나 응답 검증을 적용하지 않는다.
 nonisolated enum AmiiboLinkProtocol {
     static let reset = Data([
         0x00, 0x00, 0x10, 0x02, 0xAA, 0x54, 0x54, 0x2B, 0xD5, 0xCC,

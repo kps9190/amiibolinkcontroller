@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// 입력 중에는 폴더 초안을 화면에만 둔다. 사진 변환이 끝나고 생성할 때 보관함에 전달한다.
 struct FolderEditorView: View {
     @Environment(AmiiboLibrary.self) private var library
     @Environment(\.dismiss) private var dismiss

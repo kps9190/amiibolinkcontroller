@@ -1,6 +1,8 @@
 import Foundation
 import ZIPFoundation
 
+/// ZIP 내부의 파일명, BIN 내용, 사진 형식과 크기를 검사한 결과다. 명세의 ID 관계와
+/// 설치 버전 검사는 현재 저장소가 필요한 AmiiboCatalogStore.install에서 이어진다.
 nonisolated struct CatalogPackage: Sendable {
     enum Failure: LocalizedError {
         case invalidPackage
@@ -74,6 +76,8 @@ nonisolated struct CatalogPackage: Sendable {
         itemImages = items
     }
 
+    /// 경로에 확장자가 없으면 서버의 기본 파일명 catalog.zip을 덧붙인다.
+    /// 이름이 다른 배포본을 받으려면 파일명까지 포함한 HTTPS 주소를 전달한다.
     static func downloadURL(from address: String) throws -> URL {
         let input = address.trimmingCharacters(in: .whitespacesAndNewlines)
         let text = input.contains("://") ? input : "https://" + input

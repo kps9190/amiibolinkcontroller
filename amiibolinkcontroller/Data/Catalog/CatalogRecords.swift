@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 
+/// 한 언어로 고정해 저장하지 않는다. 다시 열 때 앱 언어에 맞춰 표시명과 검색용 다른 언어 이름을 정한다.
 @Model
 final class CatalogGameRecord {
     var identifier: String
@@ -26,6 +27,7 @@ final class CatalogGameRecord {
     }
 }
 
+/// 배포 시점에 폴더별 설명과 항목 이름을 결합한다. position은 명세 순서이며 행의 영구 식별자는 identifier다.
 @Model
 final class CatalogEntryRecord {
     var identifier: String

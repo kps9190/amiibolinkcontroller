@@ -27,6 +27,7 @@ struct PrivacyPolicyView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// 앱에 포함된 본문은 오프라인에서도 표시한다. 외부 링크는 AppInfo.plist에서 읽어 개별적으로 검사한다.
     private func webURL(for key: String) -> URL? {
         guard let address = Bundle.main.object(forInfoDictionaryKey: key) as? String,
               let url = URL(string: address), url.scheme == "https",

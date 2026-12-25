@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// 행의 표시 크기와 화면 배율로 필요한 픽셀 수를 구한다. 같은 행에서 사진만 바뀌어도
+/// 새 미리보기를 만들도록 원본 데이터도 작업 식별자에 포함한다.
 struct CatalogThumbnail: View {
     let data: Data?
     var isCover = false

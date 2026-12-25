@@ -228,6 +228,8 @@ struct SettingsView: View {
         }
     }
 
+    /// 저장 위치를 고르기 전에 보관함을 고정한다. nil은 내보낼 항목이 없는 경우이고,
+    /// 기존 저장 파일을 읽지 못한 경우에는 예외를 표시해 빈 백업을 만들지 않는다.
     private func exportLibrary() {
         do {
             guard let snapshot = try library.makeExport() else {

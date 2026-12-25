@@ -1,5 +1,6 @@
 import Foundation
 
+/// 화면의 폴더와 로컬 JSON이 공유하는 모델이다. 기존 저장본을 읽을 수 있도록 새 필드의 디코딩을 고려한다.
 struct AmiiboGame: Identifiable, Codable, Hashable {
     let id: String
     let title: String
@@ -18,6 +19,8 @@ struct AmiiboGame: Identifiable, Codable, Hashable {
     }
 }
 
+/// id는 폴더 안에서 보이는 행, gameID는 현재 폴더, dataID는 공유 파일의 키다.
+/// 직접 추가한 독립 항목은 sharedID가 없으므로 행 ID를 그대로 파일 키로 쓴다.
 struct AmiiboTag: Identifiable, Codable {
     let id: String
     let gameID: String
