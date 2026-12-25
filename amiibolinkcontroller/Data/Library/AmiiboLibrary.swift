@@ -1,6 +1,8 @@
 import Foundation
 import Observation
 
+/// 배포 카탈로그와 사용자가 저장한 변경분을 합쳐 화면에 제공한다.
+/// 화면이 저장소를 직접 변경하면 검색과 즐겨찾기 인덱스가 어긋나므로 변경은 이 객체를 거친다.
 @MainActor
 @Observable
 final class AmiiboLibrary {

@@ -70,10 +70,7 @@ struct CatalogUpdateView: View {
             .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip]) { result in
                 apply { try await LibraryImport.readFile(result.get()) }
             }
-            .alert(updateResult?.title ?? "", isPresented: Binding(
-                get: { updateResult != nil },
-                set: { if !$0 { updateResult = nil } }
-            ), presenting: updateResult) { _ in
+            .alert(updateResult?.title ?? "", isPresented: Binding(presenting: $updateResult), presenting: updateResult) { _ in
                 Button("확인", role: .cancel) {}
             } message: { result in
                 Text(result.message)

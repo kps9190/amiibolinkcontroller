@@ -11,16 +11,14 @@ nonisolated enum LibraryImport: Sendable {
         let catalogVersion: Int?
     }
 
-    private static let maximumFileSize = 128 * 1024 * 1024
-
     /// 파일 선택과 다운로드 모두 호출한 작업의 취소 상태를 유지하며 메인 액터 밖에서 ZIP을 읽는다.
     @concurrent static func readFile(_ url: URL) async throws -> Self {
-        let data = try LibraryFileReader.read(url, limit: maximumFileSize, tooLarge: CatalogPackage.Failure.tooLarge)
+        let data = try LibraryFileReader.read(url, limit: LibraryArchive.backupLimit, tooLarge: CatalogPackage.Failure.tooLarge)
         return try Self(data: data)
     }
 
     init(data: Data) throws {
-        guard data.count <= Self.maximumFileSize else { throw CatalogPackage.Failure.tooLarge }
+        guard data.count <= LibraryArchive.backupLimit else { throw CatalogPackage.Failure.tooLarge }
         guard let archive = try? Archive(data: data, accessMode: .read, pathEncoding: nil) else {
             throw CatalogPackage.Failure.invalidPackage
         }
@@ -29,11 +27,11 @@ nonisolated enum LibraryImport: Sendable {
         }
         let manifests = entries.filter {
             let parts = $0.path.split(separator: "/", omittingEmptySubsequences: false)
-            return (1...2).contains(parts.count) && parts.last == "catalog.json"
+            return (1...2).contains(parts.count) && parts.last == LibraryArchive.manifestName[...]
         }
         guard manifests.count == 1, let entry = manifests.first else { throw CatalogPackage.Failure.invalidPackage }
-        let prefix = String(entry.path.dropLast("catalog.json".count))
-        let json = try CatalogPackage.read(entry, from: archive, limit: 8 * 1024 * 1024)
+        let prefix = String(entry.path.dropLast(LibraryArchive.manifestName.count))
+        let json = try LibraryArchive.read(entry, from: archive, limit: LibraryArchive.manifestLimit)
         guard let header = try? JSONDecoder().decode(Header.self, from: json) else {
             throw CatalogPackage.Failure.invalidPackage
         }
@@ -42,7 +40,7 @@ nonisolated enum LibraryImport: Sendable {
         if header.kind == LibraryExportSnapshot.Manifest.exportKind {
             guard header.catalogVersion == nil else { throw CatalogPackage.Failure.invalidPackage }
             self = .backup(try LibraryBackup(archive: archive, entries: entries, prefix: prefix,
-                                             json: json, limit: Self.maximumFileSize))
+                                             json: json, limit: LibraryArchive.backupLimit))
         } else {
             guard header.catalogVersion != nil else { throw CatalogPackage.Failure.invalidPackage }
             guard data.count <= CatalogPackage.maximumSize else { throw CatalogPackage.Failure.tooLarge }

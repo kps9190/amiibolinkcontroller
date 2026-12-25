@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// 기기 제어와 보관함 관리를 한 화면에서 제공한다. 기기 초기화와 로컬 보관함 내보내기는 서로 독립적이다.
 struct SettingsView: View {
     private static let repositoryURL = URL(string: "https://github.com/kps9190/amiibolinkcontroller")
 
@@ -57,10 +58,7 @@ struct SettingsView: View {
         }
         .fileExporter(isPresented: $exporting, document: exportDocument,
                       contentType: .zip, defaultFilename: "TagCabin Export", onCompletion: finishExport)
-        .alert(alert?.title ?? "", isPresented: Binding(
-            get: { alert != nil },
-            set: { if !$0 { alert = nil } }
-        ), presenting: alert) { presentation in
+        .alert(alert?.title ?? "", isPresented: Binding(presenting: $alert), presenting: alert) { presentation in
             alertActions(for: presentation)
         } message: { presentation in
             presentation.message

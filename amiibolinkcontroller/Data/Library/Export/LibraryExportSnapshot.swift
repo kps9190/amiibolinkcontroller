@@ -1,5 +1,6 @@
 import Foundation
 
+/// 내보내기 시작 시점의 폴더, 행, 첨부 파일을 고정한다. ZIP 생성 중 보관함이 바뀌어도 참조가 어긋나지 않는다.
 nonisolated struct LibraryExportSnapshot: Sendable {
     struct Game: Codable {
         let id: String

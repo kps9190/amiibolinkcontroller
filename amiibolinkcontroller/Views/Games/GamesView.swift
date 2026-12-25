@@ -17,10 +17,7 @@ struct GamesView: View {
                     addingGame = true
                 }
             }
-            .alert("폴더를 삭제할까요?", isPresented: Binding(
-                get: { gameToDelete != nil },
-                set: { if !$0 { gameToDelete = nil } }
-            ), presenting: gameToDelete) { game in
+            .alert("폴더를 삭제할까요?", isPresented: Binding(presenting: $gameToDelete), presenting: gameToDelete) { game in
                 Button("취소", role: .cancel) {}
                 Button("삭제", role: .destructive) {
                     library.deleteGame(game)

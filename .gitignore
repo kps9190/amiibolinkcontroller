@@ -1,0 +1,24 @@
+# macOS · Xcode 개인 설정 및 빌드 산출물
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
+build/
+*.xcarchive/
+*.xcresult/
+*.ipa
+*.dSYM/
+__pycache__/
+*.blend[0-9]*
+
+# 시연 영상 원본과 영상이 들어 있는 심사 제출용 ZIP은 공개하지 않는다.
+/Distribution/Review/Video/
+*.[mM][oO][vV]
+*.[mM][pP]4
+*.[mM]4[vV]
+TagCabin App Review.zip
+
+# 업로드용 복제본, 예전 웹 프로젝트와 내부 서식은 원본 소스와 분리한다.
+/Distribution/Packages/
+/Reference/

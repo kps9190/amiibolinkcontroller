@@ -1,19 +1,6 @@
 import Foundation
 
-nonisolated enum AmiLoopMode: UInt8, CaseIterable, Identifiable {
-    case manual, sequential, automatic
-
-    var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .manual: String(localized: "수동")
-        case .sequential: String(localized: "순차")
-        case .automatic: String(localized: "자동")
-        }
-    }
-}
-
+/// AmiLoop의 프레임 조립과 응답 검증만 담당한다. BLE 전송과 재시도는 서비스에서 처리한다.
 nonisolated enum AmiLoopProtocol {
     private static let tagMemorySize = 532
     private static let writeTrailer: [UInt8] = [0, 0, 0, 0, 0x80, 0x80, 0, 0]
@@ -57,28 +44,5 @@ nonisolated enum AmiLoopProtocol {
         // 프레임은 시작 바이트, 본문 길이, 명령과 본문, XOR 체크섬, 종료 바이트 순이다.
         let length = UInt8(body.count)
         return Data([0x02, length] + body + [body.reduce(length, ^), 0x03])
-    }
-}
-
-nonisolated enum AmiiboTagPayload {
-    static let tagSize = 540
-
-    static func normalized(_ input: Data) -> [UInt8] {
-        // 전송 길이를 540바이트로 맞춘다. 라이브러리에 보관한 원본 BIN은 수정하지 않는다.
-        var bytes = Array(input.prefix(tagSize))
-        bytes += Array(repeating: 0, count: tagSize - bytes.count)
-        return bytes
-    }
-
-    static func blankTag() -> Data {
-        // 초기화 명령 전에 쓸 빈 태그를 만든다. 식별 바이트를 채운 뒤 두 검사 바이트를 계산한다.
-        var bytes = [UInt8](repeating: 0, count: tagSize)
-        bytes[0] = 0x04
-        for index in [1, 2, 4, 5, 6, 7] { bytes[index] = .random(in: 0...255) }
-        bytes[3] = bytes[0...2].reduce(0x88, ^)
-        bytes[8] = bytes[4...7].reduce(0, ^)
-        bytes.replaceSubrange(9..<19, with: [0x48, 0, 0, 0xE1, 0x10, 0x3E, 0, 3, 0, 0xFE])
-        bytes.replaceSubrange(0x20B..<0x212, with: [0xBD, 4, 0, 0, 0xFF, 0, 5])
-        return Data(bytes)
     }
 }

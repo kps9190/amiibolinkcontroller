@@ -146,6 +146,7 @@ final class AmiLoopService: NSObject {
         }
     }
 
+    /// 쓰기 확인과 기기 알림의 도착 순서는 보장되지 않는다. 응답이 필요한 명령은 두 콜백을 모두 기다린다.
     private func completeIfReady() {
         guard let pending, pending.written, !pending.expectsReply || pending.reply != nil else { return }
         complete(.success(pending.reply ?? Data()))
@@ -373,6 +374,8 @@ extension AmiLoopService {
         if state == .ready, device?.identifier == deviceID { lastWrittenName = name }
     }
 
+    /// 한 작업이 여러 프레임을 보낼 수 있다. 마지막 프레임이 끝날 때까지 다른 작업의 끼어들기를 막고,
+    /// 비동기 대기 중 연결이 바뀌어도 기록은 작업 시작 시점의 기기에 귀속한다.
     private func operate(_ action: (AmiiboDeviceProfile, UUID) async throws -> Void) async throws {
         guard state == .ready, let profile, let deviceID = device?.identifier else {
             throw Failure.disconnected

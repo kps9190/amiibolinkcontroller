@@ -26,7 +26,7 @@ nonisolated struct LibraryBackup: Sendable {
             guard parts.count == 2, parts[0] == folder, path.hasSuffix("." + ext),
                   !path.contains("\\"), let file = byPath[path] else { throw Failure.invalidPackage }
             guard file.uncompressedSize <= remaining else { throw Failure.tooLarge }
-            let data = try CatalogPackage.read(file, from: archive, limit: maxBytes)
+            let data = try LibraryArchive.read(file, from: archive, limit: maxBytes)
             remaining -= data.count
             return data
         }
@@ -36,8 +36,8 @@ nonisolated struct LibraryBackup: Sendable {
             guard let path, photos[path] == nil else { return }
             let ext = (path as NSString).pathExtension
             guard ["jpg", "png", "webp"].contains(ext) else { throw Failure.invalidPackage }
-            let photo = try read(path, folder: "photos", ext: ext, maxBytes: 2 * 1024 * 1024)
-            guard CatalogPackage.isSupportedImage(photo) else { throw Failure.invalidPackage }
+            let photo = try read(path, folder: "photos", ext: ext, maxBytes: LibraryArchive.backupImageLimit)
+            guard LibraryArchive.isSupportedImage(photo) else { throw Failure.invalidPackage }
             photos[path] = photo
         }
 
@@ -66,7 +66,7 @@ nonisolated struct LibraryBackup: Sendable {
                 continue
             }
             shared[item.dataId] = item
-            files[item.dataId] = try read(path, folder: "bins", ext: "bin", maxBytes: 64 * 1024)
+            files[item.dataId] = try read(path, folder: "bins", ext: "bin", maxBytes: LibraryArchive.binaryLimit)
             try readPhoto(item.photoPath)
         }
         self.manifest = manifest
