@@ -6,7 +6,6 @@ import Observation
 @MainActor
 @Observable
 final class AmiiboLibrary {
-    private let url: URL
     private let korean: Bool
     private var catalogStore: AmiiboCatalogStore?
     private var catalog = AmiiboCatalog.empty
@@ -19,54 +18,53 @@ final class AmiiboLibrary {
     private var loadError: Error?
     var errorMessage: String?
 
-    /// url은 사용자 JSON 위치만 지정한다. persistentCatalog는 SwiftData의 디스크 사용 여부만 결정한다.
-    /// 테스트에서는 임시 JSON 경로를 별도로 전달해야 실제 보관함과 두 저장소가 모두 분리된다.
+    /// 앱은 기존 AmiiboCatalog 저장소를 연다. 테스트에서 지정한 JSON URL은 이전 입력 경로이며
+    /// 같은 경로에 .store를 붙인 독립 DB를 사용한다. 경로가 없는 미리보기는 메모리에서만 동작한다.
     init(url: URL? = nil, persistentCatalog: Bool = false,
          language: String = Bundle.main.preferredLocalizations.first ?? "en") {
-        self.url = url ?? URL.applicationSupportDirectory
-            .appending(path: Bundle.main.bundleIdentifier ?? "AmiLoop", directoryHint: .isDirectory)
-            .appending(path: "amiibo-library.json")
         korean = language.lowercased().hasPrefix("ko")
-
-        prepareCatalog(persistent: persistentCatalog)
-        loadLocalContents()
-        refresh(.rows)
-    }
-
-    // MARK: - 카탈로그 및 로컬 저장소
-
-    // 처음에는 빈 저장소를 사용하고 사용자가 가져온 카탈로그만 다시 읽는다.
-    private func prepareCatalog(persistent: Bool) {
         do {
-            let store = try AmiiboCatalogStore(inMemory: !persistent)
-            catalogStore = store
+            let store = try AmiiboCatalogStore(inMemory: url == nil && !persistentCatalog,
+                                               url: url?.appendingPathExtension("store"))
             try loadCatalog(from: store)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    /// 첫 실행에서 파일이 없는 경우만 빈 보관함으로 간주한다. 그 밖의 읽기 오류는 loadError에 남겨
-    /// 사용자가 알림을 닫은 뒤에도 변경·백업 병합·내보내기로 손상이 확산되는 것을 막는다.
-    private func loadLocalContents() {
-        do {
-            if let catalogStore {
-                try LibraryReset(url: url).recoverIfNeeded(in: catalogStore)
+            if url != nil || persistentCatalog {
+                let legacyURL = url ?? URL.applicationSupportDirectory
+                    .appending(path: Bundle.main.bundleIdentifier ?? "AmiLoop", directoryHint: .isDirectory)
+                    .appending(path: "amiibo-library.json")
+                contents = try LegacyLibrary(url: legacyURL).migrate(into: store.userLibrary,
+                                                                    catalogVersion: catalogVersion ?? 0)
             }
-            contents = try LibraryContents.load(from: url)
-            // 이전 버전에서 폴더 자체에 붙인 즐겨찾기는 개별 데이터 즐겨찾기와 함께 표시하지 않는다.
-            contents.favourites.subtract(catalog.games.map(\.id))
-            contents.favourites.subtract(contents.games.map(\.id))
-        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
-            return
+            catalogStore = store
+            try removeFolderFavourites()
         } catch {
+            // 열기 또는 이전에 실패한 보관함을 빈 목록으로 덮어쓰지 않는다.
             loadError = error
             errorMessage = String(localized: "저장한 데이터 목록을 열 수 없습니다.")
         }
+        refresh(.rows)
     }
 
-    /// 카탈로그는 SwiftData에서 버전을 비교하고, 개인 백업은 현재 사용자 변경분의 복사본에 병합한다.
-    /// 두 경로는 서로 다른 저장소에 기록되며 둘을 묶는 단일 트랜잭션은 없다.
+    // MARK: - 카탈로그 및 사용자 저장소
+
+    /// 구버전 폴더 즐겨찾기는 배포 폴더가 처음 유입될 때도 정리한다.
+    private func removeFolderFavourites() throws {
+        guard !contents.favourites.isEmpty else { return }
+        var next = contents
+        next.favourites.subtract(catalog.games.map(\.id))
+        next.favourites.subtract(contents.games.map(\.id))
+        if next.favourites != contents.favourites {
+            try writableStore().userLibrary.save(from: contents, to: next, change: .favourites)
+            contents = next
+        }
+    }
+
+    private func writableStore() throws -> AmiiboCatalogStore {
+        if let loadError { throw loadError }
+        guard let catalogStore else { throw AmiiboCatalogStore.Failure.invalid }
+        return catalogStore
+    }
+
+    /// 배포본 교체와 개인 백업 병합은 각각 자신의 레코드만 변경한다.
     func importPackage(_ package: LibraryImport) throws {
         switch package {
         case .catalog(let catalog):
@@ -80,11 +78,11 @@ final class AmiiboLibrary {
     }
 
     func importCatalog(_ package: CatalogPackage) throws {
-        guard let catalogStore else { throw AmiiboCatalogStore.Failure.invalid }
+        let catalogStore = try writableStore()
         try catalogStore.install(package)
         try loadCatalog(from: catalogStore)
-        contents.favourites.subtract(catalog.games.map(\.id))
-        refresh(.rows)
+        defer { refresh(.rows) }
+        try removeFolderFavourites()
     }
 
     private func loadCatalog(from store: AmiiboCatalogStore) throws {
@@ -93,21 +91,15 @@ final class AmiiboLibrary {
         catalogVersion = version > 0 ? version : nil
     }
 
-    /// 사용자 파일은 SwiftData 저장이 끝날 때까지 임시 경로에 보존한다.
-    /// 기기 이력과 설정, 파일 앱에 내보낸 백업은 이 보관함의 소유가 아니다.
+    /// 배포본과 사용자 변경분을 동시에 지운 뒤 화면을 갱신한다. 기기 이력·설정·내보낸 ZIP은 유지한다.
     func resetCatalog() throws {
-        guard let catalogStore else { throw AmiiboCatalogStore.Failure.invalid }
-        let reset = LibraryReset(url: url)
-        try reset.perform(in: catalogStore)
+        try writableStore().reset()
         catalog = .empty
         catalogVersion = nil
         contents = LibraryContents()
-        loadError = nil
         errorMessage = nil
         refresh(.rows)
         resetID = UUID()
-        // 저장소가 비워진 뒤 정리 오류가 나더라도 화면에 이전 목록을 다시 노출하지 않는다.
-        try reset.discardStagedFile()
     }
 
     // MARK: - 화면에서 사용하는 목록
@@ -248,9 +240,7 @@ final class AmiiboLibrary {
 
     /// 변경 후 무효화할 인덱스의 범위다. 행의 이름·설명·폴더 변경은 rows, 별표는 favourites,
     /// 목록의 구성과 검색어에 영향을 주지 않는 파일 교체만 files를 사용한다.
-    private enum Change {
-        case rows, favourites, files
-    }
+    private typealias Change = UserLibraryStore.Change
 
     /// 목록을 바꾸는 작업이 기본값이다. 별 표시나 BIN만 바꿀 때는 폴더별 목록을 다시 만들 필요가 없다.
     private func refresh(_ change: Change) {
@@ -284,8 +274,8 @@ final class AmiiboLibrary {
     }
 
     private func save(_ next: LibraryContents, change: Change = .rows) throws {
-        // 모든 첨부 파일과 목록을 같은 JSON에 원자적으로 저장한 뒤 화면에 반영한다.
-        try next.save(to: url)
+        // SwiftData 커밋이 성공한 뒤에만 화면과 검색 인덱스에 반영한다.
+        try writableStore().userLibrary.save(from: contents, to: next, change: change)
         contents = next
         refresh(change)
     }

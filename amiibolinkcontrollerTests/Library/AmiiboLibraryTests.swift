@@ -25,7 +25,7 @@ struct AmiiboLibraryTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appending(path: "library.json")
         let library = try CatalogFixture.library(url: url)
-        #expect(try AmiiboLibrary(url: url).makeExport() == nil)
+        #expect(try AmiiboLibrary(url: url).makeExport() != nil)
         #expect(try library.makeExport() != nil)
 
         let game = try #require(library.games.first(where: { $0.id == "zelda-botw" }))
@@ -266,10 +266,6 @@ struct AmiiboLibraryTests {
 
     @MainActor
     @Test func legacyGameFavouritesAreDiscardedAndAmiiboFavouritesAreKept() throws {
-        struct SavedFavourites: Decodable {
-            let favourites: Set<String>
-        }
-
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -282,7 +278,8 @@ struct AmiiboLibraryTests {
         #expect(library.games.contains { $0.id == "zelda-botw" })
         let tag = try #require(library.favouriteTags.first)
         library.toggleFavourite(tag)
-        let saved = try JSONDecoder().decode(SavedFavourites.self, from: Data(contentsOf: url))
-        #expect(saved.favourites.isEmpty)
+        let reopened = try AmiiboCatalogStore(url: url.appendingPathExtension("store"))
+        #expect(try reopened.userLibrary.load().favourites.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: url.path))
     }
 }

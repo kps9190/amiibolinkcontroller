@@ -31,7 +31,7 @@ nonisolated enum LibraryImport: Sendable {
         }
         guard manifests.count == 1, let entry = manifests.first else { throw CatalogPackage.Failure.invalidPackage }
         let prefix = String(entry.path.dropLast(LibraryArchive.manifestName.count))
-        let json = try LibraryArchive.read(entry, from: archive, limit: LibraryArchive.manifestLimit)
+        let json = try LibraryArchive.readManifest(entry, from: archive)
         guard let header = try? JSONDecoder().decode(Header.self, from: json) else {
             throw CatalogPackage.Failure.invalidPackage
         }
@@ -39,8 +39,7 @@ nonisolated enum LibraryImport: Sendable {
         // 개인 백업은 로컬 보관함에 병합하고, 배포용 카탈로그만 버전을 비교해 교체한다.
         if header.kind == LibraryExportSnapshot.Manifest.exportKind {
             guard header.catalogVersion == nil else { throw CatalogPackage.Failure.invalidPackage }
-            self = .backup(try LibraryBackup(archive: archive, entries: entries, prefix: prefix,
-                                             json: json, limit: LibraryArchive.backupLimit))
+            self = .backup(try LibraryBackup(archive: archive, entries: entries, prefix: prefix, json: json))
         } else {
             guard header.catalogVersion != nil else { throw CatalogPackage.Failure.invalidPackage }
             guard data.count <= CatalogPackage.maximumSize else { throw CatalogPackage.Failure.tooLarge }

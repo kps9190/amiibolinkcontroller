@@ -42,7 +42,7 @@ flowchart TD
     H --> C
     H --> D
     C --> J["SwiftData 배포본"]
-    C --> K["LibraryContents 사용자 JSON"]
+    C --> K["SwiftData 사용자 변경분"]
     D --> L["CoreBluetooth"]
     D --> M["DeviceHistory"]
 ```
@@ -91,7 +91,7 @@ flowchart TD
 | 요청 | 수정 시작점 | 함께 볼 대상 |
 | --- | --- | --- |
 | 목록의 문구나 아이콘 변경 | [MainTabIcons](../amiibolinkcontroller/App/Navigation/MainTabIcons.swift), [번역](../amiibolinkcontroller/Localizable.xcstrings) | 시작 화면 설정, 검색 범위, 드래그 중 채움 아이콘 |
-| 데이터 속성 추가 | [LibraryEntries](../amiibolinkcontroller/Data/Library/Models/LibraryEntries.swift) | [새 필드 체크리스트](Library.md#새-필드-추가), 과거 백업과 기존 사용자 JSON |
+| 데이터 속성 추가 | [LibraryEntries](../amiibolinkcontroller/Data/Library/Models/LibraryEntries.swift) | [새 필드 체크리스트](Library.md#새-필드-추가), 과거 백업과 기존 사용자 JSON 이전 검사 |
 | 폴더 이동 후 중복·소실 | [AmiiboLibrary](../amiibolinkcontroller/Data/Library/AmiiboLibrary.swift)의 `editTag` | 삭제 기록, 공유 BIN, 즐겨찾기, 재실행과 재가져오기 |
 | 새 기기나 명령 추가 | [AmiiboDeviceProfile](../amiibolinkcontroller/Bluetooth/Protocol/AmiiboDeviceProfile.swift) | 프로필 선택, 알림·응답 요구 조건, 패킷 단위 테스트, 실제 기기 판독 |
 | 데이터 서버 변경 | [CatalogPackage](../amiibolinkcontroller/Data/Catalog/CatalogPackage.swift)의 `downloadURL` | 최종 HTTPS 응답, 크기, 버전, 원격과 로컬 양쪽 테스트 |

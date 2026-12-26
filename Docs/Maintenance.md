@@ -21,7 +21,7 @@
 | 목록과 편집 | `Views/Games`, `Views/Favourites`는 각 탭의 표시 방식을 정합니다. `Views/Library`에 공통 행, 사진 선택과 썸네일이 있습니다. |
 | 연결·설정 | `Views/Connection`은 검색과 기기 선택, `Views/Settings`는 기기 패널·업데이트·법적 고지, `Views/Help`는 사용 방법을 담당합니다. |
 | 통신 | `Bluetooth/AmiLoopService.swift`에 연결 수명과 타이머를 둡니다. `Bluetooth/Protocol`에는 명령·바이트 처리만 둡니다. |
-| 데이터 | `Data/Catalog`는 배포본 검증과 SwiftData 저장, `Data/Library`는 로컬 변경분, 화면 인덱스, 백업을 관리합니다. |
+| 데이터 | `Data/Catalog`는 배포본 검증과 공통 SwiftData 구성을 맡습니다. `Data/Library`는 사용자 레코드, 구버전 이전, 화면 인덱스와 백업을 관리합니다. |
 | 번역 | `Localizable.xcstrings`의 ko와 en을 함께 수정합니다. 영어에는 Favourites, colour 등 영국식 표기를 씁니다. |
 
 ### 화면 변경 시 확인할 문서
@@ -56,7 +56,7 @@
 
 1. [명세](../Catalog/catalog.json)의 `catalogVersion`은 데이터 배포 순서입니다. 앱의 `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`과 별개입니다. 개인 백업에는 `catalogVersion`을 넣지 않습니다.
 2. 배포 전 이전 카탈로그가 있는 시험 환경에서 직접 만든 항목, 편집본, 이동한 폴더와 별표가 유지되는지 확인합니다. 새 버전을 한 번 더 적용할 때 거부되는지도 확인합니다.
-3. 이미 설치된 카탈로그에 문제가 있으면 이전 정상 내용을 **더 높은 버전**의 수정본으로 준비합니다. 원격 ZIP만 예전 파일로 되돌려도 설치된 숫자는 내려가지 않습니다. 사용자 JSON 삭제를 복구 절차로 사용하지 않습니다.
+3. 이미 설치된 카탈로그에 문제가 있으면 이전 정상 내용을 **더 높은 버전**의 수정본으로 준비합니다. 원격 ZIP만 예전 파일로 되돌려도 설치된 숫자는 내려가지 않습니다. SwiftData 파일이나 이전 중인 사용자 JSON을 지우지 않습니다.
 4. 원격 게시를 마친 뒤 아래 명령으로 웹 다운로드와 작업 트리를 대조합니다. HTTP 오류나 바이트 차이가 있으면 게시된 커밋과 주소를 먼저 확인합니다.
 
 ```sh

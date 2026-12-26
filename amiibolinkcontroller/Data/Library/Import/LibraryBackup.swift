@@ -9,7 +9,7 @@ nonisolated struct LibraryBackup: Sendable {
     let files: [String: Data]
     let photos: [String: Data]
 
-    init(archive: Archive, entries: [Entry], prefix: String, json: Data, limit: Int) throws {
+    init(archive: Archive, entries: [Entry], prefix: String, json: Data) throws {
         guard let manifest = try? JSONDecoder().decode(LibraryExportSnapshot.Manifest.self, from: json),
               manifest.schemaVersion == 1, !manifest.games.isEmpty else { throw Failure.invalidPackage }
 
@@ -20,15 +20,12 @@ nonisolated struct LibraryBackup: Sendable {
             guard byPath.updateValue(entry, forKey: path) == nil else { throw Failure.invalidPackage }
         }
 
-        var remaining = limit - json.count
-        func read(_ path: String, folder: String, ext: String, maxBytes: Int) throws -> Data {
+        var reader = try LibraryArchive(archive, limit: LibraryArchive.backupLimit, manifestSize: json.count)
+        func entry(at path: String, folder: String, ext: String) throws -> Entry {
             let parts = path.split(separator: "/", omittingEmptySubsequences: false)
             guard parts.count == 2, parts[0] == folder, path.hasSuffix("." + ext),
                   !path.contains("\\"), let file = byPath[path] else { throw Failure.invalidPackage }
-            guard file.uncompressedSize <= remaining else { throw Failure.tooLarge }
-            let data = try LibraryArchive.read(file, from: archive, limit: maxBytes)
-            remaining -= data.count
-            return data
+            return file
         }
 
         var photos: [String: Data] = [:]
@@ -36,9 +33,8 @@ nonisolated struct LibraryBackup: Sendable {
             guard let path, photos[path] == nil else { return }
             let ext = (path as NSString).pathExtension
             guard ["jpg", "png", "webp"].contains(ext) else { throw Failure.invalidPackage }
-            let photo = try read(path, folder: "photos", ext: ext, maxBytes: LibraryArchive.backupImageLimit)
-            guard LibraryArchive.isSupportedImage(photo) else { throw Failure.invalidPackage }
-            photos[path] = photo
+            let file = try entry(at: path, folder: "photos", ext: ext)
+            photos[path] = try reader.readImage(file, limit: LibraryArchive.backupImageLimit)
         }
 
         var gameIDs = Set<String>()
@@ -68,7 +64,8 @@ nonisolated struct LibraryBackup: Sendable {
                 continue
             }
             shared[item.dataId] = item
-            files[item.dataId] = try read(path, folder: "bins", ext: "bin", maxBytes: LibraryArchive.binaryLimit)
+            let file = try entry(at: path, folder: "bins", ext: "bin")
+            files[item.dataId] = try reader.read(file, limit: LibraryArchive.binaryLimit)
             try readPhoto(item.photoPath)
         }
         self.manifest = manifest

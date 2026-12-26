@@ -336,9 +336,7 @@ extension AmiLoopService {
     func setMode(_ mode: AmiLoopMode) async throws {
         try await operate { profile, deviceID in
             let response = try await send(profile.modeCommand(mode))
-            if profile == .amiLoop, response != AmiLoopProtocol.modeAcknowledgement {
-                throw Failure.modeRejected
-            }
+            guard profile.acceptsModeReply(response) else { throw Failure.modeRejected }
             history[deviceID, profile] = mode
             if state == .ready, device?.identifier == deviceID { self.mode = mode }
         }
@@ -354,7 +352,7 @@ extension AmiLoopService {
     /// 전체 절차가 끝난 뒤에만 기기별 모드와 전송 이름을 지운다.
     func reset() async throws {
         try await operate { profile, deviceID in
-            if profile == .amiLoop {
+            if profile.requiresBlankTagBeforeReset {
                 // 초기화 명령만 보내면 기기 버튼을 눌렀을 때 이전 태그가 복원될 수 있다.
                 // 먼저 빈 태그를 정상 쓰기 절차로 전송한다.
                 try await writeTag(AmiiboTagPayload.blankTag(), name: String(localized: "빈 태그"),
@@ -376,9 +374,7 @@ extension AmiLoopService {
         progress = 0
         for (index, packet) in packets.enumerated() {
             let reply = try await send(packet)
-            if profile == .amiLoop {
-                guard AmiLoopProtocol.isValidWriteResponse(reply) else { throw Failure.invalidWriteResponse }
-            }
+            guard profile.acceptsWriteReply(reply) else { throw Failure.invalidWriteResponse }
             progress = Double(index + 1) / Double(packets.count)
         }
         // 화면의 전송 이름은 패킷 전체가 성공한 시점의 기록이다.

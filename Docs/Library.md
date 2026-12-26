@@ -4,16 +4,24 @@
 
 ## 어떤 저장소를 고쳐야 하는가
 
-[앱 진입점](../amiibolinkcontroller/App/amiibolinkcontrollerApp.swift)은 일반 실행에서 `AmiiboLibrary(persistentCatalog: true)`를 만듭니다. [AmiiboLibrary](../amiibolinkcontroller/Data/Library/AmiiboLibrary.swift)는 앱 실행 시 배포 카탈로그를 읽고 사용자 JSON을 읽은 뒤 `refresh(.rows)`로 화면에 보여 줄 목록을 만듭니다.
+[앱 진입점](../amiibolinkcontroller/App/amiibolinkcontrollerApp.swift)은 일반 실행에서 `AmiiboLibrary(persistentCatalog: true)`를 만듭니다. [AmiiboLibrary](../amiibolinkcontroller/Data/Library/AmiiboLibrary.swift)는 같은 SwiftData 저장소에서 배포 카탈로그와 개인 보관함을 읽은 뒤 `refresh(.rows)`로 화면에 보여 줄 목록을 만듭니다.
 
 | 계층 | 저장 내용 | 수명과 복구 기준 |
 | --- | --- | --- |
 | [AmiiboCatalogStore](../amiibolinkcontroller/Data/Catalog/AmiiboCatalogStore.swift) | 배포 폴더·행·BIN·사진·설치 버전 | `AmiiboCatalog` SwiftData 구성, CloudKit 비활성화. 검증을 통과한 새 배포본으로 교체 |
-| [LibraryContents](../amiibolinkcontroller/Data/Library/Storage/LibraryContents.swift) | 직접 추가한 폴더·행, 파일과 사진, 즐겨찾기, 편집 및 삭제 기록 | `Application Support/<번들 ID>/amiibo-library.json`에 원자적으로 기록 |
+| [UserLibraryStore](../amiibolinkcontroller/Data/Library/Storage/UserLibraryStore.swift) | 직접 추가·복원한 폴더와 행, 사진, BIN, 즐겨찾기, 편집·삭제 기록 | 같은 SwiftData 구성의 [사용자 레코드](../amiibolinkcontroller/Data/Library/Storage/UserLibraryRecords.swift). 배포본 교체 시 유지 |
+| [LibraryContents](../amiibolinkcontroller/Data/Library/Storage/LibraryContents.swift) | 화면에 적용할 사용자 변경분 | 메모리에 보관하는 값 타입. 구버전 JSON을 읽을 때도 사용 |
 | [LibraryIndex와 FavouriteIndex](../amiibolinkcontroller/Data/Library/Models/LibraryIndex.swift) | 표시 순서와 폴더별 행, ID별 위치, 별표 조회용 매핑 | 메모리에 재구축. 백업 원본으로 저장하지 않음 |
 | AppStorage·UserDefaults | 시작 탭, 즐겨찾기 보기 방식, 기기별 마지막 모드와 전송 이름 | 사용자 설정과 [기기 이력](../amiibolinkcontroller/Bluetooth/DeviceHistory.swift). 개인 ZIP에 미포함 |
 
-**테스트 격리** — `AmiiboLibrary()`의 기본값은 카탈로그에만 메모리 저장을 사용합니다. 사용자 JSON까지 분리하려면 `url:`도 전달합니다. 아래 예제는 테스트 타깃의 메인 액터에서 실행하는 형태입니다.
+### 기존 설치본의 첫 실행
+
+1. 기존 SwiftData 구성 이름 `AmiiboCatalog`와 배포 모델을 유지합니다. 폴더, 데이터, 첨부 파일, 별표·삭제 기록과 이전 상태를 위한 모델만 추가합니다.
+2. [LegacyLibrary](../amiibolinkcontroller/Data/Library/Storage/LegacyLibrary.swift)가 `Application Support/<번들 ID>/amiibo-library.json`을 읽습니다. 구버전에서 초기화 도중 종료되어 `.resetting`만 남았으면 설치 버전이 양수일 때만 복구합니다.
+3. 사용자 레코드와 검증 전 상태를 한 번에 저장합니다. 새 컨텍스트로 다시 읽어 ID, 공유 파일, 사진, 순서, 즐겨찾기와 편집·삭제 기록을 원본과 대조합니다. 같으면 검증 완료 상태를 저장하고 원본을 정리합니다. 검증 전에 종료되면 다음 실행에서 대조부터 재개합니다.
+4. 읽기·저장·검증에 실패하면 원본을 유지하고 보관함 변경, 초기화, 가져오기와 내보내기를 차단합니다. 원본 JSON이나 DB를 삭제하지 마세요. [이전 테스트](../amiibolinkcontrollerTests/Library/UserLibraryMigrationTests.swift)로 동일 조건에서 재현합니다.
+
+**테스트 격리** — `AmiiboLibrary()`는 메모리 전용입니다. `url:`을 전달하면 해당 경로에서 구버전 JSON을 찾고, 경로 뒤에 `.store`를 붙인 테스트 DB에 배포본과 사용자 데이터를 저장합니다. 테스트만을 위한 별도 디렉터리를 사용합니다.
 
 ```swift
 import Foundation
@@ -38,7 +46,7 @@ import Testing
 
 ## 폴더·행·파일 ID가 다른 이유
 
-[CatalogManifest](../amiibolinkcontroller/Data/Catalog/CatalogManifest.swift)의 `items`는 공통 제목, `entries`는 특정 폴더와 항목의 연결 및 설명입니다. [CatalogRecords](../amiibolinkcontroller/Data/Catalog/CatalogRecords.swift)는 둘을 조합해 행을 저장합니다. [LibraryEntries](../amiibolinkcontroller/Data/Library/Models/LibraryEntries.swift)는 화면과 로컬 JSON에서 쓰는 값 타입입니다.
+[CatalogManifest](../amiibolinkcontroller/Data/Catalog/CatalogManifest.swift)의 `items`는 공통 제목, `entries`는 특정 폴더와 항목의 연결 및 설명입니다. [CatalogRecords](../amiibolinkcontroller/Data/Catalog/CatalogRecords.swift)는 둘을 조합해 행을 저장합니다. [LibraryEntries](../amiibolinkcontroller/Data/Library/Models/LibraryEntries.swift)는 화면과 저장 계층에서 쓰는 값 타입입니다.
 
 | 키 | 어디에 쓰는가 | 예시 |
 | --- | --- | --- |
@@ -60,11 +68,11 @@ import Testing
 sequenceDiagram
     participant V as 편집 화면
     participant L as AmiiboLibrary
-    participant J as LibraryContents
+    participant J as UserLibraryStore
     participant I as 화면 인덱스
     V->>L: addTag 또는 editTag
     L->>L: 현재 행과 폴더 확인, 변경분 복사
-    L->>J: 복사본 수정 후 save
+    L->>J: 이전 값과 변경본을 비교해 달라진 레코드만 저장
     alt 디스크 쓰기 성공
         J-->>L: 완료
         L->>I: 변경 범위에 따라 refresh
@@ -93,11 +101,18 @@ sequenceDiagram
 
 **내보내기**는 [SettingsView.exportLibrary](../amiibolinkcontroller/Views/Settings/SettingsView.swift) → `makeExport` → [LibraryExportSnapshot](../amiibolinkcontroller/Data/Library/Export/LibraryExportSnapshot.swift) → [LibraryExportDocument.makeZIP](../amiibolinkcontroller/Data/Library/Export/LibraryExportDocument.swift) 순입니다. 보관함의 모든 표시 대상이 기준이고 현재 검색 결과나 선택된 폴더에 한정되지 않습니다. `bins/tag-1.bin` 같은 순번 경로를 쓰며 사용자 제목을 경로로 사용하지 않습니다.
 
+### ZIP 용량과 사진 검사
+
+[LibraryArchive](../amiibolinkcontroller/Data/Library/LibraryArchive.swift)의 `readManifest`로 명세를 먼저 읽습니다. ZIP 종류를 확인한 뒤 각 가져오기 경로에서 명세 크기를 뺀 한도로 시작합니다. BIN과 사진을 읽을 때 같은 `reader`를 사용해야 합계가 유지됩니다. 파일마다 새로 만들거나 값 타입인 `reader`를 복사하면 이전 파일의 사용량이 누락될 수 있습니다.
+
+- `read`는 남은 총량과 개별 파일 한도를 확인한 뒤 실제 바이트 수와 체크섬을 검사합니다.
+- `readImage`는 같은 절차에 이미지 형식, 프레임 수, 해상도 검사를 추가합니다. 허용 경로와 확장자는 ZIP 종류에 따라 달라서 각 가져오기 경로에서 확인합니다.
+
 ### 복원 실패 진단
 
 | 증상 | 확인 위치와 판단 |
 | --- | --- |
-| 새 설치처럼 비어 있고 오류가 함께 보임 | `loadLocalContents`의 `loadError`를 봅니다. 파일 부재와 디코딩 실패를 구분하고 원본을 먼저 보존합니다. 알림을 닫아도 저장 차단은 남습니다. |
+| 새 설치처럼 비어 있고 오류가 함께 보임 | `AmiiboLibrary.init`에서 `loadError`를 확인합니다. 저장소 열기, 구버전 JSON 디코딩, 이전 결과 대조 중 실패한 단계를 확인하고 원본을 보존합니다. 알림을 닫아도 저장 차단은 남습니다. |
 | 파일 앱에서는 가져오지만 서버에서 실패 | 직접 주소인지, 최종 응답이 2xx·HTTPS인지, 서버 제한 16 MiB를 넘는지 확인합니다. 파일 앱의 개인 백업 한도는 128 MiB입니다. |
 | ZIP이 열리지만 가져오기 거부 | 중복 명세, 폴더 깊이, 대소문자, `kind`와 버전, 실제 파일 경로, 공유 ID 충돌 순으로 확인합니다. 예전 `data.json`은 지원하지 않습니다. |
 | 백업 생성은 성공했는데 복원 실패 | 스냅샷의 `binPath`는 옵셔널이고 복원은 모든 행에 BIN을 요구합니다. 파일 없는 기존 행이나 복원 크기를 초과한 ZIP도 확인합니다. 성공 알림만으로 왕복 가능성을 보장할 수 없습니다. |
@@ -131,10 +146,9 @@ PY
 
 [SettingsView](../amiibolinkcontroller/Views/Settings/SettingsView.swift)의 `resetCatalog` 확인창에서 ‘모두 삭제’를 선택한 경우에만 `AmiiboLibrary.resetCatalog()`가 실행됩니다. 기기 초기화는 별도 `resetDevice` 경로입니다. 둘을 같은 명령에 연결하지 않습니다.
 
-1. [LibraryReset](../amiibolinkcontroller/Data/Library/Storage/LibraryReset.swift)이 사용자 JSON을 같은 폴더의 `.resetting` 임시 경로에 옮깁니다. 일반 파일만 처리합니다.
-2. `AmiiboCatalogStore.reset()`은 폴더·행·BIN·이미지·설치 버전 레코드를 한 번에 삭제하고 저장합니다. 실패하면 SwiftData 변경을 취소하고 임시 파일을 원위치에 복원합니다.
-3. 성공하면 메모리의 카탈로그, 로컬 변경분, 오류와 인덱스를 초기화합니다. `resetID`를 바꿔 이전 폴더 선택을 비우고 초기화 전에 시작한 ZIP 요청의 결과를 무시합니다. 마지막으로 임시 파일을 삭제합니다.
-4. 재실행할 때 임시 파일만 남아 있고 설치 버전이 양수이면 이전 JSON을 복원합니다. 설치 버전이 없으면 임시 파일을 정리합니다. 로컬 자료만 사용하던 환경은 파일 이동 시점부터 초기화가 적용됩니다.
+1. `AmiiboCatalogStore.reset()`은 배포본, 설치 버전과 사용자 데이터를 같은 컨텍스트에서 지우고 한 번만 저장합니다. 실패하면 전체 변경을 취소합니다. 이전 완료 표시는 보존합니다.
+2. 저장 성공 후 메모리의 카탈로그, 개인 변경분, 오류와 인덱스를 비웁니다. `resetID`가 바뀌면 이전 폴더 선택을 해제하고 초기화 전에 시작한 ZIP 요청 결과를 무시합니다.
+3. 배포본만 갱신하는 `install`은 사용자 레코드에 손대지 않습니다. 기기 이력, 앱 설정과 파일 앱에 저장한 ZIP도 보관함 초기화 대상에서 제외합니다.
 
 [초기화 테스트](../amiibolinkcontrollerTests/Library/CatalogResetTests.swift)에서 동일 버전 재설치, 영속 저장소 재개방, 중단 시점별 복구, 잘못된 파일 경로를 확인합니다. [설정 UI 테스트](../amiibolinkcontrollerUITests/SettingsUITests.swift)의 `testCatalogResetRequiresConfirmation`은 임시 테스트 데이터로 취소와 삭제를 모두 실행합니다.
 
@@ -145,6 +159,6 @@ PY
 1. 메모가 행별인지 공유 파일별인지 먼저 결정합니다. 행별 값은 `tag.id`, 여러 폴더에서 같아야 하는 값은 `dataID`가 기준입니다.
 2. 로컬 모델의 과거 JSON에 키가 없어도 디코딩할 수 있도록 옵셔널 또는 명시적 기본값 디코딩을 사용합니다. 선언부의 초기값만으로 합성된 `Decodable`이 누락 키를 처리한다고 가정하지 않습니다.
 3. `addTag`와 `editTag`의 새 객체 생성, `reviseTag`, 삭제 후 정리 경로를 모두 검사합니다. 검색 대상이면 `matchesSearch`와 `.rows` 갱신도 수정합니다.
-4. 배포본에도 필요한 속성이라면 명세, SwiftData 레코드와 `value(korean:)`, 이전 DB 열기 테스트까지 추가합니다. 사용자 전용 필드는 배포본 구조 변경 없이 관리할 수 있습니다.
+4. 배포본에도 필요한 속성이라면 명세, SwiftData 레코드와 `value(korean:)`, 이전 DB 열기 테스트까지 추가합니다. 사용자 전용 필드는 UserLibraryRecords의 변환과 UserLibraryStore의 읽기·저장 경로를 함께 수정합니다.
 5. 개인 백업의 `Manifest`, 스냅샷 생성, 검증과 `merge`를 양방향으로 바꿉니다. 호환이 깨질 경우 이전 스키마를 읽는 경로를 먼저 준비합니다.
 6. [보관함 테스트](../amiibolinkcontrollerTests/Library/AmiiboLibraryTests.swift)에서 이전 JSON, 폴더 이동, 공유 BIN의 한 행 삭제를 확인합니다. [카탈로그 테스트](../amiibolinkcontrollerTests/Library/CatalogTests.swift)에서 갱신, 내보내기, 새 환경 복원, 반복 복원을 확인합니다.

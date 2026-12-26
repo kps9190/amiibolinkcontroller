@@ -30,8 +30,12 @@ struct CatalogResetTests {
         #expect(library.image(for: local) == nil)
         #expect(library.search("Mine", in: .library).isEmpty)
         #expect(try library.makeExport() == nil)
-        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
-        #expect(AmiiboLibrary(url: url).games.isEmpty)
+        let reopened = AmiiboLibrary(url: url)
+        #expect(reopened.errorMessage == nil)
+        #expect(reopened.games.isEmpty && reopened.tags.isEmpty)
+        #expect(reopened.catalogVersion == nil)
+        let store = try AmiiboCatalogStore(url: url.appendingPathExtension("store"))
+        #expect(try store.userLibrary.load() == LibraryContents())
 
         try library.importCatalog(CatalogFixture.package.get())
         #expect(library.tags.first?.title == original.title)
@@ -46,47 +50,46 @@ struct CatalogResetTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let db = folder.appending(path: "test.store")
-        let reset = LibraryReset(url: folder.appending(path: "library.json"))
         do {
             let store = try AmiiboCatalogStore(url: db)
             try store.install(CatalogFixture.package.get())
-            try reset.perform(in: store)
+            try store.reset()
             #expect(try store.version == 0)
         }
         let reopened = try AmiiboCatalogStore(url: db)
         let loaded = try reopened.load(korean: true)
         #expect(try reopened.version == 0)
         #expect(loaded.games.isEmpty && loaded.tags.isEmpty && loaded.binaries.isEmpty)
-        try reset.perform(in: reopened)
+        try reopened.reset()
     }
 
-    @Test func interruptedResetFollowsCommittedCatalogueVersion() throws {
+    @Test(arguments: [false, true])
+    func interruptedLegacyResetFollowsCommittedCatalogueVersion(installed: Bool) throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "library.json")
         let staged = url.appendingPathExtension("resetting")
-        let reset = LibraryReset(url: url)
         let store = try AmiiboCatalogStore(inMemory: true)
-        try store.install(CatalogFixture.package.get())
+        if installed { try store.install(CatalogFixture.package.get()) }
         let saved = LibraryContents(favourites: ["original"])
-        try saved.save(to: staged)
-        try reset.recoverIfNeeded(in: store)
-        #expect(try LibraryContents.load(from: url).favourites == ["original"])
-
-        try FileManager.default.moveItem(at: url, to: staged)
-        try store.reset()
-        try reset.recoverIfNeeded(in: store)
-        #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty)
+        try JSONEncoder().encode(saved).write(to: staged)
+        let restored = try LegacyLibrary(url: url).migrate(into: store.userLibrary, catalogVersion: store.version)
+        #expect(restored == (installed ? saved : LibraryContents()))
+        #expect(!FileManager.default.fileExists(atPath: staged.path))
     }
 
     @Test func unsafeLocalPathStopsBeforeCatalogueDeletion() throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let store = try AmiiboCatalogStore(inMemory: true)
+        let url = folder.appending(path: "library.json")
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        let store = try AmiiboCatalogStore(url: url.appendingPathExtension("store"))
         try store.install(CatalogFixture.package.get())
-        #expect(throws: CocoaError.self) { try LibraryReset(url: folder).perform(in: store) }
+        let library = AmiiboLibrary(url: url)
+        #expect(library.errorMessage != nil)
+        #expect(throws: CocoaError.self) { try library.resetCatalog() }
         #expect(try store.version > 0)
-        #expect(FileManager.default.fileExists(atPath: folder.path))
+        #expect(FileManager.default.fileExists(atPath: url.path))
     }
 }

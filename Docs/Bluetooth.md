@@ -121,6 +121,6 @@ AmiLoop의 최대 쓰기 프레임은 128 + 3 + 4 = 135바이트, AmiiboLink의 
 ## 프로필을 확장할 때
 
 1. 광고 이름 매칭과 공통 서비스 UUID 가정부터 확인합니다. 다른 GATT 구성을 쓰면 서비스의 정적 특성 선택과 기존 연결 조회도 함께 검토합니다.
-2. 전송 사본의 길이, 패킷 순서, 모드·초기화 명령과 응답 요구 조건을 프로필 단위로 정리합니다. `AmiLoopService`의 펌웨어 분기와 응답 검증도 확인합니다.
+2. 전송 사본의 길이와 패킷 순서는 기기별 프로토콜에서 정합니다. `AmiiboDeviceProfile`의 `acceptsModeReply`와 `acceptsWriteReply`는 수신한 응답을 판정합니다. 초기화 전 빈 태그가 필요한지와 마지막 명령의 알림을 기다릴지는 각각 `requiresBlankTagBeforeReset`, `resetExpectsReply`에서 정합니다. 연결 직후 펌웨어 조회는 `AmiLoopService`에서 확인합니다.
 3. [프로토콜 테스트](../amiibolinkcontrollerTests/Bluetooth/AmiiboDeviceProtocolTests.swift)에 첫·마지막 패킷, 총 개수, 짧은 입력, 잘못된 응답 사례를 추가합니다. [이력 테스트](../amiibolinkcontrollerTests/Bluetooth/DeviceHistoryTests.swift)에서 모델과 UUID 간에 값이 섞이지 않는지 확인합니다.
 4. 시험용 기기에서만 전송하고 모델·펌웨어·모드·실패 단계·소요 시간·판독 결과를 기록합니다. 공개 이슈에는 원본 BIN, 기기 전체 UUID, 사용자 항목명을 넣지 않습니다.

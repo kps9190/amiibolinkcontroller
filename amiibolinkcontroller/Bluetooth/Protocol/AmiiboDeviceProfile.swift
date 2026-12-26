@@ -25,6 +25,22 @@ nonisolated enum AmiiboDeviceProfile: String, CaseIterable {
     }
 
     var resetExpectsReply: Bool { self == .amiiboLink }
+    var requiresBlankTagBeforeReset: Bool { self == .amiLoop }
+
+    /// 두 기기 모두 알림이 도착한 뒤 검사한다. AmiiboLink는 별도 응답 형식을 요구하지 않는다.
+    func acceptsModeReply(_ reply: Data) -> Bool {
+        switch self {
+        case .amiLoop: reply == AmiLoopProtocol.modeAcknowledgement
+        case .amiiboLink: true
+        }
+    }
+
+    func acceptsWriteReply(_ reply: Data) -> Bool {
+        switch self {
+        case .amiLoop: AmiLoopProtocol.isValidWriteResponse(reply)
+        case .amiiboLink: true
+        }
+    }
 
     func modeCommand(_ mode: AmiLoopMode) -> Data {
         switch self {

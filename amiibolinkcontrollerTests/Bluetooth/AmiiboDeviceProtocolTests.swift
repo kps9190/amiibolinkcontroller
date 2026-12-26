@@ -20,6 +20,27 @@ struct AmiiboDeviceProtocolTests {
         #expect(AmiiboDeviceProfile(advertisedName: "UART") == nil)
     }
 
+    @Test func profileChecksRepliesForTheCommandThatWasSent() {
+        let writeReply = Data([0x02, 0x01, 0x87, 0x86, 0x03])
+        let linkReply = Data([0xAC, 0xAC])
+        let loop = AmiiboDeviceProfile.amiLoop
+        let link = AmiiboDeviceProfile.amiiboLink
+
+        #expect(loop.acceptsModeReply(AmiLoopProtocol.modeAcknowledgement))
+        #expect(!loop.acceptsModeReply(writeReply))
+        #expect(loop.acceptsWriteReply(writeReply))
+        #expect(!loop.acceptsWriteReply(linkReply))
+        #expect(link.acceptsModeReply(linkReply))
+        #expect(link.acceptsWriteReply(linkReply))
+    }
+
+    @Test func resetSequenceDependsOnProfile() {
+        #expect(AmiiboDeviceProfile.amiLoop.requiresBlankTagBeforeReset)
+        #expect(!AmiiboDeviceProfile.amiLoop.resetExpectsReply)
+        #expect(!AmiiboDeviceProfile.amiiboLink.requiresBlankTagBeforeReset)
+        #expect(AmiiboDeviceProfile.amiiboLink.resetExpectsReply)
+    }
+
     @Test func loopWriteResponseRequiresAValidFrame() {
         #expect(AmiLoopProtocol.isValidWriteResponse(Data([0x02, 0x01, 0x00, 0x01, 0x03])))
         #expect(AmiLoopProtocol.isValidWriteResponse(Data([0x02, 0x01, 0x87, 0x86, 0x03])))
@@ -52,8 +73,6 @@ struct AmiiboDeviceProtocolTests {
         #expect(frames.map(\.count) == [135, 135, 135, 135, 35])
         let finalPayload = frames.last?.dropFirst(5).dropLast(2)
         #expect(finalPayload?.suffix(8) == Data([0, 0, 0, 0, 0x80, 0x80, 0, 0]))
-        #expect(!AmiiboDeviceProfile.amiLoop.resetExpectsReply)
-        #expect(AmiiboDeviceProfile.amiiboLink.resetExpectsReply)
     }
 
     @Test(arguments: [532, 540, 572])

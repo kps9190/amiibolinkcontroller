@@ -36,19 +36,17 @@ nonisolated struct CatalogPackage: Sendable {
         let binPrefix = prefix + "bins/"
         self.manifest = manifest
 
-        var totalSize = manifest.count
+        var reader = try LibraryArchive(archive, limit: Self.maximumSize, manifestSize: manifest.count)
         var files: [String: Data] = [:]
         for entry in entries where entry.path.hasPrefix(binPrefix) && entry.path.hasSuffix(".bin") {
             let id = String(entry.path.dropFirst(binPrefix.count).dropLast(4))
             guard id.utf8.count == 16, id.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
                   files[id] == nil, [532, 540, 572].contains(entry.uncompressedSize) else { throw Failure.invalidPackage }
-            let binary = try LibraryArchive.read(entry, from: archive, limit: 572)
+            let binary = try reader.read(entry, limit: 572)
             // BIN 파일명에 적힌 ID와 실제 내용의 ID를 비교해 잘못 연결된 데이터를 거른다.
             // ID는 빅 엔디언 8바이트다. 바이트별로 문자열을 만들지 않고 숫자로 비교한다.
             let actualID = binary[0x54..<0x5c].reduce(UInt64(0)) { ($0 << 8) | UInt64($1) }
             guard UInt64(id, radix: 16) == actualID else { throw Failure.invalidPackage }
-            totalSize += binary.count
-            guard totalSize <= Self.maximumSize else { throw Failure.tooLarge }
             files[id] = binary
         }
         guard !files.isEmpty else { throw Failure.invalidPackage }
@@ -65,10 +63,7 @@ nonisolated struct CatalogPackage: Sendable {
             let ext = filename.pathExtension.lowercased()
             guard !id.isEmpty, id != ".", id != "..", ["jpg", "jpeg", "png", "webp"].contains(ext),
                   (path[0] == "games" ? games[id] : items[id]) == nil else { throw Failure.invalidPackage }
-            let image = try LibraryArchive.read(entry, from: archive, limit: LibraryArchive.catalogueImageLimit)
-            totalSize += image.count
-            guard totalSize <= Self.maximumSize else { throw Failure.tooLarge }
-            guard LibraryArchive.isSupportedImage(image) else { throw Failure.invalidPackage }
+            let image = try reader.readImage(entry, limit: LibraryArchive.catalogueImageLimit)
             if path[0] == "games" { games[id] = image }
             else { items[id] = image }
         }

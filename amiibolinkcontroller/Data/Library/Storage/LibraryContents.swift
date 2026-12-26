@@ -2,8 +2,8 @@ import Foundation
 
 /// 서버 카탈로그를 교체한 뒤에도 남아야 하는 사용자 변경분이다.
 /// 사진, 삭제 기록, 카탈로그 편집 기록은 이전 JSON에 키가 없어도 불러올 수 있도록 옵셔널로 보관한다.
-struct LibraryContents: Codable {
-    struct EditedTag: Codable {
+struct LibraryContents: Codable, Equatable {
+    struct EditedTag: Codable, Equatable {
         let tag: AmiiboTag
         let game: AmiiboGame
     }
@@ -18,17 +18,13 @@ struct LibraryContents: Codable {
     var deletedTagIDs: Set<String>?
     var editedTags: [String: EditedTag]?
 
-    static func load(from url: URL) throws -> Self {
-        try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
-    }
-
-    func save(to url: URL) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        // 저장 중 중단되더라도 다음 실행에서 부분적으로 기록된 JSON을 읽지 않도록 한 번에 교체한다.
-        // 사진과 BIN의 Base64 문자열에 포함된 슬래시는 이스케이프할 필요가 없다.
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .withoutEscapingSlashes
-        try encoder.encode(self).write(to: url, options: .atomic)
+    /// 이전 JSON의 빈 선택 항목과 SwiftData에 레코드가 없는 경우는 같은 상태다.
+    mutating func normalizeEmptyCollections() {
+        if gamePhotos?.isEmpty == true { gamePhotos = nil }
+        if tagPhotos?.isEmpty == true { tagPhotos = nil }
+        if deletedGameIDs?.isEmpty == true { deletedGameIDs = nil }
+        if deletedTagIDs?.isEmpty == true { deletedTagIDs = nil }
+        if editedTags?.isEmpty == true { editedTags = nil }
     }
 
     mutating func setGamePhoto(_ photo: Data?, for gameID: AmiiboGame.ID) {

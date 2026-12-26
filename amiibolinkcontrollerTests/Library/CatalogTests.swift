@@ -56,12 +56,45 @@ final class CatalogFixture: NSObject {
     @MainActor
     static func library(url: URL, language: String = "en") throws -> AmiiboLibrary {
         let library = AmiiboLibrary(url: url, language: language)
-        try library.importCatalog(package.get())
+        // 재실행 시 같은 SwiftData 저장소의 카탈로그도 함께 복원된다.
+        if library.catalogVersion == nil { try library.importCatalog(package.get()) }
         return library
     }
 }
 
 struct CatalogTests {
+    @Test func archiveCountsManifestAndAttachmentsAgainstOneLimit() throws {
+        let archive = try Archive(accessMode: .create)
+        let bytes = Data([1, 2, 3])
+        try addFile(bytes, path: "bins/one.bin", to: archive)
+        try addFile(bytes, path: "bins/two.bin", to: archive)
+        let first = try #require(archive["bins/one.bin"])
+        let second = try #require(archive["bins/two.bin"])
+
+        // 2바이트 명세와 BIN 두 개가 정확히 맞는 경우와 1바이트 부족한 경우를 비교한다.
+        var exact = try LibraryArchive(archive, limit: 8, manifestSize: 2)
+        #expect(try exact.read(first, limit: 3) == bytes)
+        #expect(try exact.read(second, limit: 3) == bytes)
+        var short = try LibraryArchive(archive, limit: 7, manifestSize: 2)
+        _ = try short.read(first, limit: 3)
+        #expect(throws: CatalogPackage.Failure.tooLarge) {
+            try short.read(second, limit: 3)
+        }
+    }
+
+    @Test func archiveRejectsOversizedFilesAndInvalidImages() throws {
+        let archive = try Archive(accessMode: .create)
+        try addFile(Data([1, 2, 3]), path: "photos/item.png", to: archive)
+        let entry = try #require(archive["photos/item.png"])
+        var reader = try LibraryArchive(archive, limit: 10, manifestSize: 2)
+        #expect(throws: CatalogPackage.Failure.invalidPackage) {
+            try reader.read(entry, limit: 2)
+        }
+        #expect(throws: CatalogPackage.Failure.invalidPackage) {
+            try reader.readImage(entry, limit: 3)
+        }
+    }
+
     @MainActor
     @Test func addingPhotoStorageKeepsAnExistingCatalog() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
