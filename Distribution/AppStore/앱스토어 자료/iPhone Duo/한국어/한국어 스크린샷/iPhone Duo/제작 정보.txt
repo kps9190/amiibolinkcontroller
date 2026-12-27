@@ -1,0 +1,23 @@
+TagCabin · iPhone Duo 한국어 합성본
+
+PNG와 Pixelmator PSD의 같은 번호는 같은 화면입니다. PSD의 맨 아래 ‘화면 교체’ 레이어에 원본 크기 화면이 있습니다. 합성 문서는 sRGB이며, 가로 플렉스와 가로 펼침 설정 HEIC를 Display P3에서 sRGB로 변환했습니다. 원본은 그대로 보존했습니다.
+
+01  접음 세로 · 즐겨찾기
+02  펼침 가로 · 계층형 즐겨찾기
+03  펼침 가로 · 데이터 추가
+04  펼침 세로 · 검색
+05  플렉스 가로 · 설정
+06  플렉스 세로 · 목록 (게임페이지)
+07  펼침 가로 · 설정
+
+‘플렉스 입체’에는 05와 06을 접힌 각도로 투영한 투명 PNG가 있습니다. 교체용 .pxd 6종, 투명 프레임, 입체 변환 도구와 사용법은 iPhone Duo 아래 공용 ‘프레임’ 폴더에 있습니다.
+한국어 원본에는 접음 가로가 없어 해당 상태는 영어 캡처로 교체만 검증했습니다.
+
+기기 테두리는 내장 image_gen으로 생성한 비공식 목업입니다. 앱 화면은 제공된 캡처를 독립 레이어로 넣었습니다. 시뮬레이터의 화면 모서리와 캡처 해상도를 기준으로 마스크를 맞췄습니다. 접힘 각도와 음영은 연출용입니다.
+참고 자료  https://www.apple.com/iphone-duo/
+
+내부 화면용 최종 프롬프트
+Create ONE ultra precise commercial product photography mockup bezel, true alpha transparent PNG. Straight-on absolutely orthographic full front of a fully unfolded Apple iPhone Duo in LANDSCAPE, opened perfectly flat. Ratio of outer device WIDTH:HEIGHT exactly 1.41:1. Use a landscape image. Device fills canvas with a small transparent margin and all four corners fully visible, exactly level horizontal top and bottom. A single broad screen with seamless glass across the centre, with NO visible crease or line across the screen. Empty transparent screen opening. Jet-black glass bezel about 2.2% of device height, with an extremely slim polished natural dark titanium metal perimeter with crisp controlled glints and soft reflections. Slim realistic side buttons. Smooth rounded continuous corners, outer radius about 9.5% of device height. Tiny vertical hinge joints ONLY in metal at midpoint of top and bottom edges. No camera hole, island, notch, home button, branding, text, UI, background, ground, shadow or perspective. Clean luxury tech accessory cutout, just the frame. Perfectly straight, axis aligned and symmetric.
+
+외부 화면용 최종 프롬프트
+One photoreal Apple iPhone Duo in its CLOSED folded state showing only the front external screen, as a precise transparent device frame asset for a UI designer. True front elevation orthographic, perfectly vertical portrait orientation, no tilt or perspective. This device is unusually SHORT and WIDE, ratio width:height 0.70 (height is only 1.43 times width). Strongly ASYMMETRICAL corners: left side is a dead straight vertical thin brushed grey titanium hinge spine with almost square upper-left and lower-left corners. Right side has generously rounded corners, 12% of width radius. Slim shiny graphite natural titanium metal rim with delicate highlights and small side button on right. Jet black narrow glass bezel. One small black circular camera lens with a subtle navy blue pinpoint reflection punched through the glass NEAR THE UPPER RIGHT CORNER, at 90% across and 7% down. No other cutouts. Hollow transparent screen opening, exterior transparent as well. No content, no text, no shadows, no UI, no notch, no home button, no logos. Perfect straight precision lines and beautiful fine edge detailing. Isolate the entire front-facing closed foldable phone with clear margin on all four sides.

@@ -1,0 +1,15 @@
+TagCabin · 한국어 가로 화면 6장
+
+원본의 픽셀 크기를 유지하고 기기 테두리만 추가했습니다. 합성 문서는 sRGB로 만들었습니다. 설정 화면의 Display P3 원본은 합성 시 sRGB로 변환했습니다. 모든 원본은 별도로 보존했습니다.
+13인치 5장   화면 2752 × 2064 px   합성 2992 × 2304 px
+11인치 1장   화면 2388 × 1668 px   합성 2628 × 1908 px
+
+PNG에는 투명 배경의 합성본이 들어 있습니다. Pixelmator PSD에서는 위쪽 기기 프레임과 아래쪽 앱 화면을 따로 편집할 수 있습니다. 언어별 교체 템플릿은 iPad 폴더의 ‘프레임’에 있습니다.
+
+실버 프레임은 내장 이미지 생성 도구로 만든 목업입니다. 화면 모서리는 Xcode 시뮬레이터의 해당 해상도에 맞췄습니다.
+
+13인치 프레임 생성 프롬프트
+Premium product-mockup PNG overlay asset. Single 13-inch iPad Pro in silver, perfectly flat dead-on front elevation in LANDSCAPE, true orthographic view, exact horizontal and vertical alignment, rectangular aspect ratio about 1.31 to 1. All four corners and sides of the tablet visible. Full tablet closely fills almost the entire 4:3 image with a small safe margin outside, not cropped. Genuine transparent alpha everywhere outside the device and throughout the rectangular screen aperture. Show ONLY the tablet hardware frame. A premium beautifully machined very thin bright satin silver aluminium rim with fine highlights, black glass bezel absolutely uniform approximately 3.5% of device width on all FOUR sides, a single subtle tiny dark front camera exactly at centre of the long TOP black bezel. Gently rounded continuous outer corners, slightly rounded display corners. Subtle real volume and sleep buttons near upper left edge. Precise realistic premium Apple industrial design, extremely crisp. Empty cutout for a landscape 4:3 app screenshot. No Dynamic Island, no notch, no home button, no branding, no text, no icons, no illustration, no wallpaper, no UI, no glare, no accessories, no device shadow, no perspective or tilt.
+
+11인치 프레임 생성 프롬프트
+Professional product mockup asset. One 11-inch iPad Pro from 2022 in silver, landscape, dead-on orthographic front elevation. Its display aspect ratio is 2388 wide by 1668 high. Brushed aluminium thin silver outline with fine machining and subtle metal highlights, solid black uniform bezel on all four sides (each bezel is exactly 4.2% of the tablet width). Softly rounded corners of a modern iPad. One tiny front lens centred on the LEFT SHORT BLACK BEZEL and NO camera on the top, as the iPad is held in landscape orientation. Slightly protruding side buttons, very subtle. Empty plain black glass display inside. Accurate symmetry, straight line edges and no perspective distortion, no tilt, no shadow, no props, no text, branding, home button, dynamic island, wallpaper or screen UI. Balanced neutral studio lighting, clean high-end product catalogue detail. Transparent alpha outside. Entire device visible with a safe 4 percent margin on every side, avoid clipping edges. Landscape 3:2 canvas.

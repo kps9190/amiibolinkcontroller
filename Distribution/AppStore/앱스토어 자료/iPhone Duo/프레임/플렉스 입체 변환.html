@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TagCabin · 플렉스 입체 변환</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#172039;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}main{margin:5vh auto;padding:0 24px;max-width:960px}small{font-weight:700;letter-spacing:.08em;color:#52649a}h1{font-size:30px;margin:.25em 0}p{margin:.4em 0 1.3em;color:#4c5873}section{border-radius:24px;background:#e2e7f0;min-height:42vh;display:grid;place-items:center;padding:25px;text-align:center;cursor:pointer}section.over,section:focus-visible{outline:3px solid #4264dd}canvas{max-height:54vh;max-width:100%;object-fit:contain}button{font:inherit;font-weight:600;border:none;border-radius:12px;background:white;color:#2545af;padding:10px 20px;cursor:pointer}button:last-child{background:#2545af;color:white}button:disabled{opacity:.45;cursor:default}footer,label{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:15px}label{margin:0}input{accent-color:#2545af}#status{font-size:14px;margin-top:14px}
+</style>
+<main><small>TagCabin　/　iPhone Duo</small><h1>플렉스 입체 변환</h1>
+<p>Pixelmator Pro에서 05 또는 06 템플릿의 화면을 교체하고 원래 크기로 내보낸 PNG를 넣으세요. 파일은 이 기기에서만 처리합니다.</p>
+<input hidden id="pick" type="file" accept="image/png">
+<section id="zone" tabindex="0" role="button" aria-label="합성 PNG 선택"><div id="empty"><b>여기에 합성 PNG를 놓으세요</b><br>가로 2997 × 2151　·　세로 2151 × 2997</div><canvas hidden></canvas></section>
+<footer><button id="load">PNG 선택</button><label>접힘 정도 <input id="bend" type="range" min="0" max="130" step="5" value="100" disabled><output>100%</output></label><button id="save" disabled>투명 PNG 저장</button></footer>
+<p id="status" role="status">한국어 설정(05)은 접힘 정도 60%, ‘접힘 음영’ 레이어 불투명도 46%를 사용했습니다. 목록(06)은 두 값 모두 100%입니다.</p></main>
+<script>
+// 화면 중심을 기준으로 양쪽 면을 투영하고 접히는 부분을 부드럽게 연결합니다.
+function project(src,W,H,bend=1) {
+ const book=W>H, mid=book?W/2:H/2
+ const w=book?Math.round(W*(1-.149*bend)):W
+ const top=Math.round(mid*(1-.12*bend))
+ const h=book?H:top+Math.round(mid*(1-.405*bend))
+ const data=new Uint8ClampedArray(w*h*4)
+ for(let j=0;j<h;j++){
+  for(let i=0;i<w;i++){
+   let t=book?(i+.5)*2/w-1:(j+.5-top)/(j<top?top:h-top)
+   const u=(Math.sqrt(t*t+.00032)-.01789)/.98227
+   const minScale=1-(book?.155:.196)*bend
+   const endScale=book||t>0?1:1-.128*bend
+   const scale=minScale+(endScale-minScale)*u
+   const axis=mid*(1+t*endScale/scale)-.5
+   const x=book?axis:W/2+(i+.5-w/2)/scale-.5
+   const y=book?H/2+(j+.5-h/2)/scale-.5:axis
+   if(x<0||x>=W-1||y<0||y>=H-1)continue
+   const a=Math.floor(x),b=Math.floor(y),dx=x-a,dy=y-b
+   const p=4*(a+W*b),q=p+4*W,z=4*(j*w+i)
+   const light=1-bend*((book?.049:.075)*(.5+.5*Math.tanh((book?-t:t)*57))*(1-.7*u))
+   for(let c=0;c<4;c++){
+    data[z+c]=((1-dy)*((1-dx)*src[p+c]+dx*src[p+c+4])+dy*((1-dx)*src[q+c]+dx*src[q+c+4]))*(c===3?1:light)
+   }
+  }
+ }
+ return {data,width:w,height:h}
+}
+const $=id=>document.querySelector(id)
+const zone=$('#zone'),pick=$('#pick'),canvas=$('canvas'),bend=$('#bend'),save=$('#save'),statusLine=$('#status')
+let source,stem,run=0
+function paint(){
+ if(!source)return
+ const {data,width,height}=project(source.data,source.width,source.height,bend.value/100)
+ canvas.width=width;canvas.height=height
+ canvas.getContext('2d').putImageData(new ImageData(data,width,height),0,0)
+ canvas.hidden=false
+ $('#empty').hidden=true
+ save.disabled=bend.disabled=false
+ statusLine.textContent=stem+' · '+width+' × '+height+' px'
+}
+async function choose(file){
+ if(!file)return
+ const serial=++run
+ const url=URL.createObjectURL(file)
+ try{
+ const im=new Image()
+ im.src=url
+ await im.decode()
+ if(serial!==run)return
+ const w=im.naturalWidth,h=im.naturalHeight
+ if(!((w===2997&&h===2151)||(w===2151&&h===2997)))throw Error()
+ const off=document.createElement('canvas');off.width=w;off.height=h
+ const ctx=off.getContext('2d');ctx.drawImage(im,0,0)
+ source=ctx.getImageData(0,0,w,h)
+ stem=file.name.replace(/\.png$/i,'')
+ paint()
+ }catch{
+ if(serial!==run)return
+ save.disabled=bend.disabled=true;source=null;canvas.hidden=true;$('#empty').hidden=false
+ statusLine.textContent='원본 크기의 플렉스 합성 PNG를 선택하세요. 기기 프레임이 포함된 파일이 필요합니다.'
+ }finally{URL.revokeObjectURL(url)}
+}
+zone.onclick=$('#load').onclick=()=>pick.click()
+zone.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick.click()}}
+pick.onchange=()=>{choose(pick.files[0]);pick.value=''}
+zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')}
+zone.ondragleave=()=>zone.classList.remove('over')
+zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');choose(e.dataTransfer.files[0])}
+bend.oninput=()=>{$('output').textContent=bend.value+'%'}
+bend.onchange=paint
+save.onclick=()=>canvas.toBlob(b=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(b);a.download=stem+' 입체.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+},'image/png')
+</script></html>

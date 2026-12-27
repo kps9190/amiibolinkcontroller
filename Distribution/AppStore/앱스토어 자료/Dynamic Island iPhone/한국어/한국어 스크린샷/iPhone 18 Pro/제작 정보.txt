@@ -1,0 +1,10 @@
+TagCabin · 한국어 · iPhone 18 Pro
+
+원본은 1206 × 2622 px, 합성 결과는 1320 × 2736 px입니다. PNG의 기기 바깥 영역은 투명합니다.
+Pixelmator PSD에서 맨 위는 Dynamic Island, 가운데는 원본 앱 화면과 모서리 마스크, 맨 아래는 실버 기기입니다.
+원본의 표시 시간을 그대로 유지했습니다. 프레임은 내장 이미지 생성 도구로 제작한 목업입니다.
+기본 상태의 Dynamic Island 크기는 Apple 제품 이미지를 참고해 286 × 110 px로 맞췄습니다.
+https://www.apple.com/iphone-18-pro/
+
+프레임 생성 프롬프트
+Create a premium product mockup asset for an iPhone 18 Pro with its NEW compact Dynamic Island. Exactly front view, perfectly orthographic, full-height upright phone, symmetric. Modern polished silver and satin aluminium frame with thin sculpted silver accent highlights and realistic narrow side buttons, one short action switch and two slim volume keys on the left, one power key on the right. Beautifully precise pristine new machining, critically sharp. All four smooth rounded corners visible. The metal rails are very narrow, only about 1% of the phone width. The uniform black bezel is also very thin, 2% of phone width. Screen shape is a tall rounded rectangle with continuous curved corners, height 2.174 times the width. Flat bright white display completely empty except for ONE much SMALLER black pill (iPhone 18 Pro compact Dynamic Island) centred horizontally near the top. Pill width only 23.5 percent of display width, height 9 percent of display width, fully rounded ends, a tiny subtle front lens visible towards its right end. Gap above pill 3.5 percent of screen width. No status icons, clock, UI, text, logo, lettering, home bar or wallpaper. Neutral studio lighting, no shadows, no hardware reflections on the display. Transparent background around phone with clean crisp edges and no stray pixels. No tilt or perspective. Tall portrait PNG in 1:2 ratio, device takes up 96% of height, no part clipped.

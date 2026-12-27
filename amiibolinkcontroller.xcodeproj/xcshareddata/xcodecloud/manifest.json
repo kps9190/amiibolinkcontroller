@@ -1,0 +1,9 @@
+{
+  "id" : "7a31f38c-436c-4297-a402-e1fc3c78d2d9",
+  "targets" : [
+    {
+      "id" : "e1681399-01cf-4a44-a0c7-cc546b90981f",
+      "name" : "amiibolinkcontroller"
+    }
+  ]
+}

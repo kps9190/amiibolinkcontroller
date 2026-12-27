@@ -1,0 +1,31 @@
+App Name
+TagCabin
+
+Subtitle
+Organise and Send NTAG215 Tags
+
+Promotional Text
+Find a tag by its photo, even if you’ve forgotten the file name. Star the tags you use most and send them to a compatible device straight from Favourites.
+
+Description
+Turn your BIN files into a personal tag library.
+
+TagCabin helps you organise your NTAG215 tag data and send it to a compatible device via Bluetooth. To get started, create a folder and import your own 540-byte BIN files.
+
+※ Wireless transfer requires a compatible Bluetooth device, such as AmiLoop or AmiiboLink. You can organise your library without connecting a device.
+※ TagCabin comes with an empty library. You’ll need to import your own tag data.
+
+• Recognise tags at a glance
+Give your folders and tags memorable names and add photos. A short note about what each tag does can help you tell similar tags apart.
+
+• Keep favourites close at hand
+Swipe right on a tag and tap the star to add it to Favourites. View all your favourites in one list or group them by folder.
+
+• Search your way
+Search all your folders and tags in the List tab, or switch to Favourites to search just the tags you’ve starred.
+
+• Send with a tap
+Once your device is connected via Bluetooth, tap Write next to a tag to send it. You can do this from either List or Favourites.
+
+• Your whole library in one ZIP file
+Choose a ZIP file in the Files app or enter a server address to update your library. Tap Export Data to save your entire library as a single ZIP file. It includes all your BIN files and photos, plus a JSON file with details of your folders, tags and favourites.
