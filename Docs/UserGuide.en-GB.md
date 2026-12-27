@@ -17,8 +17,8 @@ Open **Settings → Start-up Screen** to choose the first tab after the connecti
 
 | Action | How it works |
 | --- | --- |
-| Search the library | Tap the magnifying glass in List to search all folders and items. |
-| Search favourites | Start in Favourites to search starred items only. |
+| Search the library | Tap the magnifying glass in List to search folders and items by name. Search excludes descriptions and extra folder details. |
+| Search favourites | In Favourites, tap the magnifying glass to search only the names of starred items. |
 | Add or remove a star | Swipe right on an item and tap the star. Only individual items can be starred. |
 | Group favourites | Tap the view button at the top to switch between a single list and folders. |
 | Edit or move an item | Swipe left and tap the pencil. Choose a folder, change the name, description or photo, or tap **Change BIN File**. Tap **Save**. |

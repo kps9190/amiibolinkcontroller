@@ -23,6 +23,36 @@ struct SearchTests {
         #expect(state.current == .settings)
     }
 
+    @Test func searchIgnoresDescriptionsAndFolderDetails() throws {
+        let library = AmiiboLibrary()
+        try #require(library.addGame(title: "젤다", subtitle: "보코블린 장비"))
+        let game = try #require(library.games.first)
+        try #require(library.addTag(to: game, title: "가디언", subtitle: "용골 보코블린 장비", data: Data([1])))
+        try #require(library.addTag(to: game, title: "보코블린", subtitle: "", data: Data([2])))
+        for tag in library.tags { library.toggleFavourite(tag) }
+
+        let results = library.search("보코", in: .library)
+        #expect(results.games.isEmpty)
+        #expect(results.tags.map(\.title) == ["보코블린"])
+        #expect(library.search("보코", in: .favourites).tags.map(\.title) == ["보코블린"])
+        #expect(library.search("가디", in: .library).tags.first?.subtitle == "용골 보코블린 장비")
+        let folderResults = library.search("젤다", in: .library)
+        #expect(folderResults.games == [game])
+        #expect(folderResults.tags.isEmpty)
+    }
+
+    @Test func catalogueSearchIncludesBothNamesButNotSummaries() {
+        let folder = AmiiboGame(id: "game", title: "젤다", summary: "보코블린 장비", alternateTitle: "Zelda")
+        let tag = AmiiboTag(id: "tag", gameID: folder.id, title: "Guardian",
+                            subtitle: "Dragonbone Boko equipment", alternateTitle: "가디언")
+        #expect(folder.matchesSearch("젤다"))
+        #expect(folder.matchesSearch("zelda"))
+        #expect(!folder.matchesSearch("보코"))
+        #expect(tag.matchesSearch("guard"))
+        #expect(tag.matchesSearch("가디"))
+        #expect(!tag.matchesSearch("Boko"))
+    }
+
     @Test func favouritesOnlySearchesSelectedRows() throws {
         let directory = URL.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }

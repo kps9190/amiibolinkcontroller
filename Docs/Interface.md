@@ -33,7 +33,7 @@
 1. `MainTabView.tabSelection`이 `MainTabState.select`에 선택 이벤트를 전달합니다. 설정에서는 검색 탭을 숨기고 상태에서도 검색 진입을 차단합니다.
 2. 일반 창에서는 `Tab(role: .search)` 안의 `.searchable`을 사용합니다. `usesTabSelector`가 참이면 현재 탭 위에 검색 결과와 조작부를 한 번만 올립니다. 이때 네이티브 검색 탭의 내용은 비웁니다.
 3. `usesTabSelector = hasHinge || wideSearch`입니다. `hasHinge`는 경첩 존재 여부이고 `wideSearch`는 활성 접힘 영역이 있거나 가로 크기 클래스가 regular인 전화기에서 폭이 600pt 이상일 때 참입니다. 넓은 iPad와 펼친 전화기가 항상 같은 검색 방식을 쓰는 것은 아닙니다.
-4. [AmiiboSearchView](../amiibolinkcontroller/Views/Search/AmiiboSearchView.swift)가 [LibrarySearch](../amiibolinkcontroller/Data/Library/Models/LibrarySearch.swift)를 호출합니다. 공백을 제거한 검색어가 비면 안내를, 결과가 없으면 빈 결과를 표시합니다. 목록은 폴더와 행, 즐겨찾기는 선택된 행만 조회합니다. 다른 언어 이름은 `alternateTitle`에 있을 때 검색됩니다.
+4. [AmiiboSearchView](../amiibolinkcontroller/Views/Search/AmiiboSearchView.swift)가 [LibrarySearch](../amiibolinkcontroller/Data/Library/Models/LibrarySearch.swift)를 호출합니다. 앞뒤 공백을 제거한 검색어가 비면 안내를, 결과가 없으면 빈 결과를 표시합니다. 목록에서는 폴더와 태그를 각각 이름으로 찾고, 즐겨찾기에서는 별표를 붙인 태그만 찾습니다. [검색 조건](../amiibolinkcontroller/Data/Library/Models/LibraryEntries.swift)은 `title`과 다른 언어 이름인 `alternateTitle`만 비교합니다. `subtitle`과 `summary`는 결과에 표시하되 검색에서는 제외합니다.
 5. [SearchTabSelector](../amiibolinkcontroller/Views/Search/SearchTabSelector.swift)는 0.3초 길게 누르기와 드래그를 순차 처리합니다. 시작점 근처 5pt 이내의 작은 움직임은 무시합니다. 손을 떼는 시점의 유효한 위치에서만 탭을 확정합니다. 짧은 탭은 메뉴를 열지 않습니다.
 
 | 사용자 동작 | `current` | 검색 중 | 검색어 |

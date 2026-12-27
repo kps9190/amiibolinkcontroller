@@ -113,18 +113,18 @@
         }
       }
     },
-    "목록에서는 폴더와 데이터를, 즐겨찾기에서는 별표를 붙인 데이터만 검색합니다." : {
+    "목록에서는 폴더와 데이터의 이름을 검색합니다. 즐겨찾기에서는 별표를 붙인 데이터의 이름만 검색합니다." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search List for folders and data, or search Favourites for starred items only."
+            "value" : "In List, search folders and items by name. In Favourites, search only the names of starred items."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "목록에서는 폴더와 데이터를, 즐겨찾기에서는 별표를 붙인 데이터만 검색합니다."
+            "value" : "목록에서는 폴더와 데이터의 이름을 검색합니다. 즐겨찾기에서는 별표를 붙인 데이터의 이름만 검색합니다."
           }
         }
       }

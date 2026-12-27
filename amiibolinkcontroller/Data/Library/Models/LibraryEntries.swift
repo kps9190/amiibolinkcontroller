@@ -12,10 +12,10 @@ struct AmiiboGame: Identifiable, Codable, Hashable {
         subtitle.isEmpty ? title : "\(title): \(subtitle)"
     }
 
+    // displayName에는 사용자가 입력한 추가 정보도 포함되므로 검색에는 이름만 사용한다.
     func matchesSearch(_ term: String) -> Bool {
-        displayName.localizedStandardContains(term)
-        || alternateTitle?.localizedStandardContains(term) == true
-        || summary?.localizedStandardContains(term) == true
+        title.localizedStandardContains(term)
+            || alternateTitle?.localizedStandardContains(term) == true
     }
 }
 
@@ -33,7 +33,6 @@ struct AmiiboTag: Identifiable, Codable, Equatable {
 
     func matchesSearch(_ term: String) -> Bool {
         title.localizedStandardContains(term)
-        || alternateTitle?.localizedStandardContains(term) == true
-        || subtitle.localizedStandardContains(term)
+            || alternateTitle?.localizedStandardContains(term) == true
     }
 }
