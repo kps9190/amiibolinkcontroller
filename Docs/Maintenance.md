@@ -1,6 +1,6 @@
 # TagCabin 개발·테스트·배포 매뉴얼
 
-[인수인계 시작](Handover.md) · [사용 설명서](UserGuide.md) · [제작 원본](../Design/README.md) · [App Store 자료](../Distribution/AppStore/파일%20안내.md)
+[인수인계 시작](Handover.md) · [사용 설명서](UserGuide.md) · [제작 원본](../Design/README.md) · [App Store 자료](../Distribution/AppStore/README.md)
 
 ## 1. 프로젝트 열기
 

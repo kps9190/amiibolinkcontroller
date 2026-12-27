@@ -51,6 +51,7 @@ https://raw.githubusercontent.com/kps9190/amiibolinkcontroller/main/TagCabin_Dat
 
 ### 프로젝트 자료
 
-- [화면 설계와 아이콘 모델](Design/README.md) · [App Store 소개 자료](Distribution/AppStore/파일%20안내.md) · [원본 화면 캡처](Distribution/Captures)
+- [화면 설계와 아이콘 모델](Design/README.md) · [App Store 소개 자료와 제출 안내](Distribution/AppStore/README.md)
+- [iPhone](Distribution/AppStore/iPhone) · [iPhone Duo](Distribution/AppStore/iPhone%20Duo) · [iPad](Distribution/AppStore/iPad)에서 언어를 선택하면 제출용 PNG, Pixelmator Pro 문서, 화면 원본과 기기 합성본을 볼 수 있습니다.
 - [심사용 시연 파일](Distribution/Review/Demo)에는 버전 2인 A·B 카탈로그가 있습니다. 버전 1을 교체할 수 있으니 별도 시험 환경에서 사용하세요.
 - 배포 ZIP과 제작 자료는 앱 번들에서 제외합니다. 심사 영상 원본과 내부 참고 자료는 로컬에서만 관리합니다.

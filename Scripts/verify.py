@@ -1,7 +1,6 @@
 """배포 ZIP, Git에 공개할 자료, 선택한 Release .app의 범위를 검사한다."""
 
 import argparse
-from collections import Counter
 import json
 from pathlib import Path
 import subprocess
@@ -12,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOGUE = ROOT / 'TagCabin_Data.zip'
 PRIVATE = ('Distribution/Review/Video/', 'Distribution/Packages/', 'Reference/')
 VIDEO = {'.mov', '.mp4', '.m4v'}
-SOURCE_ONLY = VIDEO | {'.zip', '.bin', '.blend', '.glb', '.fig', '.psd', '.heic', '.patch'}
+SOURCE_ONLY = VIDEO | {'.zip', '.bin', '.blend', '.glb', '.fig', '.psd', '.pxd', '.heic', '.patch'}
 
 
 def require(ok, reason):
@@ -58,8 +57,13 @@ def verify_tracking():
                 require(all(Path(n).suffix.lower() not in VIDEO for n in archive.namelist()), name)
     for sample in ('Distribution/Review/Video/sample.MOV', 'Distribution/Review/TagCabin App Review.zip'):
         subprocess.run(['git', 'check-ignore', '-q', sample], cwd=ROOT, check=True)
-    images = Counter(p.suffix.lower() for p in (ROOT / 'Distribution/AppStore').rglob('*') if p.is_file())
-    print(f"비공개 자료 제외 확인 · 소개 이미지 {images['.png']} · 편집 원본 {images['.psd']}")
+    # 프레임, 촬영 원본과 미리보기를 제외하고 같은 기기·언어의 제출본과 편집본을 대조한다.
+    store = ROOT / 'Distribution/AppStore'
+    images = {p.parent.parent / p.stem for p in store.glob('*/*/제출용 PNG/*.png')}
+    sources = {p.parent.parent / p.stem for p in store.glob('*/*/Pixelmator Pro/*.pxd')}
+    require(images or sources, 'App Store 제출 자료를 찾을 수 없습니다.')
+    require(images == sources, f'제출본 또는 편집본 누락 {sorted(images ^ sources)}')
+    print(f'비공개 자료 제외 확인 · 제출용 PNG {len(images)} · Pixelmator Pro 원본 {len(sources)}')
 
 
 def verify_bundle(app):
